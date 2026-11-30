@@ -961,48 +961,22 @@ function shareModal(first) {
   // chưa kích hoạt: bảng Kích hoạt dùng chung (common.js — giống màn LED, slide)
   if (trial) return activateSheet({ url, mainTitle: 'Gửi khách mời', perks: ['Mỗi khách một link có tên riêng', 'Không giới hạn khách mời', 'Bỏ dòng “Bản xem thử”', 'Đổi mẫu, sửa thiệp thoải mái sau đó'],
     priceHtml: `<b>${money(META.price - off)}</b>${off ? `<s>${money(META.price)}</s><em>-${FIRST_PCT}% khách mới</em>` : ''}`, onPay: () => payCard() });
-  const share = (msg) => (navigator.share ? navigator.share({ url }).catch(() => {}) : copyText(url, msg));
-  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  // Messenger: điện thoại mở thẳng app với link; máy tính chép link rồi mở messenger.com
-  // Zalo: không có đường dẫn chia sẻ công khai → điện thoại dùng bảng chia sẻ của máy (có Zalo); không có thì chép link, mở Zalo Web
-  const toMess = (msg) => { if (mobile) { location.href = 'fb-messenger://share/?link=' + encodeURIComponent(url); return; } copyText(url, msg + ' — dán vào Messenger'); window.open('https://www.messenger.com/', '_blank', 'noopener'); };
-  const toZalo = (msg) => { if (mobile && navigator.share) return share(msg); copyText(url, msg + ' — dán vào Zalo'); if (!mobile) window.open('https://chat.zalo.me/', '_blank', 'noopener'); };
-  const ICO = {
-    mess: '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="msg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0866ff"/><stop offset=".6" stop-color="#a033ff"/><stop offset="1" stop-color="#ff5c87"/></linearGradient></defs><circle cx="12" cy="12" r="12" fill="url(#msg)"/><path d="M12 5.2c-3.9 0-6.9 2.8-6.9 6.6 0 2 .8 3.7 2.2 4.9v2.4l2.1-1.2c.8.2 1.7.3 2.6.3 3.9 0 6.9-2.8 6.9-6.4S15.9 5.2 12 5.2zm.7 8.6-1.8-1.9-3.4 1.9 3.7-4 1.8 1.9 3.4-1.9-3.7 4z" fill="#fff"/></svg>',
-    zalo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#0068ff"/><text x="12" y="15.2" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="8.6" font-weight="700" fill="#fff">Zalo</text></svg>',
-    more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="var(--bg2,#f1ebec)"/><g fill="var(--ink,#2b2224)"><circle cx="7.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="16.5" cy="12" r="1.5"/></g></svg>',
-    copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="var(--primary-soft,#fde8ec)"/><g fill="none" stroke="var(--primary,#d6455d)" stroke-width="1.7" stroke-linecap="round"><path d="M10.6 13.4a3 3 0 0 0 4.2 0l2.1-2.1a3 3 0 0 0-4.2-4.2l-.9.9"/><path d="M13.4 10.6a3 3 0 0 0-4.2 0l-2.1 2.1a3 3 0 0 0 4.2 4.2l.9-.9"/></g></svg>',
-  };
-  const shareRow = '<div class="sendi"><button type="button" id="cpL" aria-label="Chép link" title="Chép link">' + ICO.copy + '</button><button type="button" id="shM" aria-label="Gửi qua Messenger" title="Messenger">' + ICO.mess + '</button><button type="button" id="shZ" aria-label="Gửi qua Zalo" title="Zalo">' + ICO.zalo + '</button><button type="button" id="shO" aria-label="Chia sẻ qua ứng dụng khác" title="Ứng dụng khác">' + ICO.more + '</button></div>';
-  const opt = (tag, title, sub, body) => `<div class="sendo${tag ? ' ' + tag : ''}"><div class="sendo-h"><b>${title}</b>${sub}</div>${body}</div>`;
-  const linkRow = `<div class="sendo-l"><span>${esc(url.replace(/^https?:\/\//, ''))}</span></div>`;
+  // đã kích hoạt: hai dòng gọn — link chung (một nút Chia sẻ → bảng chia sẻ của máy; máy không có thì chép link) + lối sang danh sách khách
+  const canShare = !!navigator.share;
   openModal(`<style>
-    .sendo{padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);margin:0 0 10px;text-align:left}.sendo:last-child{margin-bottom:0}
+    .sendo{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;border-radius:14px;border:1.5px solid var(--line);margin:0 0 8px;text-align:left}.sendo:last-child{margin-bottom:0}
     .sendo.main{border-color:var(--primary);background:var(--primary-soft)}
-    .sendo-h{font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:8px}.sendo-h b{display:flex;align-items:center;gap:8px;font-size:15.5px;color:var(--ink);margin-bottom:2px}
-    .sendo-h em{font-style:normal;padding:1px 8px;border-radius:999px;background:var(--ok-soft,#e6f3ec);color:var(--ok);font-size:11.5px;font-weight:700}
-    .sendo-h em.p{background:var(--primary);color:#fff}
-    .sendo-l{padding:9px 12px;border-radius:10px;background:var(--bg);font-size:13px;margin-bottom:10px}.sendo-l span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .sendo-b{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font-size:13px;color:var(--ink)}.sendo-b li{display:flex;gap:7px}.sendo-b li::before{content:"✓";color:var(--primary);font-weight:800}
-    .sendi{display:flex;gap:12px;margin-top:2px}.sendi button{display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer}.sendi svg{width:34px;height:34px;transition:transform .15s}.sendi button:active svg{transform:scale(.92)}
-    .sendo-p{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed rgba(214,69,93,.3)}.sendo-p .pr{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;min-width:0}.sendo-p .pr b{font-size:19px;color:var(--primary)}.sendo-p .pr s{font-size:13px;color:var(--muted)}.sendo-p .pr em{font-style:normal;padding:1px 6px;border-radius:4px;background:var(--primary);color:#fff;font-size:11px;font-weight:700}.sendo-p .btn{flex:none;padding-left:18px;padding-right:18px}
-    .sendo-a{display:flex;flex-wrap:wrap;gap:8px}.sendo-a .btn{padding-left:16px;padding-right:16px}
+    .sendo-t{flex:1;min-width:0;display:grid;gap:1px}.sendo-t b{font-size:14.5px;color:var(--ink)}.sendo-t small{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .sendo.main{flex-wrap:wrap}.sendo-l{flex:0 0 100%;margin-top:-2px;padding-top:8px;border-top:1px dashed rgba(214,69,93,.3);font-size:13px;line-height:1.35;color:var(--ink);overflow-wrap:anywhere}
+    .sendo .btn{flex:none;gap:6px;min-height:34px;padding-left:14px;padding-right:14px}
   </style><div>
     <h2 style="margin:-10px 0 10px;line-height:36px;text-align:center;font-size:20px">${first ? '🎉 Thiệp đã có link' : 'Gửi thiệp'}</h2>
-    ${trial
-      ? opt('', 'Xem thử <em>Miễn phí</em>', 'Gửi vợ/chồng xem trước có ưng không', shareRow)
-        + opt('main', 'Gửi khách mời', '<ul class="sendo-b"><li>Mỗi khách một link có tên riêng</li><li>Không giới hạn khách mời</li><li>Bỏ dòng “Bản xem thử”</li><li>Đổi mẫu, sửa thiệp thoải mái sau đó</li></ul>', `<div class="sendo-p"><div class="pr"><b>${money(META.price - off)}</b>${off ? `<s>${money(META.price)}</s><em>-${FIRST_PCT}% khách mới</em>` : ''}</div><button class="btn sm" id="toPay">Kích hoạt</button></div>`)
-      : opt('main', 'Link chung', 'Gửi nhóm Zalo, Facebook', linkRow + shareRow)
-        + opt('', 'Link tên từng khách', 'Mỗi khách thấy tên mình', '<div class="sendo-a"><button class="btn sm soft" id="toGuests">Danh sách khách</button></div>')}
+    <div class="sendo main"><div class="sendo-t"><b>Link chung</b><small>Gửi nhóm Zalo, Facebook</small></div><button type="button" class="btn sm" id="shL">${canShare ? `${SHARE_ICO}Chia sẻ` : 'Chép link'}</button><span class="sendo-l">${esc(url.replace(/^https?:\/\//, ''))}</span></div>
+    <div class="sendo"><div class="sendo-t"><b>Link tên từng khách</b><small>Mỗi khách thấy tên mình</small></div><button type="button" class="btn sm soft" id="toGuests">Danh sách khách</button></div>
 </div>`,
   (box, close) => {
-    const msg = trial ? 'Đã chép link xem thử' : 'Đã chép link thiệp';
-    $('#cpL', box).onclick = (e) => { e.preventDefault(); copyText(url, msg); };
-    $('#shM', box).onclick = (e) => { e.preventDefault(); toMess(msg); };
-    $('#shZ', box).onclick = (e) => { e.preventDefault(); toZalo(msg); };
-    $('#shO', box).onclick = (e) => { e.preventDefault(); share(msg); }; // ⋯ bảng chia sẻ của máy (Instagram, SMS, email…); máy không có thì chép link
-    const tg = $('#toGuests', box); if (tg) tg.onclick = (e) => { e.preventDefault(); close(); const t = document.querySelector('.tools [data-tab="guests"]'); if (t) t.click(); };
-    const tp = $('#toPay', box); if (tp) tp.onclick = (e) => { e.preventDefault(); close(); payCard(); };
+    $('#shL', box).onclick = () => shareOrCopy({ url }, 'Đã chép link thiệp');
+    $('#toGuests', box).onclick = () => { close(); const t = document.querySelector('.tools [data-tab="guests"]'); if (t) t.click(); };
   });
 }
 async function reloadCard() {
@@ -1018,21 +992,24 @@ async function loadGuests() {
   if (!box) return;
   const { guests, limit } = await api(`/api/cards/${CARD_ID}/guests`);
   const opened = guests.filter((g) => g.opens).length;
+  const canShare = !!navigator.share;
   box.innerHTML = `
-    <section class="group panel"><h3>Thêm khách mời</h3>
+    <section class="group panel gadd">
       <form id="gForm">
-        <label class="field"><span>Mỗi dòng một tên — hiện đúng như vậy trên thiệp</span><textarea name="names" rows="4" placeholder="Anh Hùng & người thương&#10;Cô chú Tư và gia đình&#10;Bạn Lan Anh"></textarea></label>
-        <div style="display:flex;justify-content:center"><button class="btn">Thêm khách</button></div>
+        <label class="field"><span>Mỗi dòng một tên — hiện đúng như vậy trên thiệp</span><textarea name="names" rows="2" placeholder="Anh Hùng & người thương&#10;Cô chú Tư và gia đình"></textarea></label>
+        <div style="display:flex;justify-content:center"><button class="btn sm">Thêm khách</button></div>
       </form>
-      ${card.paid ? '' : `<p class="muted" style="font-size:13px;margin:12px 0 0">Thêm tên trước thoải mái · link tên riêng từng khách mở khi gửi khách thật. <a href="#" id="gPay">Gửi khách · ${Math.round(META.price / 1000)}k</a></p>`}
+      ${card.paid ? '' : `<p class="gnote">Thêm tên trước thoải mái · link tên riêng từng khách mở khi gửi khách thật. <a href="#" id="gPay">Gửi khách · ${Math.round(META.price / 1000)}k</a></p>`}
     </section>
-    <section class="group panel"><h3>Danh sách <small>${guests.length} khách${guests.length ? ` · ${opened} đã mở` : ''}</small></h3>
-      ${guests.length ? `<ul class="glist">
+    <section class="group panel">${guests.length ? `<h3>Danh sách <small>${guests.length} khách · ${opened} đã mở</small></h3><ul class="glist">
         ${guests.map((g) => `<li data-g="${g.id}">
           <div class="gm"><b>${esc(g.name)}</b><div class="gs">${g.rsvp ? (g.rsvp.attending === 'yes' ? `<span class="chip ok">Sẽ đến · ${g.rsvp.count} người</span>` : '<span class="chip red">Không đến</span>') : g.opens ? `<span class="chip warn">Đã mở ${g.opens} lần</span>` : '<span class="chip">Chưa mở</span>'}${g.side === 'trai' ? '<span>Nhà trai</span>' : g.side === 'gai' ? '<span>Nhà gái</span>' : ''}</div></div>
-          <div class="ga">${g.locked ? `<button class="btn sm plain" data-glock>Gửi khách · ${Math.round(META.price / 1000)}k</button>` : `<button class="btn sm soft" data-gc="${esc(g.url)}" data-gn="${esc(g.name)}">Chép lời mời</button>`}<button class="btn sm danger" data-gd="${g.id}" title="Xoá" aria-label="Xoá ${esc(g.name)}">×</button></div>
-        </li>`).join('')}</ul>` : '<p class="empty">Chưa có khách nào. Thêm tên ở trên để tạo link riêng cho từng người.</p>'}
+          <div class="ga">${g.locked ? `<button class="btn sm plain" data-glock>Gửi khách · ${Math.round(META.price / 1000)}k</button>` : `<button class="btn sm soft" data-gc="${esc(g.url)}" data-gn="${esc(g.name)}">${canShare ? `${SHARE_ICO}Chia sẻ` : 'Chép lời mời'}</button>`}<button class="gdel" data-gd="${g.id}" title="Xoá" aria-label="Xoá ${esc(g.name)}">×</button></div>
+        </li>`).join('')}</ul>` : '<p class="gempty">Chưa có khách nào — thêm tên ở trên để tạo link riêng cho từng người.</p>'}
     </section>`;
+  // ô nhập thấp (2 dòng), dán/gõ nhiều tên thì tự cao dần
+  const ta = $('#gForm textarea');
+  ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 168) + 'px'; };
   $('#gForm').onsubmit = async (e) => {
     e.preventDefault();
     try {
@@ -1043,7 +1020,8 @@ async function loadGuests() {
   };
   const gp = $('#gPay'); if (gp) gp.onclick = (e) => { e.preventDefault(); payCard(); };
   $$('[data-glock]').forEach((b) => (b.onclick = () => payCard()));
-  $$('[data-gc]').forEach((b) => (b.onclick = () => copyText(`Trân trọng kính mời ${b.dataset.gn} tới dự lễ cưới của ${card.data.groom.name} & ${card.data.bride.name}. Thiệp mời: ${b.dataset.gc}`, `Đã chép lời mời cho ${b.dataset.gn}`)));
+  // Chia sẻ: mở bảng chia sẻ của máy (Zalo, Messenger, Sao chép…) với lời mời + link riêng của khách; máy không có thì chép như cũ
+  $$('[data-gc]').forEach((b) => (b.onclick = () => shareOrCopy({ text: `Trân trọng kính mời ${b.dataset.gn} tới dự lễ cưới của ${card.data.groom.name} & ${card.data.bride.name}. Thiệp mời: ${b.dataset.gc}` }, `Đã chép lời mời cho ${b.dataset.gn}`)));
   $$('[data-gd]').forEach((b) => (b.onclick = async () => {
     if (!confirm('Xoá khách này? Link riêng của họ sẽ không còn hiện tên.')) return;
     await api(`/api/guests/${b.dataset.gd}`, { method: 'DELETE' });
@@ -1061,16 +1039,16 @@ async function loadResponses() {
   const side = (s) => yes.filter((r) => r.side === s).reduce((n, r) => n + r.count, 0);
   box.innerHTML = `
     ${(void people, void side, '')}
-    <section class="group panel"><h3 style="display:flex;justify-content:space-between;align-items:center">Xác nhận tham dự ${rsvps.length ? `<a class="btn sm plain" href="/api/cards/${CARD_ID}/rsvps.csv">Tải Excel (CSV)</a>` : ''}</h3>
+    <section class="group panel"><h3${rsvps.length ? ' style="display:flex;justify-content:space-between;align-items:center"' : ''}>Xác nhận tham dự ${rsvps.length ? `<a class="btn sm plain" href="/api/cards/${CARD_ID}/rsvps.csv">Tải Excel (CSV)</a>` : '<small>Chưa có ai xác nhận</small>'}</h3>
       ${rsvps.length ? `<ul class="glist">
         ${rsvps.map((r) => `<li><div class="gm"><b>${esc(r.name)}</b><div class="gs"><span>${r.side === 'gai' ? 'Nhà gái' : 'Nhà trai'}</span><span>${fmtDateTime(r.createdAt)}</span></div>${r.note ? `<p class="gn">${esc(r.note)}</p>` : ''}</div>
           <div class="ga">${r.attending === 'yes' ? `<span class="chip ok">${r.count} người</span>` : '<span class="chip red">Không đến</span>'}</div></li>`).join('')}
-      </ul>` : '<p class="empty">Chưa có ai xác nhận.</p>'}
+      </ul>` : ''}
     </section>
-    <section class="group panel"><h3>Lời chúc</h3>
-      ${wishes.length ? wishes.map((w) => `<div style="padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;justify-content:space-between;${w.hidden ? 'opacity:.5' : ''}">
+    <section class="group panel"><h3>Lời chúc${wishes.length ? '' : ' <small>Chưa có lời chúc nào</small>'}</h3>
+      ${wishes.map((w) => `<div style="padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;justify-content:space-between;${w.hidden ? 'opacity:.5' : ''}">
         <div><b>${esc(w.name)}</b> <span class="muted" style="font-size:12px">${fmtDateTime(w.createdAt)}</span><p style="margin:4px 0 0;white-space:pre-line">${esc(w.message)}</p></div>
-        <button class="btn sm plain" data-wt="${w.id}">${w.hidden ? 'Hiện lại' : 'Ẩn'}</button></div>`).join('') : '<p class="empty">Chưa có lời chúc nào.</p>'}
+        <button class="btn sm plain" data-wt="${w.id}">${w.hidden ? 'Hiện lại' : 'Ẩn'}</button></div>`).join('')}
     </section>`;
   $$('[data-wt]').forEach((b) => (b.onclick = async () => { await api(`/api/wishes/${b.dataset.wt}/toggle`, { method: 'POST' }); loadResponses(); refreshPreview(); }));
 }

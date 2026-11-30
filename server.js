@@ -154,6 +154,7 @@ function claimGuestCards(req, res, user) {
       Object.assign(keep, { userId: user.id, weddingId: w.id, updatedAt: Date.now() }); delete keep.guestId; delete keep.ledOnly;
       if (fresh && src) Wd.syncFromCard(src, true);
     }
+    db.cards.filter((c) => c.userId === user.id).forEach(autoSlug); // thiệp nháp vừa nhận về tài khoản: đường dẫn theo tên + ngày
     save();
   }
   const prev = res.getHeader('Set-Cookie');
@@ -181,15 +182,32 @@ function canManage(user, card) {
 // thiệp theo đường dẫn; đường dẫn cũ (đã đổi sang tên đôi) vẫn tìm được để link đã gửi không chết
 const cardBySlug = (slug) => db.cards.find((c) => c.slug === slug) || db.cards.find((c) => (c.oldSlugs || []).includes(slug)) || null;
 const slugTaken = (x, exceptId) => RESERVED.has(x) || db.cards.some((c) => c.id !== exceptId && (c.slug === x || (c.oldSlugs || []).includes(x)));
-// đường dẫn tự sinh ("thiep-ab12cd") → đổi một lần sang tên đôi ("duc-anh-pham-nga") khi đã có đủ tên; giữ đường dẫn cũ
+// Đường dẫn tự sinh ("thiep-ab12cd") → tên đôi + ngày cưới ("huy-ngoc-20-12-2026") khi đã có đủ tên; chưa có ngày thì tạm chỉ tên,
+// có ngày thì thêm vào. Trùng thiệp khác mới thêm đuôi 4 ký tự. Chỉ đường dẫn do máy đặt (card.slugAuto) mới tự đổi theo —
+// đường dẫn khách tự đặt và thiệp đã kích hoạt (tên + ngày đã chốt, link đã gửi khách) thì giữ nguyên.
+// Thiệp đã từng phát hành: đường dẫn cũ giữ làm bí danh (301 sang đường dẫn mới) để link đã gửi không chết.
 const AUTO_SLUG = /^thiep-[a-z0-9]{6}(-[a-z0-9]{4})?$/;
+function autoSlugBase(card) {
+  const d = card.data || {}, g = d.groom && d.groom.name, b = d.bride && d.bride.name;
+  if (!g || !b) return '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d.date || '');
+  const names = slugify(`${g} ${b}`).slice(0, 29).replace(/-+$/, '');
+  return names ? names + (m ? `-${m[3]}-${m[2]}-${m[1]}` : '') : '';
+}
 function autoSlug(card) {
-  const g = card.data && card.data.groom && card.data.groom.name, b = card.data && card.data.bride && card.data.bride.name;
-  if (!AUTO_SLUG.test(card.slug) || !g || !b) return;
-  const s = uniqueSlug(`${g} ${b}`, card.id);
-  if (s === card.slug) return;
-  card.oldSlugs = [...(card.oldSlugs || []), card.slug].slice(-5);
-  card.slug = s;
+  if (!card || !card.userId) return;
+  // đã kích hoạt: chỉ đổi MỘT lần cho thiệp còn mang đường dẫn tạm "thiep-…" (tên + ngày đã chốt nên sau đó không đổi nữa); link tạm vẫn chuyển hướng
+  if (card.paid ? !AUTO_SLUG.test(card.slug) : !(card.slugAuto || AUTO_SLUG.test(card.slug))) return;
+  const base = autoSlugBase(card);
+  if (!base) return;
+  // đã đúng tên + ngày (kể cả bản có đuôi chống trùng) → thôi, không đổi đuôi mỗi lần lưu
+  if (card.slugAuto && (card.slug === base || (card.slug.startsWith(base + '-') && /^[a-z0-9]{4}$/.test(card.slug.slice(base.length + 1))))) return;
+  const s = uniqueSlug(base, card.id);
+  if (s !== card.slug) {
+    card.oldSlugs = card.publishedAt || card.paid ? [...(card.oldSlugs || []).filter((x) => x !== s), card.slug].slice(-12) : [card.slug]; // bản nháp chưa ai có link: chỉ giữ đường dẫn liền trước
+    card.slug = s;
+  }
+  card.slugAuto = true;
 }
 function uniqueSlug(wanted, exceptId) {
   let s = slugify(wanted) || 'thiep';
@@ -199,6 +217,12 @@ function uniqueSlug(wanted, exceptId) {
   for (;;) { const t = `${s}-${rid(4)}`; if (!taken(t)) return t; }
 }
 const RESERVED = new Set(['api', 'admin', 'demo', 'uploads', 'card', 'css', 'js', 'led', 'video', 'so-tay', 'tham-gia']);
+// thiệp có sẵn còn mang đường dẫn tạm "thiep-…" (kể cả đã kích hoạt) mà đã đủ tên: đổi sang tên + ngày, link tạm giữ làm bí danh
+store.onLoad(() => {
+  let n = 0;
+  db.cards.forEach((c) => { if (c.userId && AUTO_SLUG.test(c.slug)) { autoSlug(c); if (!AUTO_SLUG.test(c.slug)) n++; } });
+  if (n) save();
+});
 
 // Từ 27/11 (v1.27): không còn dùng thử 7 ngày / khoá link. Chưa trả tiền = bản xem thử: link mở được mãi (gửi vợ/chồng, người nhà duyệt),
 // thiệp luôn có nhãn "Bản xem thử", chưa có link tên riêng từng khách. Trả 99k = gửi khách thật: thiệp sạch + tên riêng từng khách.
@@ -558,7 +582,7 @@ function newCard(user, b = {}) {
     }
     // bấm "Dùng mẫu" là vào sửa luôn: áp mẫu cho thiệp chính (đã kích hoạt trước, rồi sửa gần nhất) — không hỏi thiệp nào
     if (b.template && templates[b.template]) setTemplate(has, tpl, b.palette);
-    fillNames(has, b); save();
+    fillNames(has, b); autoSlug(has); save();
     return has;
   }
   if (mine.length >= 10) throw httpError(400, 'Mỗi tài khoản tối đa 10 thiệp');
@@ -582,6 +606,7 @@ function newCard(user, b = {}) {
   };
   fillNames(card, b);
   db.cards.push(card);
+  autoSlug(card); // sổ tay đã có tên + ngày: thiệp mới có ngay đường dẫn theo tên
   save();
   return card;
 }
@@ -655,8 +680,9 @@ route('PUT', '/api/cards/:id', async (req, res, ctx) => {
     const s = slugify(b.slug);
     if (s.length < 3) throw httpError(400, 'Đường dẫn cần ít nhất 3 ký tự (a-z, 0-9)');
     if (slugTaken(s, card.id)) throw httpError(409, 'Đường dẫn này đã có người dùng');
-    card.oldSlugs = [...(card.oldSlugs || []).filter((x) => x !== s), card.slug].slice(-5); // link đã gửi vẫn mở được
+    card.oldSlugs = [...(card.oldSlugs || []).filter((x) => x !== s), card.slug].slice(-12); // link đã gửi vẫn mở được
     card.slug = s;
+    delete card.slugAuto; // khách tự đặt: từ nay không tự đổi theo tên + ngày nữa
   }
   if (b.data) { fixNames(card, false); card.data = Wd.keepFrozen(card, cd.normalize(b.data)); Wd.syncFromCard(card); } // đã kích hoạt: tên đôi + ngày cưới giữ nguyên // màn LED kích hoạt từ trước: cố định tên trước khi đổi
   if (b.data && b.slug === undefined && card.userId) autoSlug(card); // thiệp nháp của khách chưa đăng nhập: giữ nguyên
@@ -706,6 +732,7 @@ route('POST', '/api/cards/:id/publish', async (req, res, ctx) => {
   if (b.publish === false) card.status = 'draft';
   else {
     if (!card.data.groom.name || !card.data.bride.name || !card.data.date) throw httpError(400, 'Cần điền tên cô dâu, chú rể và ngày cưới trước khi phát hành');
+    autoSlug(card); // trước khi có link gửi đi: đường dẫn theo tên + ngày cưới
     card.status = 'published';
     if (!card.publishedAt) card.publishedAt = Date.now();
   }

@@ -214,6 +214,14 @@ window.backTo = function (a, fallback) {
     location.href = ref;
   };
 };
+// Nút "Chia sẻ" dùng chung: mở bảng chia sẻ của máy (Zalo, Messenger, Sao chép…) với data = { url } hoặc { text };
+// máy không có bảng chia sẻ (đa số trình duyệt máy tính) hoặc bảng lỗi → chép vào bộ nhớ tạm và báo msg. Người dùng tự huỷ: im lặng.
+window.SHARE_ICO = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg>';
+window.shareOrCopy = async function (data, msg) {
+  const copy = () => copyText(data.text || data.url, msg);
+  if (!navigator.share) return copy();
+  try { await navigator.share(data); } catch (e) { if (!e || e.name !== 'AbortError') copy(); }
+};
 // onClose(): gọi khi cửa sổ đóng (bấm ×, bấm ra ngoài, Esc hoặc close() từ trong)
 // Bảng "Kích hoạt" dùng chung (thiệp, màn LED, slide — bản chưa kích hoạt): xổ từ dưới lên trên điện thoại
 //  · Xem thử (miễn phí): một nút chia sẻ bên phải → bảng chia sẻ của máy (Zalo, Messenger, chép link…); máy không có thì chép link
@@ -221,9 +229,8 @@ window.backTo = function (a, fallback) {
 // o: { url, perks: [..], priceHtml, onPay, title?, mainTitle? }
 window.activateSheet = function (o) {
   const msg = 'Đã chép link xem thử';
-  const share = () => (navigator.share ? navigator.share({ url: o.url }).catch(() => {}) : copyText(o.url, msg));
-  // biểu tượng chia sẻ quen thuộc (ba chấm nối) + chữ "Chia sẻ"
-  const SH = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg>';
+  const share = () => shareOrCopy({ url: o.url }, msg);
+  const SH = SHARE_ICO;
   openModal(`<style>
     .acs-o{padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);margin:0 0 10px;text-align:left}.acs-o:last-child{margin-bottom:0}
     .acs-o.main{border-color:var(--primary);background:var(--primary-soft)}
