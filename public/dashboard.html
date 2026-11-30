@@ -207,6 +207,11 @@
 .pa{flex:none;display:flex;gap:6px;align-items:center}
 .pa .btn{white-space:nowrap}
 @media (max-width:760px){.wh h2{font-size:21px}.plist{padding:2px 12px}.pa .btn{padding:7px 12px;font-size:13px}}
+.pend{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:11px 14px;border:1px solid #f0d9a8;border-radius:14px;background:#fff8e8;color:inherit;font:inherit;text-align:left;cursor:pointer}
+[data-theme="dark"] .pend{background:#2b2416;border-color:#5a4a22}
+.pend i{flex:none;width:10px;height:10px;border-radius:50%;background:#e0a100;box-shadow:0 0 0 4px rgba(224,161,0,.2)}
+.pend span{flex:1;min-width:0}.pend b{display:block;font-size:14px}.pend small{display:block;margin-top:2px;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pend em{flex:none;font-style:normal;font-size:13px;font-weight:700;color:var(--primary)}
 </style>
 </head>
 <body>
@@ -298,7 +303,22 @@ async function load() {
       <h3 style="margin:8px 0 6px">Chưa có thiệp cưới</h3><p class="muted" style="margin:0 0 18px">Chọn một mẫu ưng ý, điền tên hai bạn là có thiệp gửi khách ngay.</p>
       <a class="btn" href="/mau-thiep">Chọn mẫu thiệp</a></div>`;
   }
-  $$('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a, b.closest('[data-id]').dataset.id, cards.find(c => c.id === b.closest('[data-id]').dataset.id)));
+  $$('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a, b.closest('[data-id]').dataset.id, cards.find(c => c.id === b.closest('[data-id]').dataset.id)));  pendingStrip(el);
+}
+// đơn đã tạo mã QR mà chưa chuyển khoản (thay trang Giỏ hàng / Đơn hàng): một dải nhắc ở đầu trang → mở lại đúng mã QR
+async function pendingStrip(el) {
+  let list = [];
+  try { list = (await api('/api/my-orders', { quiet: true })).orders.filter((o) => o.status === 'pending' && o.card); } catch (e) { return; }
+  const NAME = { card: 'Thiệp', led: 'màn LED', video: 'slide' };
+  const prev = document.getElementById('pend'); if (prev) prev.parentNode.removeChild(prev);
+  // mỗi đám cưới một dải: đơn mới nhất, ưu tiên đơn đã nhận tiền thiếu (máy chủ đã xếp mới → cũ)
+  const seen = new Set();
+  list = list.slice().sort((a, b) => (b.received ? 1 : 0) - (a.received ? 1 : 0)).filter((o) => !seen.has(o.card.id) && seen.add(o.card.id));
+  if (!list.length) return;
+  const box = document.createElement('div'); box.id = 'pend';
+  box.innerHTML = list.map((o, i) => `<button type="button" class="pend" data-i="${i}"><i aria-hidden="true"></i><span><b>Đang chờ chuyển khoản · ${money(o.received ? o.due : o.amount)}</b><small>${esc((o.items || [o.product]).map((k) => NAME[k] || k).join(' + ').replace(/^./, (c) => c.toUpperCase()))}${o.card.names ? ' · ' + esc(o.card.names) : ''}</small></span><em>Xem mã QR</em></button>`).join('');
+  box.onclick = (e) => { const b = e.target.closest('.pend'); if (!b) return; const o = list[+b.dataset.i]; openPayModal(o.card.id, load, o.items || [o.product], { qr: true }); };
+  el.prepend(box);
 }
 // một dòng thiệp đang làm: ảnh · tên + tình trạng · Sửa · Quản lý
 function mineRow(c) {
@@ -434,7 +454,7 @@ async function act(a, id, c) {
     if (a === 'vshare') copyText(c.video.url, 'Đã chép link — mở trên Smart TV hoặc máy tính nối TV');
     if (a === 'vpay') openPayModal(id, load, 'video');
     if (a === 'lpay') openPayModal(id, load, 'led');
-    if (a === 'pay') location.href = `/gio-hang?thiep=${encodeURIComponent(id)}&mon=card&sau=${encodeURIComponent('/thiep-cua-toi?thiep=' + id)}`; // giỏ hàng kiểu Shopee, chỉ tick sẵn thiệp
+    if (a === 'pay') openPayModal(id, load, 'card'); // bảng thanh toán trượt lên tại chỗ (bỏ trang Giỏ hàng)
     if (a === 'del') {
       if (!confirm(`Xoá thiệp "${c.names || c.title}"? Danh sách khách, xác nhận và lời chúc của thiệp này cũng bị xoá và không khôi phục được.`)) return;
       await api(`/api/cards/${id}`, { method: 'DELETE' });

@@ -64,11 +64,14 @@ const PAY_CSS = `<style>
 
 // Màn thanh toán kiểu Shopee: trang phủ toàn màn hình, nền xám nhạt, các ô trắng, thanh dưới cố định
 const SHP_CSS = `<style>
-.shp{position:fixed;inset:0;z-index:1990;overflow:auto;background:#f5f0f1;color:var(--ink,#1f1a1b);animation:payIn .2s ease;-webkit-overflow-scrolling:touch}
-[data-theme="dark"] .shp{background:#171214}
+.shp{position:fixed;inset:0;z-index:1990;overflow:hidden;background:rgba(30,18,21,.5);color:var(--ink,#1f1a1b);animation:payIn .2s ease}
+@keyframes shpUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+[data-theme="dark"] .shp-in{background:#171214}
 .shp-auto{margin:14px 16px 0;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}.shp-auto button{margin-top:2px;padding:0;border:0;background:none;color:var(--primary,#d6455d);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
-.shp-in{max-width:560px;margin:0 auto;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-.shp-hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;min-height:54px;padding:6px 10px calc(6px) 6px;padding-top:calc(6px + env(safe-area-inset-top));background:var(--surface,#fff);border-bottom:1px solid var(--line);font-weight:700;font-size:17px}
+.shp-in{position:absolute;left:0;right:0;bottom:0;max-height:92vh;max-height:92dvh;overflow:auto;-webkit-overflow-scrolling:touch;background:#f5f0f1;border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.18);animation:shpUp .25s ease}
+.shp-in.qr{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+@media (min-width:600px){.shp-in{left:50%;right:auto;bottom:auto;top:50%;width:460px;max-height:90vh;transform:translate(-50%,-50%);border-radius:20px;animation:payIn .2s ease}}
+.shp-hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;min-height:54px;padding:6px 8px 6px 16px;background:var(--surface,#fff);border-bottom:1px solid var(--line);font-weight:700;font-size:17px}
 .shp-back,.shp-close{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--primary,#d6455d);font-size:26px;line-height:1;cursor:pointer}
 .shp-close{margin-left:auto;font-size:16px;color:var(--muted)}
 .shp-box{display:block;background:var(--surface,#fff);margin:8px 0;padding:12px 16px}
@@ -92,15 +95,19 @@ const SHP_CSS = `<style>
 .shp-tag{display:inline-block;margin-left:6px;padding:0 5px;border:1px solid var(--primary,#d6455d);border-radius:4px;color:var(--primary,#d6455d);font-size:10.5px;font-weight:700;vertical-align:1px}
 .shp-pay{display:flex;align-items:center;gap:12px;padding:6px 0;font-size:12.5px;color:var(--muted)}.shp-pay span{flex:1}.shp-pay b{display:block;font-size:14px;color:var(--ink,#1f1a1b)}.shp-pay svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--primary,#d6455d);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.shp-pay i{flex:none;width:20px;height:20px;border-radius:50%;border:6px solid var(--primary,#d6455d);box-sizing:border-box}
 .shp-fine{margin:6px 16px 0;color:var(--muted);font-size:11.5px;line-height:1.55}.shp-fine a{color:inherit}
-.shp-bar{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--surface,#fff);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(120,40,50,.06)}
-@media (min-width:600px){.shp-bar{left:50%;right:auto;width:560px;transform:translateX(-50%);border-radius:16px 16px 0 0}}
-.shp-bar .t{text-align:right;font-size:12.5px;color:var(--muted)}.shp-bar .t b{display:block;font-size:20px;color:var(--primary,#d6455d)}.shp-bar .t small{color:#1f8a5b;font-weight:600}
+.shp-bar{position:sticky;bottom:0;z-index:3;margin-top:10px;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--surface,#fff);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(120,40,50,.06)}
+.shp-bar .t{text-align:right;font-size:12.5px;color:var(--muted)}.shp-bar .t b{display:block;font-size:20px;color:var(--primary,#d6455d)}.shp-bar .t small{color:#1f8a5b;font-weight:600}.shp-bar .t s{margin-right:6px;font-size:13px;font-weight:500;color:var(--muted)}.shp-bar .t b{display:inline}
+.shp-hd .shp-back{margin-left:-10px}
+.shp-rm{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:13px;cursor:pointer}
+.shp-more h4{color:var(--muted);font-weight:600}
+details.shp-box>summary{list-style:none;cursor:pointer;font-size:13.5px;color:var(--primary,#d6455d);font-weight:600}details.shp-box>summary::-webkit-details-marker{display:none}
+details.shp-box[open]>summary{margin-bottom:10px}
 .shp-go{flex:none;height:48px;padding:0 26px;border:0;border-radius:12px;background:var(--primary,#d6455d);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .shp-go.soft{flex:1;background:var(--primary-soft,#fbe5e9);color:var(--primary,#d6455d)}.shp-go:disabled{opacity:.6}
 .shp-amt{margin-top:8px;font-family:var(--serif);font-size:28px;font-weight:700;color:var(--primary,#d6455d)}
 </style>`;
 
-window.openPayModal = async function (cardId, onDone, product = 'card') {
+window.openPayModal = async function (cardId, onDone, product = 'card', opts = {}) {
   // kích hoạt là chốt tên + ngày cưới → thiếu thì báo chung một dòng, còn ô thiếu hiện chữ đỏ ngay dưới ô (máy chủ cũng chặn)
   {
     let data = null;
@@ -135,7 +142,7 @@ window.openPayModal = async function (cardId, onDone, product = 'card') {
   let qrUntil = Date.now() + QR_LIFE, qrTick = null;
   let waitStart = Object.values(orders).some((o) => o.claimedAt && !o.received) ? Date.now() : 0; // đã báo chuyển từ trước → mở lại là vào màn chờ luôn
   const SLOW = 120e3;
-  let step = part || waitStart ? 'qr' : 'cart'; // đã chuyển thiếu / đã báo chuyển: mở thẳng màn mã QR
+  let step = part || waitStart || opts.qr ? 'qr' : 'cart'; // opts.qr: mở lại đơn đang chờ chuyển khoản // đã chuyển thiếu / đã báo chuyển: mở thẳng màn mã QR
   const prevOverflow = document.body.style.overflow;
 
   const closeAll = () => {
@@ -206,18 +213,22 @@ window.openPayModal = async function (cardId, onDone, product = 'card') {
     const p = o.product;
     const retail = (o.items || []).filter((k) => !HAVE[k]).reduce((n, k) => n + PRICE[k], 0);
     const disc = o.discount || 0, first = o.firstOff || 0; // tổng = cộng giá lẻ
-    return `<div class="shp-hd"><button type="button" class="shp-back" data-x aria-label="Đóng">‹</button>Thanh toán</div>
-      <div class="shp-box"><h4>Sản phẩm</h4>
-        ${KEYS.filter((k) => ticks.includes(k) && !HAVE[k]).map((k) => `<div class="shp-it"><i class="shp-th"${THUMB[k] ? ` style="background-image:url('${esc(THUMB[k])}')"` : ''}></i><span class="shp-tx"><b>${TITLE[k][0]}</b><small>${esc([cardInfo.names, (cardInfo.date || '').split('-').reverse().join('/')].filter(Boolean).join(' · ') || SUB[k])}</small></span><span class="shp-pr">${money(PRICE[k])}</span></div>`).join('')}
+    const extra = KEYS.filter((k) => !ticks.includes(k) && !HAVE[k]); // món chưa mua, chưa tick → gợi ý "Mua kèm"
+    const wed = esc([cardInfo.names, (cardInfo.date || '').split('-').reverse().join('/')].filter(Boolean).join(' · '));
+    const th = (k) => `<i class="shp-th"${THUMB[k] ? ` style="background-image:url('${esc(THUMB[k])}')"` : ''}></i>`;
+    return `<div class="shp-hd">Kích hoạt<button type="button" class="shp-close" data-x aria-label="Đóng">✕</button></div>
+      <div class="shp-box">
+        ${KEYS.filter((k) => ticks.includes(k) && !HAVE[k]).map((k) => `<div class="shp-it">${th(k)}<span class="shp-tx"><b>${TITLE[k][0]}</b><small>${wed || SUB[k]}</small></span><span class="shp-pr">${money(PRICE[k])}</span>${ticks.length > 1 ? `<button type="button" class="shp-rm" data-tick="${k}" aria-label="Bỏ ${esc(lcFirst(TITLE[k][0]))}">✕</button>` : ''}</div>`).join('')}
       </div>
-      ${p === 'multi' ? '' : `<form class="shp-box shp-cp" id="cp"><label>Mã giảm giá</label><input name="c" placeholder="Nhập mã" value="${esc(o.coupon || '')}" autocomplete="off" aria-describedby="cpErr"><button class="btn sm plain">Áp dụng</button><p class="cp-err" id="cpErr" role="alert" hidden></p></form>`}
+      ${extra.length ? `<div class="shp-box shp-more"><h4>Mua kèm</h4>${extra.map((k) => `<button type="button" class="shp-it" data-tick="${k}">${th(k)}<span class="shp-tx"><b>${TITLE[k][0]} · ${money(PRICE[k])}</b><small>${SUB[k]}</small></span><span class="shp-add">＋ Thêm</span></button>`).join('')}</div>` : ''}
+      ${p === 'multi' ? '' : `<details class="shp-box"${o.coupon ? ' open' : ''}><summary>Có mã giảm giá?</summary><form class="shp-cp" id="cp"><input name="c" placeholder="Nhập mã" value="${esc(o.coupon || '')}" autocomplete="off" aria-label="Mã giảm giá" aria-describedby="cpErr"><button class="btn sm plain">Áp dụng</button><p class="cp-err" id="cpErr" role="alert" hidden></p></form></details>`}
       <div class="shp-box"><h4>Chi tiết thanh toán</h4>
         <div class="shp-ln"><span>Tổng tiền hàng</span><span>${money(retail)}</span></div>
         ${first ? `<div class="shp-ln"><span>Ưu đãi khách mới<span class="shp-tag">giảm ${M.firstOrderPercent || 10}% đơn đầu</span></span><span class="g">−${money(first)}</span></div>` : ''}
         ${disc ? `<div class="shp-ln"><span>Mã ${esc(o.coupon)}</span><span class="g">−${money(disc)}</span></div>` : ''}
         <div class="shp-ln tot"><b>Tổng thanh toán</b><b>${money(o.amount)}</b></div></div>
       <p class="shp-fine">Chuyển khoản qua mã QR, tiền về là tự kích hoạt. Thanh toán là bạn đồng ý với <a href="/dieu-khoan" target="_blank" rel="noopener">Điều khoản</a> và <a href="/hoan-tien" target="_blank" rel="noopener">Chính sách hoàn tiền</a>. ${p === 'combo' ? LOCK_NOTE.combo : (o.items || [p]).includes('card') ? LOCK_NOTE.card : LOCK_NOTE[(o.items || [p])[0]] || ''}</p>
-      <div class="shp-bar"><div class="t">Tổng (${(o.items || [p]).filter((k) => !HAVE[k]).length} món)<b>${money(o.amount)}</b></div>
+      <div class="shp-bar"><div class="t">Tổng thanh toán<br>${o.amount < retail ? `<s>${money(retail)}</s>` : ''}<b>${money(o.amount)}</b></div>
         ${o.amount <= 0 && o.coupon ? '<button type="button" class="shp-go" id="cpOk">Xác nhận kích hoạt</button>' : '<button type="button" class="shp-go" id="order">Thanh toán</button>'}</div>`;
   };
 
@@ -244,8 +255,7 @@ window.openPayModal = async function (cardId, onDone, product = 'card') {
   const render = () => {
     const o = data.order;
     if (o.status === 'paid') return paid();
-    root.innerHTML = PAY_CSS + SHP_CSS + `<div class="shp-in">${step === 'cart' ? cart(o) : qrView(o)}</div>`;
-    root.scrollTop = 0;
+    root.innerHTML = PAY_CSS + SHP_CSS + `<div class="shp-in${step === 'cart' ? '' : ' qr'}">${step === 'cart' ? cart(o) : qrView(o)}</div>`;
     $$('[data-x]', root).forEach((b) => (b.onclick = closeAll));
     if (step === 'cart') {
       $$('[data-tick]', root).forEach((b) => (b.onclick = async () => {
@@ -310,6 +320,7 @@ window.openPayModal = async function (cardId, onDone, product = 'card') {
 
   root = document.createElement('div');
   root.className = 'shp'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Thanh toán');
+  root.onclick = (e) => { if (e.target === root) closeAll(); }; // chạm vùng mờ ngoài bảng = đóng (đơn đã tạo mã QR vẫn nằm ở "Đang chờ chuyển khoản")
   document.body.appendChild(root);
   document.body.style.overflow = 'hidden';
   document.addEventListener('keydown', onKey);

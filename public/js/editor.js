@@ -667,10 +667,10 @@ function renderHeader() {
   $('#sendBtn').onclick = () => (card.status !== 'published' ? publish() : shareModal());
 }
 // trả 99k từ trình sửa xong → mở luôn tab Khách để thêm tên + gửi link riêng từng khách (không bỏ lại ở màn "Đã kích hoạt")
-// "Kích hoạt" → giỏ hàng kiểu Shopee (thấy cả màn LED / slide chưa trả, chỉ tick sẵn thiệp) → trả xong quay lại đây, mở tab Khách
+// "Kích hoạt" → bảng thanh toán trượt lên ngay trên trình sửa (không còn trang Giỏ hàng) → trả xong mở tab Khách
 async function payCard() {
   if (dirty) await commit();
-  location.href = `/gio-hang?thiep=${encodeURIComponent(CARD_ID)}&mon=card&sau=${encodeURIComponent(`/sua/${CARD_ID}?tab=guests`)}`;
+  openPayModal(CARD_ID, () => { location.href = `/sua/${CARD_ID}?tab=guests`; }, 'card');
 }
 // Bảng "thông tin chính": tên đôi, ngày giờ, nơi tổ chức tiệc — điền một lần là thiệp có đủ nội dung để gửi.
 // Tự mở khi thiệp còn trống tên; mở lại khi bấm Phát hành mà còn thiếu.

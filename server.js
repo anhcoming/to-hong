@@ -1579,7 +1579,6 @@ const PAGES = {
   '/slide-cuoi': 'slide-landing.html',
   '/man-hinh-led-dam-cuoi': 'led-landing.html',
   '/so-tay': 'planner.html',
-  '/gio-hang': 'cart.html', // giỏ hàng kiểu Shopee: món chưa thanh toán → Mua hàng → Thanh toán
   '/so-tay-cuoi': 'planner-landing.html',
   '/goi-y': 'suggest.html', // thả ảnh cưới → gợi ý thiệp
   '/video': 'video-tiktok.html', // video báo hỷ đăng TikTok, miễn phí, không cần đăng nhập (dựng trên máy khách)
@@ -1619,7 +1618,7 @@ function serveFile(res, file, cache, req) {
 }
 
 // trang cũ gộp vào "Video cưới" (màn LED không còn bán riêng; khách cũ vẫn sửa & chiếu ở /sua-led, /led/…)
-const MOVED = { '/video-cuoi': '/video-dam-ngo', '/don-hang': '/gio-hang', '/video-cua-toi': '/thiep-cua-toi' }; // gộp: một trang "Đám cưới của tôi" // /don-hang: bỏ trang Đơn hàng, chỉ còn Giỏ hàng // video ảnh chuyển sang trang Slide cưới, mẫu chữ ở Video dạm ngõ
+const MOVED = { '/video-cuoi': '/video-dam-ngo', '/don-hang': '/thiep-cua-toi', '/gio-hang': '/thiep-cua-toi', '/video-cua-toi': '/thiep-cua-toi' }; // gộp: một trang "Đám cưới của tôi" // /don-hang: bỏ trang Đơn hàng, chỉ còn Giỏ hàng // video ảnh chuyển sang trang Slide cưới, mẫu chữ ở Video dạm ngõ
 
 function serveStatic(req, res, pathname) {
   if (process.env.VERCEL && /^\/mock-/.test(pathname)) return json(res, 404, { error: 'Không tìm thấy' }); // trang nháp chỉ mở trên máy (xem .vercelignore)

@@ -6,9 +6,7 @@
   if (window.cnBottom) return;
   var css = '.cnb,.cn-cart{display:none}@media (max-width:760px){'
     + 'body.has-cnb .tb-split,body.has-cnb .uav:has(.usplit){display:none!important}' // đã có nút avatar + tab Thiệp ở thanh dưới → bỏ nút "Thiệp của tôi" trên đầu cho đỡ thừa
-    + '.cn-cart{position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px;margin-left:auto;border-radius:50%;color:var(--primary,#d6455d);text-decoration:none}'
-    + '.cn-cart svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}'
-    + '.cn-cart b{position:absolute;top:1px;right:0;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;border:2px solid var(--surface,#fff);background:#d6455d;color:#fff;font-size:10.5px;font-weight:800;line-height:14px;text-align:center}'
+    + '.cn-cart{flex:none;display:inline-flex;align-items:center;height:36px;margin-left:auto;padding:0 14px;border-radius:999px;background:linear-gradient(120deg,#d6455d,#ec6f86);color:#fff;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;box-shadow:0 6px 16px rgba(214,69,93,.25)}'
     + '.cn-cart-old{display:none;box-shadow:0 6px 16px rgba(214,69,93,.25)}'
     // kiểu Shopee: thanh trên + thanh dưới dính sát mép, rộng hết màn, không bo tròn / không thu thành viên nổi
     + 'body.has-cnb .topbar{padding:0;border-bottom:1px solid var(--line,#f0e4e6);background:var(--surface,#fff)}'
@@ -127,15 +125,8 @@
     if (!wrap) return;
     newAsked = true;
     var a = document.createElement('a');
-    a.className = 'cn-cart'; a.href = '/gio-hang'; a.setAttribute('aria-label', 'Giỏ hàng');
-    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 11.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L21 8H6.1"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>';
+    a.className = 'cn-cart'; a.href = '/mau-thiep'; a.textContent = '＋ Tạo thiệp'; // bỏ giỏ hàng (30/11): trả tiền bằng bảng trượt ngay tại nút Kích hoạt
     wrap.insertBefore(a, wrap.querySelector('.burger') || null);
-    // giỏ hàng kiểu Shopee (thay "+ Tạo thiệp", 27/11): số trên giỏ = món chưa thanh toán — thiệp chưa trả, màn LED / slide đã tạo chưa trả
-    fetch('/api/cards', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      var due = function (p) { return p && p.created && !p.paid && !p.prepaid ? 1 : 0; };
-      var n = ((j && j.cards) || []).reduce(function (s, c) { return s + (c.paid ? 0 : 1) + due(c.led) + due(c.video); }, 0);
-      if (n) { a.insertAdjacentHTML('beforeend', '<b>' + (n > 99 ? '99+' : n) + '</b>'); a.setAttribute('aria-label', 'Giỏ hàng: ' + n + ' món'); }
-    }).catch(function () {});
   }
   var draw0 = draw;
   draw = function (a, u) { draw0(a, u); cart(); };
