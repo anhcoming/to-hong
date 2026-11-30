@@ -199,14 +199,20 @@
 .prow+.prow{border-top:1px solid var(--line)}
 .pi{flex:none;width:52px;height:52px;border-radius:10px;background:#eee center/cover;display:grid;place-items:center;border:0;padding:0;cursor:pointer;color:var(--primary)}
 .pi.ic{background:var(--primary-soft)}.pi svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.prow.big .pi{width:64px;height:84px;background-position:center top}
+.pi{background-position:center top}
+.pstat{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 12px;border-radius:12px;background:var(--bg);color:var(--muted);text-decoration:none}
+.pstat span{padding:8px 2px 9px;text-align:center;font-size:11.5px;line-height:1.3;white-space:nowrap}.pstat span+span{box-shadow:-1px 0 0 var(--line)}
+.pstat b{display:block;font-size:17px;color:var(--ink)}
+.pstat+.prow{border-top:1px solid var(--line)}
+.wh .sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:2px;color:var(--muted);font-size:14px}
+.wh .lk{font-size:12.5px;color:var(--ok,#2f8a4c);font-weight:600;white-space:nowrap}
 .pt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;color:var(--ink);text-decoration:none;text-align:left;background:none;border:0;padding:0;font:inherit;cursor:pointer}
 .pt a{color:inherit;text-decoration:none}.pt b{font-size:15px}
 .pt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt small{font-size:12.5px;color:var(--muted)}.pt small.ok{color:#2f8a4c}.pt small.warn{color:var(--primary)}.pt small.bad{color:var(--danger)}
 .pt .kl{font-size:12.5px;color:var(--ink);text-decoration:underline dotted;text-underline-offset:3px}
 .pa{flex:none;display:flex;gap:6px;align-items:center}
-.pa .btn{white-space:nowrap}
-@media (max-width:760px){.wh h2{font-size:21px}.plist{padding:2px 12px}.pa .btn{padding:7px 12px;font-size:13px}}
+.pa .btn,.prow>.btn{white-space:nowrap;min-width:92px;justify-content:center;text-align:center}
+@media (max-width:760px){.wh h2{font-size:21px}.plist{padding:2px 12px}.pa .btn,.prow>.btn{padding:7px 12px;font-size:13px}}
 .pend{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:11px 14px;border:1px solid #f0d9a8;border-radius:14px;background:#fff8e8;color:inherit;font:inherit;text-align:left;cursor:pointer}
 [data-theme="dark"] .pend{background:#2b2416;border-color:#5a4a22}
 .pend i{flex:none;width:10px;height:10px;border-radius:50%;background:#e0a100;box-shadow:0 0 0 4px rgba(224,161,0,.2)}
@@ -292,8 +298,7 @@ async function load() {
     document.querySelector('.head').hidden = true;
     const rest = cards.filter((c) => c !== main && c.ownerId === main.ownerId);
     const paidAny = cards.some((c) => c.paid);
-    el.innerHTML = `${paidAny ? '<div class="wedh"><span class="lock">🔒 Tên + ngày cưới đã chốt</span></div>' : ''}
-      <div class="dash">${heroCard(main)}</div>
+    el.innerHTML = `<div class="dash">${heroCard(main)}</div>
       <div class="mine">${rest.length ? '<h4>Thiệp khác của bạn</h4>' : ''}<div class="mrows">${rest.map(mineRow).join('')}</div></div>`; // bỏ nút "+ Tạo thiệp mới" (muốn thêm thiệp: chọn mẫu ở trang Mẫu thiệp)
   } else { // chưa có thiệp: mời chọn mẫu (kho mẫu ở /mau-thiep)
     $('#mine').innerHTML = ''; document.querySelector('.head').hidden = false;
@@ -369,7 +374,7 @@ function heroCard(c) {
   return `
     <section class="wed" data-id="${c.id}">
       <div class="wh"><div style="min-width:0"><h2>${esc(c.names || c.title)}</h2>
-        <div class="sub">${c.date ? `<span>${dateVN(c.date)}</span>` : ''}${dd ? `<span class="dday">${dd}</span>` : ''}</div></div>${moreMenu(c)}</div>
+        <div class="sub">${c.date ? `<span>${dateVN(c.date)}</span>` : ''}${dd ? `<span class="dday">${dd}</span>` : ''}${c.paid || c.namesFrozen ? '<span class="lk" title="Tên cô dâu chú rể và ngày cưới đã chốt">🔒 Đã chốt tên + ngày</span>' : ''}</div></div>${moreMenu(c)}</div>
       <div class="plist panel">${cardRow(c)}${partRow(c, 'led')}${partRow(c, 'video')}
         <div class="prow"><button type="button" class="pi ic" data-a="story" aria-label="Tạo video báo hỷ">${MKI.clap}</button><button type="button" class="pt" data-a="story"><b>Video báo hỷ</b><small>Miễn phí · đăng TikTok</small></button><button type="button" class="btn sm soft" data-a="story">Tạo</button></div>
       </div>
@@ -378,14 +383,16 @@ function heroCard(c) {
 // dòng thiệp: nháp → Sửa; bản xem thử → Xem · Kích hoạt; đã kích hoạt → số liệu + Khách mời (ai xem, ai xác nhận, lời chúc)
 function cardRow(c) {
   const pub = c.status === 'published', guests = `/sua/${c.id}?tab=guests`;
-  const st = c.paid ? `<small class="ok">● Đã kích hoạt</small><a class="kl" href="${guests}">${c.views} xem · ${c.guests} khách · ${c.rsvpYes} sẽ đến · ${c.wishes} lời chúc</a>`
+  const st = c.paid ? `<small class="ok">● Đã kích hoạt</small>`
     : pub ? `<small class="warn">Bản xem thử · ${c.views} xem</small>`
     : `<small>Bản nháp · ${esc(tplName(c.template))}</small>`;
   const act = c.paid ? `<a class="btn sm" href="${guests}">Khách mời ›</a>`
     : pub ? `<button class="btn sm" data-a="pay">Kích hoạt</button>`
     : `<a class="btn sm" href="/sua/${c.id}">Sửa</a>`;
-  return `<div class="prow${c.paid ? ' big' : ''}"><a class="pi" href="/sua/${c.id}" style="background-image:url('${thumbOf(c)}')" aria-label="Sửa thiệp"></a>
-    <div class="pt"><a href="/sua/${c.id}"><b>Thiệp cưới</b></a>${st}</div><div class="pa">${act}</div></div>`;
+  // số liệu khách mời: 4 ô đều nhau ngay dưới dòng thiệp, bấm vào mở tab Khách
+  const stat = c.paid ? `<a class="pstat" href="${guests}" aria-label="Số liệu khách mời"><span><b>${c.views}</b>Lượt xem</span><span><b>${c.guests}</b>Khách</span><span><b>${c.rsvpYes}</b>Sẽ đến</span><span><b>${c.wishes}</b>Lời chúc</span></a>` : '';
+  return `<div class="prow"><a class="pi" href="/sua/${c.id}" style="background-image:url('${thumbOf(c)}')" aria-label="Sửa thiệp"></a>
+    <div class="pt"><a href="/sua/${c.id}"><b>Thiệp cưới</b></a>${st}</div><div class="pa">${act}</div></div>${stat}`;
 }
 // dòng màn LED / slide: đã kích hoạt → ▶ Chiếu; đang dùng thử → Kích hoạt; chưa tạo → Tạo
 function partRow(c, kind) {
