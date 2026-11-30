@@ -203,7 +203,7 @@ function stSecs() {
       body: () => `${chk('show.rsvp', 'Khách bấm xác nhận có tới dự không')}${chk('show.wishes', 'Sổ lưu bút — khách gửi lời chúc')}<p class="muted" style="font-size:13px;margin:4px 0 0">Phản hồi của khách xem ở mục "Khách mời & phản hồi".</p>` },
     { k: 'contact', n: 'Liên hệ (nút gọi điện)', isNew: 1, show: 'contact', sub: '', st: secState(it.contact), miss: it.contact.miss,
       body: () => `<div class="grid2">${f('groom.phone', 'Số chú rể', { ph: '0901 234 567', max: 20 })}${f('bride.phone', 'Số cô dâu', { ph: '0901 234 567', max: 20 })}</div><p class="muted" style="font-size:13px;margin:-4px 0 0">Khách bấm là gọi được ngay. Để trống số nào thì ẩn nút đó.</p>` },
-    { k: 'music', n: 'Nhạc nền', sub: musicNow().off ? 'đang tắt' : musicNow().auto ? 'tự chọn theo mẫu' : (musicNow().track || {}).name || 'nhạc của bạn', st: musicNow().off ? 'off' : 'ok', body: musicPane },
+    { k: 'music', n: 'Nhạc nền', sub: musicNow().off ? 'đang tắt' : musicNow().auto ? 'mặc định · Canon in D' : (musicNow().track || {}).name || 'nhạc của bạn', st: musicNow().off ? 'off' : 'ok', body: musicPane },
     { k: 'share', n: 'Ảnh khi gửi link', sub: d.shareOwn || d.shareTitle ? 'tự chọn' : 'tự tạo từ ảnh bìa', st: 'ok', body: stShare },
     { k: 'guests', n: 'Khách mời & phản hồi', sub: card.guest ? 'cần đăng nhập' : 'link tên riêng từng khách', st: 'ok',
       body: () => (card.guest ? '<button class="btn block" type="button" data-st-login>Đăng nhập để thêm khách mời</button>' : '<div id="gBox"></div><div id="rBox" style="margin-top:16px"></div>') },
@@ -1062,7 +1062,7 @@ let musicUp = ''; // tên file nhạc đang tải lên
 function musicNow() {
   const d = card.data, M = META.music || { tracks: [], byGroup: {} };
   const grp = (META.templates.find((t) => t.id === card.template) || {}).group || 'toigian';
-  const url = d.music || (d.musicOff ? '' : M.byGroup[grp] || '');
+  const url = d.music || (d.musicOff ? '' : M.def || M.byGroup[grp] || ''); // mặc định mọi mẫu: Canon in D (lib/music.js)
   return { url, auto: !d.music && !d.musicOff && !!url, off: !url, track: M.tracks.find((t) => t.file === url) };
 }
 let musicPrev = null; // máy nghe thử trong bảng (một bản một lúc)
@@ -1090,7 +1090,7 @@ function musicPane() {
     <div class="mlist">${own}${M.tracks.map((t) => row(t.file, t.name, `${t.by} · ${t.mood}`, now.url === t.file, `data-mpick="${esc(t.file)}"`)).join('')}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
       <label class="btn sm soft">Tải lên MP3 của bạn<input type="file" accept="audio/mpeg" id="musicIn" hidden></label>
-      ${now.auto || !M.tracks.length ? '' : '<button class="btn sm plain" data-music-auto>Để thiệp tự chọn theo mẫu</button>'}
+      ${now.auto || !M.tracks.length ? '' : '<button class="btn sm plain" data-music-auto>Dùng nhạc mặc định (Canon in D)</button>'}
       ${now.off ? '' : '<button class="btn sm plain" data-music-off>Tắt nhạc</button>'}
     </div>
     ${now.off ? '<p class="muted" style="font-size:13px;margin:10px 0 0">Thiệp đang tắt nhạc.</p>' : ''}`;
