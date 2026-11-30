@@ -651,6 +651,43 @@
       'void main(){float zc=3.2-aPos.z*uFlat;float k=2.1445;gl_Position=vec4(aPos.x*k/uAsp,aPos.y*k,0.0,zc);gl_PointSize=max(1.0,aSA.x*uPx*2.3/zc);vA=aSA.y;}',
     FS: 'precision mediump float;varying float vA;uniform vec3 uCol;uniform float uPoint;' +
       'void main(){float a=1.0;if(uPoint>0.5){float d=length(gl_PointCoord-0.5);a=smoothstep(0.5,0.0,d);a*=a;}float v=a*vA;gl_FragColor=vec4(uCol*v,v);}',
+    // Vầng sáng — một vòng sáng mảnh lớn giữa màn (bán kính uR, đơn vị = nửa chiều cao màn): nét lõi mảnh + quầng toả mềm hai bên
+    // (phía ngoài toả rộng hơn), sáng không đều quanh vòng; một vệt sáng chạy quanh vòng (đầu sáng, đuôi tắt dần) ~18 giây một vòng;
+    // thêm một vòng phụ rất mờ, to hơn một chút, chỉ hiện từng cung.
+    FS_RING: 'precision highp float;uniform vec2 uRes;uniform float uT,uR;uniform vec3 uCol;' +
+      'float h(vec2 p){vec3 k=fract(vec3(p.xyx)*0.1031);k+=dot(k,k.yzx+33.33);return fract((k.x+k.y)*k.z);}' +
+      'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1.0,0.0)),f.x),mix(h(i+vec2(0.0,1.0)),h(i+vec2(1.0,1.0)),f.x),f.y);}' +
+      'void main(){vec2 p=(gl_FragCoord.xy-0.5*uRes)/(0.5*uRes.y);float r=length(p),a=atan(p.y,p.x),d=r-uR;' +
+      'float da=mod(uT*0.35-a,6.2832);float sweep=exp(-da*0.85)+exp(-(6.2832-da)*4.5);' +
+      'float I=(0.5+0.22*sin(a-uT*0.11)+1.7*sweep)*(0.78+0.44*n(vec2(cos(a),sin(a))*2.2+vec2(uT*0.08,uT*0.15)));' +
+      'float sg=max(0.0032,1.3/(0.5*uRes.y));float line=exp(-d*d/(2.0*sg*sg));' +
+      'float glow=exp(-abs(d)/(d<0.0?0.045:0.085));float wide=exp(-abs(d)/0.32);' +
+      'float d2=r-uR*1.14;float line2=exp(-d2*d2/(2.0*sg*sg))*smoothstep(0.35,0.9,0.5+0.5*sin(a*2.0+uT*0.17+1.0));' +
+      'vec3 c=uCol*(line*1.25*I+glow*0.26*I+wide*0.05*(0.6+I)+line2*0.22)+vec3(1.0)*line*sweep*0.9;' +
+      'gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}',
+    // Vầng sáng — kim tuyến bám quanh vòng: aP = (góc, độ lệch khỏi vòng, số ngẫu nhiên, loại). Loại 0: hạt trôi chậm dọc vòng (đa số cùng chiều
+    // vệt sáng, số ít ngược chiều), dày sát vòng và thưa dần ra xa, bừng lên khi vệt sáng lướt qua. Loại 1: sao nền thưa (toạ độ màn).
+    VS_RING: 'attribute vec4 aP;uniform float uT,uAsp,uPx,uR;varying float vA;' +
+      'void main(){float seed=aP.z;float tw=pow(0.5+0.5*sin(uT*(1.2+seed*3.7)+seed*61.0),3.0);' +
+      'if(aP.w>0.5){gl_Position=vec4(aP.xy,0.0,1.0);float big=step(0.93,fract(seed*29.0));gl_PointSize=uPx*(1.3+2.0*fract(seed*7.3)+big*3.5);vA=(0.1+0.9*tw)*(0.3+0.45*fract(seed*3.1)+big*0.5);return;}' +
+      'float a=aP.x+uT*(0.025+0.05*fract(seed*7.1))*(fract(seed*3.3)<0.85?1.0:-0.6);' +
+      'float rr=uR*(1.0+aP.y)+0.005*sin(uT*(0.5+seed)+seed*30.0);gl_Position=vec4(cos(a)*rr/uAsp,sin(a)*rr,0.0,1.0);' +
+      'float da=mod(uT*0.35-a,6.2832);float sweep=exp(-da*0.85)+exp(-(6.2832-da)*4.5);float big=step(0.965,fract(seed*29.0));' +
+      'gl_PointSize=uPx*(1.6+3.4*fract(seed*13.7)*fract(seed*5.1)+big*4.0);vA=(0.22+0.95*tw)*(0.45+1.9*sweep)*(0.35+0.65*exp(-abs(aP.y)*9.0)+big*0.4);}',
+    // Vầng sáng — chữ kết từ kim tuyến: mỗi hạt rời vòng sáng ở một điểm gần hướng của nó, lượn theo chiều vòng rồi bay vào đúng chỗ
+    // của nó trên nét chữ (aT.xy), lấp lánh tại chỗ và tắt dần khi chữ thật hiện lên.
+    // uB = số giây từ lúc bắt đầu; mỗi hạt xuất phát lệch nhau tới 1,1 giây. aT.w = 1: đỉnh đuôi (chậm hơn đầu một chút) → lượt vẽ đoạn thẳng
+    // (uPass = 0) ra vệt sáng khi hạt đang bay; lượt vẽ chấm (uPass = 1) chỉ vẽ đầu hạt.
+    VS_TXT: 'attribute vec4 aT;uniform float uB,uPx,uT,uPass,uAsp,uR;varying float vA;' +
+      'void main(){float s=aT.z;float h1=fract(s*37.7),h2=fract(s*91.3),h3=fract(s*13.1);' +
+      'float u0=clamp((uB-h3*1.1)/1.7,0.0,1.0);float u=clamp(u0-aT.w*0.05,0.0,1.0);float e=1.0-(1.0-u)*(1.0-u);float m=1.0-e;' +
+      'float th=atan(aT.y,aT.x*uAsp)+(h1-0.5)*2.6;vec2 src=vec2(cos(th)/uAsp,sin(th))*uR;' +
+      'float t2=th+0.7+0.9*h2;vec2 c=vec2(cos(t2)/uAsp,sin(t2))*uR*(0.5+0.45*h2);' +
+      'vec2 p=m*m*src+2.0*e*m*c+e*e*aT.xy;float fly=sin(3.14159*u0);' +
+      'p+=vec2(sin(uT*3.0+s*50.0),cos(uT*2.3+s*31.0))*0.003*(0.4+fly);gl_Position=vec4(p,0.0,1.0);' +
+      'float tw=pow(0.5+0.5*sin(uT*(4.0+s*9.0)+s*61.0),2.0);gl_PointSize=uPx*(2.6+4.6*h2*h1+3.2*step(0.94,h2))*(1.0-0.3*fly);' +
+      'float al=smoothstep(0.0,0.06,u0)*(1.0-smoothstep(3.5,5.0,uB));' +
+      'vA=uPass<0.5?al*fly*(1.0-aT.w)*0.55:al*(1.0-aT.w)*(0.45+1.05*tw);}',
     VS_Q: 'attribute vec2 aQ;void main(){gl_Position=vec4(aQ,0.0,1.0);}',
     FS_Q: 'precision highp float;uniform vec2 uRes;uniform float uT;uniform vec3 uXf;' +
       // hàm băm không dùng sin: card đồ hoạ điện thoại tính sin sai số lớn → giá trị ở cùng một nút lưới lệch nhau giữa hai ô kề → nền vỡ thành ô vuông
@@ -699,6 +736,7 @@
         var gl = cv.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
         if (!gl) return false;
         this.gl = gl; this.cv = cv;
+        if (this.mode === 'vang') { this.startVang(); stage.insertBefore(cv, canvas.nextSibling); return true; }
         if (this.mode === 'lua') {
           this.pQ = this.prog(this.VS_Q, this.FS_SILK); this.bQ = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.bQ);
           gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -770,6 +808,7 @@
       var gl = this.gl, cv = this.cv, i, h, s;
       if (cv.width !== canvas.width || cv.height !== canvas.height) { cv.width = canvas.width; cv.height = canvas.height; }
       this.time += dt * L.speed;
+      if (this.mode === 'vang') return this.drawVang();
       if (this.mode === 'lua') {
         var K3 = this.silk, pq = this.pQ, loc = function (nm) { return gl.getUniformLocation(pq, nm); };
         gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); gl.useProgram(pq);
@@ -899,6 +938,57 @@
         gl.drawArrays(gl.POINTS, 0, n);
       }
     },
+    // pts: [x, y, số ngẫu nhiên, …] — toạ độ màn (−1..1) của các điểm trên nét chữ; mỗi hạt = 2 đỉnh (đầu + đuôi) để vẽ được vệt khi đang bay
+    burst: function (pts) {
+      if (!this.gl || this.mode !== 'vang' || !pts.length) return;
+      var n = pts.length / 3, b = new Float32Array(n * 8);
+      for (var i = 0; i < n; i++) { var o = i * 8, x = pts[i * 3], y = pts[i * 3 + 1], sd = pts[i * 3 + 2]; b[o] = x; b[o + 1] = y; b[o + 2] = sd; b[o + 3] = 0; b[o + 4] = x; b[o + 5] = y; b[o + 6] = sd; b[o + 7] = 1; }
+      this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.bTxt); this.gl.bufferData(this.gl.ARRAY_BUFFER, b, this.gl.DYNAMIC_DRAW);
+      this.nTxt = n * 2; this.bAge = 0; this.bT0 = performance.now();
+    },
+    // Vầng sáng: dựng hạt (xem VS_RING) — a = [góc, độ lệch, số ngẫu nhiên, loại]
+    startVang: function () {
+      var gl = this.gl, dens = Math.max(0.3, L.density), a = [], i;
+      for (i = 0; i < Math.round(9000 * dens); i++) {
+        var off = Math.random() < 0.6 ? (Math.random() + Math.random() + Math.random() - 1.5) * 0.022 : (Math.random() < 0.7 ? 1 : -0.6) * -Math.log(Math.random() + 1e-4) * 0.06;
+        a.push(Math.random() * 6.2832, off, Math.random(), 0);
+      }
+      for (i = 0; i < Math.round(380 * dens); i++) a.push(rnd(-1, 1), rnd(-1, 1), Math.random(), 1);
+      this.nPts = a.length / 4;
+      this.bPts = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.bPts); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW);
+      this.pPts = this.prog(this.VS_RING, this.FS); this.pTxt = this.prog(this.VS_TXT, this.FS); this.pQ = this.prog(this.VS_Q, this.FS_RING);
+      this.bQ = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.bQ); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      this.bTxt = gl.createBuffer(); this.nTxt = 0; this.bAge = 99; this.time = rnd(0, 60);
+      gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    },
+    drawVang: function () {
+      var gl = this.gl, cv = this.cv, t = this.time, col = pal.particle, asp = cv.width / cv.height, R = 0.8 * Math.min(1, asp);
+      var rgb = [parseInt(col.slice(1, 3), 16) / 255, parseInt(col.slice(3, 5), 16) / 255, parseInt(col.slice(5, 7), 16) / 255];
+      gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      var use = function (p, point) {
+        var u = function (nm) { return gl.getUniformLocation(p, nm); };
+        gl.useProgram(p); gl.uniform1f(u('uT'), t); gl.uniform1f(u('uAsp'), asp); gl.uniform1f(u('uPx'), cv.height / 1080); gl.uniform1f(u('uR'), R);
+        gl.uniform3fv(u('uCol'), rgb); gl.uniform1f(u('uPoint'), point);
+        return u;
+      };
+      var attr = function (p, name, size, stride) { var l = gl.getAttribLocation(p, name); if (l < 0) return; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, stride, 0); };
+      var uq = use(this.pQ, 0); gl.uniform2f(uq('uRes'), cv.width, cv.height);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.bQ); attr(this.pQ, 'aQ', 2, 8);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      use(this.pPts, 1);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.bPts); attr(this.pPts, 'aP', 4, 16);
+      gl.drawArrays(gl.POINTS, 0, this.nPts);
+      // chữ kết từ kim tuyến: theo giờ thật (khớp với lúc chữ hiện dần bằng CSS), không theo nhịp khung hình
+      if (this.bAge < 90) this.bAge = (performance.now() - this.bT0) / 1000;
+      if (this.nTxt && this.bAge < 5.2) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.bTxt);
+        var u1 = use(this.pTxt, 0); attr(this.pTxt, 'aT', 4, 16);
+        gl.uniform1f(u1('uB'), this.bAge); gl.uniform1f(u1('uPass'), 0);
+        gl.drawArrays(gl.LINES, 0, this.nTxt);
+        gl.uniform1f(u1('uPoint'), 1); gl.uniform1f(u1('uPass'), 1);
+        gl.drawArrays(gl.POINTS, 0, this.nTxt);
+      }
+    },
   };
 
   // ---------------- nền video quay sẵn (lib/led.js → VIDEOS) ----------------
@@ -999,6 +1089,12 @@
   FX.satinnga = silkFx([[0.55, 0.55, 0.58], [0.96, 0.96, 0.97], [0.06, 0.06, 0.06]]);
   FX.saoroi = { mode: 'saoroi', init: FX.dembac.init, draw: FX.dembac.draw, fall: FX.dembac.fall }; // biến thể của Đêm kim tuyến bạc (xem GLFX)
   FX.saobang = { mode: 'saobang', init: FX.dembac.init, draw: FX.dembac.draw, fall: FX.dembac.fall }; // Đêm sao băng: dải trần dày + sàn sáng ở tâm + sao rơi
+  // Vầng sáng (WebGL): nền tối sạch, một vòng sáng mảnh lớn sau chữ có kim tuyến trôi quanh và một vệt sáng chạy vòng; mỗi cảnh chữ hiện ra
+  // bằng kim tuyến rời vòng bay vào kết thành chữ (glitterIn). Máy không có WebGL dùng "Trời sao" canvas.
+  FX.vangsang = {
+    init: function () { GLFX.mode = 'vang'; this.useGl = GLFX.start(); if (!this.useGl) FX.sao.init.call(FX.sao); },
+    draw: function (dt, t) { if (this.useGl && GLFX.gl) GLFX.draw(dt); else FX.sao.draw.call(FX.sao, dt, t); },
+  };
   function isVideo() { return !!(C.videos && C.videos[L.effect]); }
   function setupVideo() {
     var v = C.videos && C.videos[L.effect];
@@ -1053,7 +1149,7 @@
 
   function resetFx() {
     parts = []; extra = [];
-    if (!/^(dembac|saoroi|saobang|thienha|satindo|satinnga)$/.test(L.effect)) GLFX.stop();
+    if (!/^(dembac|saoroi|saobang|thienha|satindo|satinnga|vangsang)$/.test(L.effect)) GLFX.stop();
     if (L.effect !== 'tuyet') { var tp = document.getElementById('fxtop'); if (tp) tp.remove(); } // lớp tuyết gần (đè lên chữ) chỉ của hiệu ứng Tuyết rơi
     setupVideo();
     (isVideo() ? FX.none : FX[L.effect] || FX.sao).init();
@@ -1169,9 +1265,56 @@
 
   function show(i) {
     if (!slides.length) return;
+    var was = shown;
     cur = (i + slides.length) % slides.length;
-    slides.forEach(function (s, j) { s.classList.toggle('on', j === cur); });
+    shown = cur;
+    // Vầng sáng: sang cảnh mới thì chữ hiện muộn hơn một nhịp (lớp kt), nhường chỗ cho kim tuyến bay lên kết thành chữ
+    var kt = was !== cur && L.effect === 'vangsang' && GLFX.gl && GLFX.mode === 'vang' && !holding && !document.documentElement.classList.contains('still');
+    slides.forEach(function (s, j) { if (was !== cur || j !== cur) s.classList.toggle('kt', kt && j === cur); s.classList.toggle('on', j === cur); });
+    if (kt) glitterIn(slides[cur]);
     tell();
+  }
+  // lấy mẫu các điểm nằm trên nét chữ của cảnh (vẽ lại chữ vào một canvas ẩn theo đúng vị trí, phông, cỡ đang hiển thị) rồi giao cho GLFX.burst
+  var shown = -1;
+  function glitterIn(sl) {
+    var run = function () {
+      if (slides[cur] !== sl || !GLFX.gl) return;
+      var sr = stage.getBoundingClientRect(); if (!sr.width) return;
+      var MW = 1000, m = MW / sr.width, MH = Math.round(sr.height * m), c = document.createElement('canvas'); c.width = MW; c.height = MH;
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.textBaseline = 'middle';
+      // cảnh đang phóng nhẹ (1.035 → 1): quy vị trí chữ về lúc chữ hiện rõ (~1.02)
+      var mt = /matrix\(([^,]+)/.exec(getComputedStyle(sl).transform), sc = (mt && parseFloat(mt[1]) || 1) / 1.02;
+      var cx = sr.left + sr.width / 2, cy = sr.top + sr.height / 2;
+      var fx = function (x) { return ((x - cx) / sc + sr.width / 2) * m; }, fy = function (y) { return ((y - cy) / sc + sr.height / 2) * m; };
+      var tw = document.createTreeWalker(sl, NodeFilter.SHOW_TEXT, null), nd, rg = document.createRange();
+      while ((nd = tw.nextNode())) {
+        var txt = nd.nodeValue.replace(/\s+/g, ' ').trim(); if (!txt) continue;
+        var cs = getComputedStyle(nd.parentElement); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < 0.3) continue;
+        rg.selectNodeContents(nd); var rs = rg.getClientRects(); if (!rs.length) continue;
+        if (cs.textTransform === 'uppercase') txt = txt.toUpperCase();
+        var fam = cs.fontStyle + ' ' + cs.fontWeight + ' ', px = parseFloat(cs.fontSize) * sr.width / W * m / sc;
+        if (rs.length === 1) { // một dòng: co chữ cho đúng bề ngang đang hiển thị
+          var r1 = rs[0], w1 = r1.width * m / sc; if (w1 < 2) continue;
+          g.font = fam + '100px ' + cs.fontFamily; var wd = g.measureText(txt).width; if (!wd) continue;
+          g.font = fam + Math.min(px * 1.5, 100 * w1 / wd) + 'px ' + cs.fontFamily; g.textAlign = 'center';
+          g.fillText(txt, fx(r1.left + r1.width / 2), fy(r1.top + r1.height / 2));
+        } else { // nhiều dòng: xếp lại từng từ vào từng dòng
+          g.font = fam + px + 'px ' + cs.fontFamily; g.textAlign = 'center';
+          var words = txt.split(' '), wi = 0;
+          for (var li = 0; li < rs.length && wi < words.length; li++) {
+            var rl = rs[li], line = words[wi++], lim = rl.width * m / sc * 1.03;
+            while (wi < words.length && (li === rs.length - 1 || g.measureText(line + ' ' + words[wi]).width <= lim)) line += ' ' + words[wi++];
+            g.fillText(line, fx(rl.left + rl.width / 2), fy(rl.top + rl.height / 2));
+          }
+        }
+      }
+      var d = g.getImageData(0, 0, MW, MH).data, cand = [], x, y;
+      for (y = 0; y < MH; y += 2) for (x = 0; x < MW; x += 2) if (d[(y * MW + x) * 4 + 3] > 110) cand.push(x, y);
+      var nC = cand.length / 2, N = Math.min(9000, nC * 2), pts = [];
+      for (var q = 0; q < N; q++) { var o = Math.floor(Math.random() * nC) * 2; pts.push((cand[o] + Math.random() * 2) / MW * 2 - 1, 1 - (cand[o + 1] + Math.random() * 2) / MH * 2, Math.random()); }
+      GLFX.burst(pts);
+    };
+    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(run); else requestAnimationFrame(run);
   }
   // khung xem trước trong trình sửa: báo cảnh đang chiếu để thanh chuyển cảnh bên ngoài sáng đúng ô, chạy thanh thời gian
   function tell() {
@@ -1383,7 +1526,7 @@
     state: function () { return { W: W, H: H, K: K, L: L, slides: slides, stage: stage, canvas: canvas, ctx: ctx, vbg: vbg, gl: GLFX, slidesEl: slidesEl, trial: !!C.trial }; }, // trial: máy chủ quyết (chưa kích hoạt) → MP4 có chữ chìm
     fx: function () { return isVideo() ? FX.none : FX[L.effect] || FX.sao; },
     resetFx: resetFx,
-    hold: function (on) { holding = !!on; if (on) paused = true; },
+    hold: function (on) { holding = !!on; if (on) { paused = true; GLFX.bAge = 99; } },
     // trình sửa (màn LED đã chốt) dựng thanh phát riêng: phát / dừng, tua, thời gian
     play: { pos: position, total: total, seek: function (t) { var de = document.documentElement; de.classList.add('still'); seekTo(t); tell(); requestAnimationFrame(function () { requestAnimationFrame(function () { de.classList.remove('still'); }); }); }, /* tua: chuyển cảnh ngay, không hiệu ứng */ paused: function () { return paused; }, toggle: togglePause, count: function () { return slides.length; }, seconds: function () { return L.seconds; }, keys: function () { return slides.map(function (s) { return s.getAttribute('data-k') || ''; }); } },
   };
