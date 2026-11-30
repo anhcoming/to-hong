@@ -203,7 +203,7 @@ function stSecs() {
       body: () => `${chk('show.rsvp', 'Khách bấm xác nhận có tới dự không')}${chk('show.wishes', 'Sổ lưu bút — khách gửi lời chúc')}<p class="muted" style="font-size:13px;margin:4px 0 0">Phản hồi của khách xem ở mục "Khách mời & phản hồi".</p>` },
     { k: 'contact', n: 'Liên hệ (nút gọi điện)', isNew: 1, show: 'contact', sub: '', st: secState(it.contact), miss: it.contact.miss,
       body: () => `<div class="grid2">${f('groom.phone', 'Số chú rể', { ph: '0901 234 567', max: 20 })}${f('bride.phone', 'Số cô dâu', { ph: '0901 234 567', max: 20 })}</div><p class="muted" style="font-size:13px;margin:-4px 0 0">Khách bấm là gọi được ngay. Để trống số nào thì ẩn nút đó.</p>` },
-    { k: 'music', n: 'Nhạc nền', sub: musicNow().off ? 'đang tắt' : musicNow().auto ? 'mặc định · Canon in D' : (musicNow().track || {}).name || 'nhạc của bạn', st: musicNow().off ? 'off' : 'ok', body: musicPane },
+    { k: 'music', n: 'Nhạc nền', sub: musicNow().off ? 'đang tắt' : musicNow().auto ? 'mặc định · Ngày Đầu Tiên' : (musicNow().track || {}).name || 'nhạc của bạn', st: musicNow().off ? 'off' : 'ok', body: musicPane },
     { k: 'share', n: 'Ảnh khi gửi link', sub: d.shareOwn || d.shareTitle ? 'tự chọn' : 'tự tạo từ ảnh bìa', st: 'ok', body: stShare },
     { k: 'guests', n: 'Khách mời & phản hồi', sub: card.guest ? 'cần đăng nhập' : 'link tên riêng từng khách', st: 'ok',
       body: () => (card.guest ? '<button class="btn block" type="button" data-st-login>Đăng nhập để thêm khách mời</button>' : '<div id="gBox"></div><div id="rBox" style="margin-top:16px"></div>') },
@@ -1062,7 +1062,7 @@ let musicUp = ''; // tên file nhạc đang tải lên
 function musicNow() {
   const d = card.data, M = META.music || { tracks: [], byGroup: {} };
   const grp = (META.templates.find((t) => t.id === card.template) || {}).group || 'toigian';
-  const url = d.music || (d.musicOff ? '' : M.def || M.byGroup[grp] || ''); // mặc định mọi mẫu: Canon in D (lib/music.js)
+  const url = d.music || (d.musicOff ? '' : M.def || M.byGroup[grp] || ''); // mặc định mọi mẫu: Ngày Đầu Tiên (lib/music.js)
   return { url, auto: !d.music && !d.musicOff && !!url, off: !url, track: M.tracks.find((t) => t.file === url) };
 }
 let musicPrev = null; // máy nghe thử trong bảng (một bản một lúc)
@@ -1090,7 +1090,7 @@ function musicPane() {
     <div class="mlist">${own}${M.tracks.map((t) => row(t.file, t.name, `${t.by} · ${t.mood}`, now.url === t.file, `data-mpick="${esc(t.file)}"`)).join('')}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
       <label class="btn sm soft">Tải lên MP3 của bạn<input type="file" accept="audio/mpeg" id="musicIn" hidden></label>
-      ${now.auto || !M.tracks.length ? '' : '<button class="btn sm plain" data-music-auto>Dùng nhạc mặc định (Canon in D)</button>'}
+      ${now.auto || !M.tracks.length ? '' : '<button class="btn sm plain" data-music-auto>Dùng nhạc mặc định (Ngày Đầu Tiên)</button>'}
       ${now.off ? '' : '<button class="btn sm plain" data-music-off>Tắt nhạc</button>'}
     </div>
     ${now.off ? '<p class="muted" style="font-size:13px;margin:10px 0 0">Thiệp đang tắt nhạc.</p>' : ''}`;
@@ -1662,7 +1662,23 @@ function photoAct(key, ratio, act, more) {
     cropModal(key, ratio, { src: loc, more, onMore: (a) => photoAct(key, ratio, a), onCancel: () => {}, onOk: (x, y, z) => fetch(baseUrl(loc)).then((r) => r.blob()).then((blob) => guestPhotos([{ key, blob, x, y, z }], true)) });
   } else if (act === 'crop') cropModal(key, ratio, { more, onMore: (a) => photoAct(key, ratio, a) });
   else if (loc) { delete localPhotos[key]; guestForget(key); refreshPreview(); if (curTab === 'media') rerender(); toast('Đã xoá ảnh'); }
-  else { photoSet(key, ''); applyLive(); toast('Đã xoá ảnh'); }
+  else { // xoá không hỏi lại → cho hoàn tác (nút xoá trên ô album nhỏ, dễ chạm nhầm trên điện thoại)
+    const was = photoGet(key);
+    photoSet(key, ''); applyLive();
+    undoToast('Đã xoá ảnh', () => { if (photoGet(key)) return toast('Ô này đã có ảnh khác'); photoSet(key, was); applyLive(); toast('Đã lấy lại ảnh'); });
+  }
+}
+// thông báo kèm nút "Hoàn tác" (hiện 7 giây)
+function undoToast(msg, undo) {
+  toast(msg);
+  const t = $('#toast'); if (!t) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = 'Hoàn tác';
+  b.style.cssText = 'margin-left:12px;padding:4px 10px;border:1px solid currentColor;border-radius:999px;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer';
+  b.onclick = () => { t.style.pointerEvents = ''; undo(); };
+  t.append(b); t.style.pointerEvents = 'auto';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { t.classList.remove('show'); t.style.pointerEvents = ''; }, 7000);
 }
 // kéo ảnh trong khung (đúng tỉ lệ ô của mẫu) để chọn phần hiện ra
 // opt.src: ảnh mới (chưa tải lên) để căn trước; opt.onOk(x, y, z) thay cho việc lưu ngay; opt.onCancel khi đóng mà chưa bấm Xong
@@ -1681,6 +1697,8 @@ function cropModal(key, ratio = 1, opt = {}) {
     <div style="display:flex;gap:8px;margin-top:16px"><button class="btn plain" data-c="replace" style="flex:1">Đổi ảnh</button><button class="btn" data-c="ok" style="flex:2">Xong</button></div>`, (box, close) => {
     if (wide()) box.style.width = `min(${FW + 48}px, 100%)`; // máy tính: hộp nở theo khung căn; điện thoại: bảng trượt rộng hết màn
     const fr = $('#cropF', box), tip = $('#cropTip', box);
+    // ảnh vừa chọn: đóng bảng = bỏ ảnh → chạm nhầm ra vùng tối ngoài bảng không được đóng (muốn bỏ thì bấm ✕)
+    if (fresh) box.parentElement.dataset.keep = '1';
     // gợi ý nhỏ trên ảnh (thay đoạn chữ dài + thanh zoom): mờ đi khi bắt đầu chạm / sau vài giây
     const hideTip = () => { tip.style.opacity = '0'; };
     setTimeout(hideTip, 3500); fr.addEventListener('pointerdown', hideTip, { once: true });

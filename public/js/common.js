@@ -187,7 +187,7 @@ window.fmtDateTime = (t) => t ? new Date(t).toLocaleString('vi-VN', { hour: '2-d
 window.toast = function (msg, bad) {
   let t = $('#toast');
   if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); }
-  t.textContent = msg;
+  t.textContent = msg; t.style.pointerEvents = ''; // nút Hoàn tác (nếu có) của thông báo trước bị thay → hết bắt chạm
   t.classList.toggle('bad', !!bad);
   t.classList.add('show');
   clearTimeout(toast._t);
@@ -258,7 +258,7 @@ window.openModal = function (html, onMount, onClose) {
   m.innerHTML = `<div class="modal-box" role="dialog" aria-modal="true"><button class="modal-x" aria-label="Đóng">×</button>${html}</div>`;
   const close = () => { if (!m.isConnected) return; m.remove(); document.removeEventListener('keydown', onKey); if (onClose) onClose(); };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
-  m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('.modal-x')) close(); });
+  m.addEventListener('click', (e) => { if ((e.target === m && !m.dataset.keep) || e.target.closest('.modal-x')) close(); }); // data-keep: chạm ra ngoài không đóng
   document.addEventListener('keydown', onKey);
   document.body.appendChild(m);
   const box = m.querySelector('.modal-box');
@@ -290,21 +290,38 @@ window.resizeImage = function (file, maxSide = 1600, quality = 0.85) {
     _resize(file, maxSide, quality, ok, no);
   });
 };
+// Ảnh chụp dọc trên điện thoại thường lưu nằm ngang kèm ghi chú "xoay 90°" (EXIF). Vài trình duyệt Android báo cỡ ảnh
+// CHƯA xoay nhưng lại vẽ ảnh ĐÃ xoay → ảnh bị bóp méo. createImageBitmap trả về ảnh đã xoay sẵn, cỡ báo luôn khớp ảnh vẽ.
 function _resize(file, maxSide, quality, resolve, reject) {
+  const viaImg = () => _resizeImg(file, maxSide, quality, resolve, reject);
+  if (!window.createImageBitmap) return viaImg();
+  let p;
+  try { p = createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { return viaImg(); }
+  p.then((bm) => {
+    if (!bm.width || !bm.height) return viaImg();
+    _resizeDraw(bm, bm.width, bm.height, maxSide, quality, resolve, reject);
+    if (bm.close) bm.close();
+  }, viaImg);
+}
+function _resizeDraw(src, w, h, maxSide, quality, resolve, reject) {
+  const scale = Math.min(1, maxSide / Math.max(w, h));
+  const c = document.createElement('canvas');
+  c.width = Math.round(w * scale);
+  c.height = Math.round(h * scale);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  // WebP nhẹ hơn JPEG ~30% cùng độ nét; trình duyệt chưa nén được WebP thì trả về PNG → dùng JPEG
+  c.toBlob((w) => {
+    if (w && w.type === 'image/webp') return resolve(w);
+    c.toBlob((b) => (b ? resolve(b) : reject(new Error('Không đọc được ảnh'))), 'image/jpeg', quality);
+  }, 'image/webp', 0.82);
+}
+function _resizeImg(file, maxSide, quality, resolve, reject) {
   const img = new Image();
   const url = URL.createObjectURL(file);
   img.onload = () => {
-    const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-    const c = document.createElement('canvas');
-    c.width = Math.round(img.width * scale);
-    c.height = Math.round(img.height * scale);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    // cỡ đo trên ảnh đã gắn vào trang với đúng kiểu xoay sẽ vẽ (naturalWidth khớp ảnh vẽ ra)
+    _resizeDraw(img, img.naturalWidth || img.width, img.naturalHeight || img.height, maxSide, quality, resolve, reject);
     URL.revokeObjectURL(url);
-    // WebP nhẹ hơn JPEG ~30% cùng độ nét; trình duyệt chưa nén được WebP thì trả về PNG → dùng JPEG
-    c.toBlob((w) => {
-      if (w && w.type === 'image/webp') return resolve(w);
-      c.toBlob((b) => (b ? resolve(b) : reject(new Error('Không đọc được ảnh'))), 'image/jpeg', quality);
-    }, 'image/webp', 0.82);
   };
   img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Không đọc được ảnh này (ảnh HEIC/HEIF? hãy chọn ảnh JPG/PNG)')); };
   img.src = url;

@@ -396,14 +396,18 @@
       var st = el.getAttribute('style'), f = focusOf(st);
       if (!f) return;
       el.style.backgroundPosition = f.x + '% ' + f.y + '%';
+      dropBg(el);
       if (f.z <= 1) return;
       var m = /url\(['"]?([^'")]+)/.exec(st); if (!m) return;
       var b = { el: el, f: f }, img = new Image();
-      img.onload = function () { b.iw = img.naturalWidth; b.ih = img.naturalHeight; sizeBg(b); };
+      img.onload = function () { if (bgs.indexOf(b) < 0) return; b.iw = img.naturalWidth; b.ih = img.naturalHeight; sizeBg(b); };
       img.src = m[1];
       bgs.push(b);
     });
+    // khung vừa đổi sang ảnh không căn (không còn "#p="): bỏ cỡ đã tính cho ảnh cũ
+    bgs.slice().forEach(function (b) { if (root.contains(b.el) && !focusOf(b.el.getAttribute('style'))) { dropBg(b.el); b.el.style.backgroundSize = ''; } });
   }
+  function dropBg(el) { bgs = bgs.filter(function (b) { return b.el !== el; }); }
   window.addEventListener('resize', function () { bgs.forEach(sizeBg); });
   applyFocus(document);
   window.__applyFocus = applyFocus;
