@@ -121,6 +121,7 @@ a{color:inherit}
 .lightbox[hidden]{display:none}
 .lightbox img{max-height:90vh;border-radius:6px}
 .lb-close{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:26px}
+.in-frame .lb-close{top:64px}
 
 /* biểu mẫu */
 .form{display:grid;gap:14px;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px 18px}

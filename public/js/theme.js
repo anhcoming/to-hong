@@ -21,3 +21,15 @@
       '<svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>';
   };
 })();
+
+// "Món vừa sửa" trên máy này: mở trình sửa nào (thiệp / màn LED / slide / video báo hỷ) thì ghi lại,
+// để nút góc phải trên điện thoại (bnav.js) hiện "Sửa tiếp …" và mở lại đúng chỗ đó.
+(function () {
+  var p = location.pathname, m, k = '';
+  if ((m = /^\/sua\/([\w-]+)$/.exec(p))) k = 'card';
+  else if ((m = /^\/sua-led\/([\w-]+)$/.exec(p))) k = 'led';
+  else if ((m = /^\/sua-video\/([\w-]+)$/.exec(p))) k = 'slide';
+  else if (p === '/video' && /[?&]mau=/.test(location.search)) k = 'video';
+  if (!k) return;
+  try { localStorage.setItem('cn-last', JSON.stringify({ k: k, id: m ? m[1] : '', u: k === 'video' ? p + location.search : p, t: Date.now() })); } catch (e) { /* không lưu được thì thôi */ }
+})();

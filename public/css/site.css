@@ -1,5 +1,5 @@
 /* Giao diện trang giới thiệu — nền giấy ngà sáng, đỏ son & vàng đồng — dùng chung cho trang chủ & các trang sản phẩm */
-:root{
+:root{--surface:var(--card);
   /* cùng bộ màu và chữ với trang chủ (home.css): nền trắng hồng, hồng đậm, Be Vietnam Pro + Dancing Script */
   --bg:#fffafa;--bg2:#fff5f5;--card:#fff;--line:#f0e4e5;--ink:#1f1a1b;--muted:#6f6668;
   --red:#d6455d;--gold:#d6455d;--gold2:#c2414f;--ok:#2f7d5b;

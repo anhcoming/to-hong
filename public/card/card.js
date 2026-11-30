@@ -212,6 +212,7 @@
 
   // ----- album ảnh -----
   var lb = $('#lightbox');
+  try { if (window.top !== window) document.documentElement.classList.add('in-frame'); } catch (e) {} // nằm trong khung xem mẫu: tránh nút ✕ của khung
   $$('.ph').forEach(function (b) {
     b.addEventListener('click', function () {
       $('img', lb).src = C.photos[+b.getAttribute('data-i')];

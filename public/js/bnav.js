@@ -6,7 +6,7 @@
   if (window.cnBottom) return;
   var css = '.cnb,.cn-cart{display:none}@media (max-width:760px){'
     + 'body.has-cnb .tb-split,body.has-cnb .uav:has(.usplit){display:none!important}' // đã có nút avatar + tab Thiệp ở thanh dưới → bỏ nút "Thiệp của tôi" trên đầu cho đỡ thừa
-    + '.cn-cart{flex:none;display:inline-flex;align-items:center;height:36px;margin-left:auto;padding:0 14px;border-radius:999px;background:linear-gradient(120deg,#d6455d,#ec6f86);color:#fff;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;box-shadow:0 6px 16px rgba(214,69,93,.25)}'
+    + '.cn-cart{flex:none;display:inline-flex;align-items:center;gap:5px;height:34px;margin-left:auto;padding:0 12px;border:1.5px solid var(--primary,#d6455d);border-radius:999px;background:none;color:var(--primary,#d6455d);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}'
     + '.cn-cart-old{display:none;box-shadow:0 6px 16px rgba(214,69,93,.25)}'
     // kiểu Shopee: thanh trên + thanh dưới dính sát mép, rộng hết màn, không bo tròn / không thu thành viên nổi
     + 'body.has-cnb .topbar{padding:0;border-bottom:1px solid var(--line,#f0e4e6);background:var(--surface,#fff)}'
@@ -117,7 +117,7 @@
   }
   var popped = false;
   function pop(el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
-  // Nút "＋ Tạo thiệp" (điện thoại) bên phải logo — thay giỏ hàng từ v1.27 (trả tiền nằm ngay ở thẻ thiệp / trình sửa: "Gửi khách · 99k")
+  // Nút chữ "Sửa tiếp …" (điện thoại) bên phải logo — thay giỏ hàng / viên "＋ Tạo thiệp"
   var newAsked = false;
   function cart() {
     if (!state.user || newAsked) return; // chưa đăng nhập: góc phải đã có nút "Đăng nhập"
@@ -125,8 +125,27 @@
     if (!wrap) return;
     newAsked = true;
     var a = document.createElement('a');
-    a.className = 'cn-cart'; a.href = '/mau-thiep'; a.textContent = '＋ Tạo thiệp'; // bỏ giỏ hàng (30/11): trả tiền bằng bảng trượt ngay tại nút Kích hoạt
+    // góc phải (điện thoại): nút chữ đổi theo tình trạng —
+    //   vừa sửa món nào trên máy này (theme.js ghi 'cn-last') → "✎ Sửa tiếp thiệp / màn LED / slide / video", mở lại đúng trình sửa đó;
+    //   chưa sửa gì trên máy này mà đã có thiệp → "Thiệp của tôi"; chưa có thiệp → "＋ Tạo thiệp"
+    var NAME = { card: 'thiệp', led: 'màn LED', slide: 'slide', video: 'video' };
+    var last = null;
+    try { last = JSON.parse(localStorage.getItem('cn-last') || 'null'); } catch (e) { last = null; }
+    if (!last || !NAME[last.k] || !/^\/(sua|sua-led|sua-video|video)(\/|\?|$)/.test(last.u || '')) last = null;
+    var set = function (href, text) { a.href = href; a.textContent = text; };
+    var cont = function () { set(last.u, '✎ Sửa tiếp ' + NAME[last.k]); };
+    a.className = 'cn-cart';
+    if (last) cont(); else set('/thiep-cua-toi', 'Thiệp của tôi');
     wrap.insertBefore(a, wrap.querySelector('.burger') || null);
+    fetch('/api/cards', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j) return;
+      var cards = j.cards || [];
+      // món vừa sửa phải thuộc tài khoản đang đăng nhập (máy dùng chung / đã xoá thiệp thì bỏ qua); video báo hỷ không gắn tài khoản
+      if (last && last.k !== 'video' && !cards.some(function (c) { return c.id === last.id; })) last = null;
+      if (last) cont();
+      else if (cards.length) set('/thiep-cua-toi', 'Thiệp của tôi');
+      else set('/mau-thiep', '＋ Tạo thiệp');
+    }).catch(function () {});
   }
   var draw0 = draw;
   draw = function (a, u) { draw0(a, u); cart(); };
