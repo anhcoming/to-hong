@@ -653,7 +653,8 @@
       'void main(){float a=1.0;if(uPoint>0.5){float d=length(gl_PointCoord-0.5);a=smoothstep(0.5,0.0,d);a*=a;}float v=a*vA;gl_FragColor=vec4(uCol*v,v);}',
     VS_Q: 'attribute vec2 aQ;void main(){gl_Position=vec4(aQ,0.0,1.0);}',
     FS_Q: 'precision highp float;uniform vec2 uRes;uniform float uT;uniform vec3 uXf;' +
-      'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}' +
+      // hàm băm không dùng sin: card đồ hoạ điện thoại tính sin sai số lớn → giá trị ở cùng một nút lưới lệch nhau giữa hai ô kề → nền vỡ thành ô vuông
+      'float h(vec2 p){vec3 k=fract(vec3(p.xyx)*0.1031);k+=dot(k,k.yzx+33.33);return fract((k.x+k.y)*k.z);}' +
       'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1.0,0.0)),f.x),mix(h(i+vec2(0.0,1.0)),h(i+vec2(1.0,1.0)),f.x),f.y);}' +
       'float fbm(vec2 p){float v=0.0,a=0.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+vec2(11.7,5.3);a*=0.5;}return v;}' +
       'void main(){vec2 p=(gl_FragCoord.xy-0.5*uRes)/uRes.y;p=vec2(uXf.x*p.x-uXf.y*p.y,uXf.y*p.x+uXf.x*p.y)*uXf.z;' +
@@ -668,7 +669,8 @@
     // Lụa satin: mặt vải là một "bản đồ độ cao" gồm vài lớp sóng lớn bị uốn bởi nhiễu mịn (nếp vải), tính pháp tuyến rồi chiếu sáng:
     // vùng khuất tối sâu, sườn nếp sáng dần, đỉnh nếp có vệt bóng hẹp như satin. Nếp trôi và đổi dạng rất chậm.
     FS_SILK: 'precision highp float;uniform vec2 uRes;uniform float uT;uniform vec3 uA,uB,uC;' +
-      'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}' +
+      // hàm băm không dùng sin: card đồ hoạ điện thoại tính sin sai số lớn → giá trị ở cùng một nút lưới lệch nhau giữa hai ô kề → nền vỡ thành ô vuông
+      'float h(vec2 p){vec3 k=fract(vec3(p.xyx)*0.1031);k+=dot(k,k.yzx+33.33);return fract((k.x+k.y)*k.z);}' +
       'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.0-15.0)+10.0);return mix(mix(h(i),h(i+vec2(1.0,0.0)),f.x),mix(h(i+vec2(0.0,1.0)),h(i+vec2(1.0,1.0)),f.x),f.y);}' +
       'float f2(vec2 p){return 0.6*n(p)+0.3*n(p*2.1+3.7)+0.1*n(p*4.3+9.1);}' +
       // một lớp nếp gấp: u tăng dần ngang nếp; mỗi nếp có mép sáng sắc ở một bên rồi tối dần sang bên kia tới đen (như nếp vải chồng lên nhau),
