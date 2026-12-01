@@ -281,6 +281,7 @@ setInterval(() => {
 
 async function load() {
   const { cards } = await api('/api/cards');
+  if (window.claimCheck && !window.__claimAsked) { window.__claimAsked = 1; claimCheck(); } // bản nháp chờ chọn sau khi đăng nhập
   const el = $('#list');
   const q = new URLSearchParams(location.search);
   // thiệp chính: đã kích hoạt / đã phát hành trước, cùng mức thì thiệp sửa gần nhất (máy chủ đã xếp)

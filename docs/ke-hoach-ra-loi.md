@@ -194,7 +194,11 @@ Android Chrome, iPhone Safari, trình duyệt trong Zalo, trong Facebook: bàn p
 | 3 | **Không phải lỗi**: chỉ màn đã thanh toán mới chốt tên khi mở thẳng link, và đó đúng là lần chiếu thật; màn chưa thanh toán trả 403, không chốt gì |
 | 11 | **Giữ nguyên có chủ ý**: bản sao lưu cần mật khẩu băm để khôi phục được đăng nhập email; chỉ quản trị tải được |
 | 14 | **Không xảy ra với cấu hình hiện tại** (ưu đãi khách mới 10%, không thể ra đơn 0đ); ghi lại để kiểm khi đổi cấu hình |
-| 7, 8, 12, 13 | **Chờ anh quyết** (Phần 5) |
+| 7 | **Đã sửa** (v1.54): đăng nhập khi tài khoản đã có thiệp → giữ bản nháp, hỏi "Dùng bản nháp vừa sửa / Giữ thiệp trong tài khoản" (thiệp đã kích hoạt vẫn giữ tên + ngày đã chốt) |
+| 8 | **Đã sửa** (v1.54): "Dùng mẫu" khi đã có thiệp → hỏi thiệp nào / tạo thiệp mới; ảnh từ trang gợi ý chỉ lấp ô trống |
+| 12 | **Đã sửa** (v1.54): thành viên sổ tay sửa được, không xoá thiệp / đổi link / tạm ẩn |
+| 13 | Chuyển sang Giai đoạn 6 (quyền & dữ liệu đám cưới) |
+| Trang bỏ ngỏ | **Đã bỏ** (v1.54): /chon và giỏ hàng; link cũ chuyển về trang mẫu thiệp / Đám cưới của tôi |
 
 ## Phần 4 — Thứ tự thực hiện
 

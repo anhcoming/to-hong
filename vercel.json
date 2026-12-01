@@ -65,7 +65,9 @@
     }
   ],
   "redirects": [
-    { "source": "/don-hang", "destination": "/gio-hang", "permanent": false },
+    { "source": "/don-hang", "destination": "/thiep-cua-toi", "permanent": false },
+    { "source": "/gio-hang", "destination": "/thiep-cua-toi", "permanent": false },
+    { "source": "/chon/:id", "destination": "/mau-thiep", "permanent": false },
     { "source": "/video-cua-toi", "destination": "/thiep-cua-toi", "permanent": false },
     {
       "source": "/",
@@ -101,7 +103,6 @@
     { "source": "/thiep-cua-toi", "destination": "/dashboard.html" },
     
     
-    { "source": "/gio-hang", "destination": "/cart.html" },
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/mau-thiep", "destination": "/templates.html" },
     { "source": "/video-dam-ngo", "destination": "/video-landing.html" },
@@ -115,7 +116,6 @@
     { "source": "/hoan-tien", "destination": "/hoan-tien.html" },
     { "source": "/sua/:id", "destination": "/editor.html" },
     { "source": "/sua-led/:id", "destination": "/led-editor.html" },
-    { "source": "/chon/:id", "destination": "/chon.html" },
     { "source": "/sua-video/:id", "destination": "/video-editor.html" },
     { "source": "/tham-gia/:id", "destination": "/join.html" },
     { "source": "/:path*", "destination": "/api/index.js?__p=/:path*" }

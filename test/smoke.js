@@ -454,7 +454,9 @@ async function call(who, method, url, body, extra = {}) {
   const tpl0 = (await call('u', 'GET', `/api/cards/${id}`)).json.card.template, tpl1 = tpl0 === 'songhy' ? 'dodam' : 'songhy';
   assert.ok((await call('u', 'GET', `/api/cards/${id}`)).json.card.paid, 'thiệp này đã kích hoạt');
   r = await call('u', 'POST', '/api/cards', { template: tpl1 });
-  assert.deepEqual([r.status, r.json.card.id, r.json.card.template, r.json.card.paid], [200, id, tpl1, true], 'đổi mẫu thiệp đã kích hoạt, không tạo thiệp thứ hai');
+  assert.deepEqual([r.status, r.json.choose], [409, true], 'đã có thiệp: "Dùng mẫu" hỏi trước, không lặng lẽ đổi mẫu');
+  r = await call('u', 'POST', '/api/cards', { template: tpl1, target: id });
+  assert.deepEqual([r.status, r.json.card.id, r.json.card.template, r.json.card.paid], [200, id, tpl1, true], 'chọn thiệp: đổi mẫu thiệp đã kích hoạt, không tạo thiệp thứ hai');
   assert.equal((await call('u', 'PUT', `/api/cards/${id}`, { template: tpl0 })).status, 200, 'trình sửa: thiệp đã kích hoạt lưu mẫu khác được');
   assert.equal((await call('u', 'POST', `/api/cards/${id}/duplicate`, {})).status, 400, 'không nhân bản thiệp');
   assert.equal((await call('u', 'GET', '/api/cards')).json.cards.filter((c) => c.ownerId).length, 1);
@@ -464,22 +466,17 @@ async function call(who, method, url, body, extra = {}) {
   assert.deepEqual([r.status, n2.paid, n2.template, n2.title], [200, false, tpl1, 'Thiệp 2'], 'tạo thiệp mới: thiệp riêng, chưa kích hoạt');
   assert.ok(n2.trialEndsAt <= (await call('u', 'GET', `/api/cards/${id}`)).json.card.createdAt + 8 * 864e5, 'không được thêm hạn dùng thử');
   r = await call('u', 'POST', '/api/cards', { template: tpl0 });
-  assert.deepEqual([r.status, r.json.card.id, r.json.card.template], [200, id, tpl0], 'có hai thiệp → Dùng mẫu áp vào thiệp chính (đã kích hoạt), không hỏi');
+  assert.deepEqual([r.status, r.json.choose], [409, true], 'có hai thiệp → hỏi thiệp nào');
   r = await call('u', 'POST', '/api/cards', { template: tpl0, target: n2.id });
   assert.deepEqual([r.json.card.id, r.json.card.template], [n2.id, tpl0], 'đổi mẫu đúng thiệp đã chọn');
   assert.equal((await call('u', 'GET', `/api/cards/${id}`)).json.card.paid, true, 'thiệp đầu vẫn đã kích hoạt');
 
-  // chọn cùng người ấy: tạo bảng chọn (không cần đăng nhập), người ấy tim qua link, sai mã thì bị chặn
-  r = await call('x', 'POST', '/api/chon', { likes: ['dodam', 'songhy', 'khongco'], groom: 'An', bride: 'Bình' });
-  const pk = r.json;
-  assert.deepEqual([r.status, pk.mine, pk.other, pk.side], [200, ['dodam', 'songhy'], [], 'a'], 'tạo bảng chọn, bỏ mẫu không có');
-  const kb = new URL(pk.share).searchParams.get('k');
-  assert.equal((await call('x', 'GET', `/api/chon/${pk.id}?k=sai`)).status, 403, 'sai mã');
-  r = await call('x', 'POST', `/api/chon/${pk.id}/tim`, { k: kb, tpl: 'songhy', on: true });
-  assert.deepEqual([r.json.side, r.json.mine, r.json.other], ['b', ['songhy'], ['dodam', 'songhy']], 'người ấy tim');
-  r = await call('x', 'GET', `/api/chon/${pk.id}?k=${pk.k}`);
-  assert.deepEqual([r.json.groom, r.json.other], ['An', ['songhy']], 'người tạo thấy người ấy tim');
-  assert.equal((await call('x', 'GET', '/chon/' + pk.id)).status, 200, 'trang chọn cùng nhau');
+  // "Chọn cùng người ấy" đã bỏ (01/12/2026): link cũ chuyển về trang mẫu thiệp, API không còn
+  r = await fetch(base + '/chon/abc123', { redirect: 'manual' });
+  assert.deepEqual([r.status, r.headers.get('location')], [302, '/mau-thiep'], 'link /chon cũ → trang mẫu thiệp');
+  assert.equal((await call('x', 'POST', '/api/chon', { likes: ['dodam'] })).status, 404, 'API chọn cùng nhau đã bỏ');
+  r = await fetch(base + '/gio-hang', { redirect: 'manual' });
+  assert.equal(r.headers.get('location'), '/thiep-cua-toi', 'giỏ hàng cũ → Đám cưới của tôi');
   r = await call('x', 'GET', '/demo/dodam?groom=Hùng&bride=Dương&date=2026-12-28');
   assert.ok(r.text.includes('Hùng') && r.text.includes('Dương'), 'xem thử mẫu hiện tên khách gõ');
 

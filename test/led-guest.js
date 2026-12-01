@@ -96,7 +96,7 @@ async function guestLed(who) {
   r = await call('b', 'GET', `/api/cards/${own.id}`);
   assert.deepEqual([r.json.card.data.groom.name, r.json.card.data.bride.name, r.json.card.data.date], ['Quốc Bảo', 'Mai Anh', '2027-05-01'], 'tên gõ lúc xem mẫu thay tên cũ');
   // thiệp mới tạo sau đó lấy tên mới từ hồ sơ cưới, không quay về tên cũ
-  r = await call('b', 'POST', '/api/cards', { template: 'songhy', groom: 'Quốc Bảo', bride: 'Mai Anh' });
+  r = await call('b', 'POST', '/api/cards', { template: 'songhy', groom: 'Quốc Bảo', bride: 'Mai Anh', target: own.id });
   assert.equal(r.json.card.data.groom.name, 'Quốc Bảo');
 
   console.log('led-guest: OK');

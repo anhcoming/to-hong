@@ -1988,6 +1988,12 @@ async function adoptSuggested() {
   if (!p || p.cardId !== CARD_ID || !Array.isArray(p.items)) return;
   const items = p.items.filter((it) => it && it.blob && (it.key === 'cover' || /^photos\.\d{1,2}$/.test(it.key) || /^gifts\.(groom|bride)\.qr$/.test(it.key)));
   if (!items.length) return;
+  // thiệp đã có ảnh ở ô đó (đổi mẫu cho thiệp sẵn có từ trang gợi ý): ảnh mới chỉ lấp ô trống, không đè ảnh cũ
+  const taken = (k) => !!photoGet(k);
+  const free = freeSlots(24).filter((k) => !items.some((it) => it.key === k));
+  items.forEach((it) => { if (taken(it.key) && !/^gifts\./.test(it.key)) { const k = free.shift(); it.key = k || null; } });
+  for (let i = items.length - 1; i >= 0; i--) if (!items[i].key) items.splice(i, 1); // album đã đủ 24 ảnh: bỏ phần thừa
+  if (!items.length) return;
   const locals = items.map((it) => {
     const u = URL.createObjectURL(it.blob);
     localPhotos[it.key] = withFocus(u, it.x, it.y, it.z || 1);
@@ -2108,6 +2114,7 @@ function textModal(key) {
     return;
   }
   savedData = JSON.stringify(card.data);
+  if (!card.guest && window.claimCheck) claimCheck(); // vừa đăng nhập mà tài khoản đã có thiệp: hỏi dùng bản nháp hay thiệp cũ
   let restored = false;
   if (card.guest) {
     try {

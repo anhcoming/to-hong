@@ -129,7 +129,13 @@ function claimGuestCards(req, res, user) {
       // tài khoản đã có thiệp: thiệp đó chưa phát hành → chép nội dung + mẫu từ bản nháp vừa làm (giữ trạng thái kích hoạt);
       // đã phát hành → giữ thiệp đang chạy. Bản nháp của khách bỏ đi (mỗi tài khoản một thiệp).
       const g = mine.sort((a, b) => b.updatedAt - a.updatedAt)[0];
-      if (has.paid) {
+      const filled = (c) => !!(c.data.groom.name || c.data.bride.name || c.data.cover || c.data.photos.some(Boolean));
+      // hỏi giữ bản nào: cả bản nháp vừa sửa lẫn thiệp của tài khoản đều có nội dung (hoặc thiệp tài khoản đã phát hành /
+      // kích hoạt) → không tự bỏ, không tự đè; giữ bản nháp (claimFor) để trình sửa / Đám cưới của tôi hỏi (GET/POST /api/claim)
+      const ask = !g.ledOnly && filled(g) && (has.paid || has.status === 'published' || filled(has));
+      if (ask) {
+        // không đụng thiệp tài khoản; bản nháp chờ người dùng chọn
+      } else if (has.paid) {
         // thiệp của tài khoản đã kích hoạt = đã chốt: giữ nguyên, không lấy gì từ bản nháp
       } else if (g.ledOnly) {
         // bản nháp chỉ dùng cho màn LED (vào từ /tao-led): không thay cả thiệp, chỉ điền tên đôi, bố mẹ, ngày giờ vừa gõ
@@ -144,8 +150,9 @@ function claimGuestCards(req, res, user) {
       // màn LED làm lúc chưa đăng nhập: mẫu, chữ, cảnh chuyển sang thiệp của tài khoản (giữ trạng thái kích hoạt, tên đã cố định)
       if (g.led && !isFinal(has.led)) { has.led = ledLib.normalize(g.led, has.led || {}); unlockPrepaid(has, 'led'); has.updatedAt = Date.now(); }
       const drop = new Set(mine.map((c) => c.id));
-      db.cards = db.cards.filter((c) => !drop.has(c.id));
-      if (fresh && has.status !== 'published') Wd.syncFromCard(has, true);
+      if (ask) { g.claimFor = user.id; g.claimAt = Date.now(); } // giữ lại bản nháp này cho tới khi người dùng chọn
+      db.cards = db.cards.filter((c) => !drop.has(c.id) || (ask && c === g));
+      if (fresh && has.status !== 'published' && !ask) Wd.syncFromCard(has, true);
       moved = { from: drop, to: has.id };
     } else {
       const keep = mine.sort((a, b) => b.updatedAt - a.updatedAt)[0];
@@ -161,6 +168,33 @@ function claimGuestCards(req, res, user) {
   res.setHeader('Set-Cookie', [].concat(prev || [], guestCookie('', 0)));
   return moved;
 }
+// Bản nháp chờ chọn (claimFor): trình sửa / Đám cưới của tôi hỏi "Dùng bản nháp vừa sửa hay giữ thiệp trong tài khoản?"
+const claimDraftOf = (user) => db.cards.filter((c) => c.claimFor === user.id && !c.userId).sort((a, b) => b.updatedAt - a.updatedAt)[0];
+const brief = (c) => ({ id: c.id, template: c.template, names: [c.data.groom.name, c.data.bride.name].filter(Boolean).join(' & '), date: c.data.date, cover: (c.data.cover || c.data.photos.find(Boolean) || '').split('#')[0], updatedAt: c.updatedAt, paid: !!c.paid, status: c.status });
+route('GET', '/api/claim', async (req, res, ctx) => {
+  const user = needUser(ctx), g = claimDraftOf(user);
+  const has = g && userCard(user);
+  json(res, 200, g && has ? { draft: brief(g), card: brief(has) } : { draft: null });
+});
+route('POST', '/api/claim', async (req, res, ctx) => {
+  const user = needUser(ctx), b = await readJson(req);
+  const g = db.cards.find((c) => c.id === b.draft && c.claimFor === user.id && !c.userId);
+  if (!g) throw httpError(404, 'Bản nháp không còn');
+  const has = (b.target && db.cards.find((c) => c.id === b.target && c.userId === user.id)) || userCard(user);
+  if (b.use === 'draft' && has) {
+    // dùng bản nháp: chữ, ảnh, mẫu của bản nháp vào thiệp tài khoản; thiệp đã kích hoạt vẫn giữ tên đôi + ngày cưới đã chốt
+    fixNames(has, false);
+    has.data = Wd.keepFrozen(has, cd.normalize(g.data));
+    if (templates[g.template]) setTemplate(has, g.template, g.palette);
+    has.updatedAt = Date.now();
+    Wd.syncFromCard(has);
+    autoSlug(has);
+  }
+  db.cards = db.cards.filter((c) => c !== g);
+  save();
+  json(res, 200, { card: has ? cardSummary(has) : null });
+});
+
 // link trang đang dở trỏ tới bản nháp đã gộp → trỏ sang thiệp của tài khoản
 const movedNext = (next, moved) => (moved ? next.replace(/^\/(sua|sua-led|sua-video)\/([\w-]+)/, (m, p, id) => (moved.from.has(id) ? `/${p}/${moved.to}` : m)) : next);
 // Thiệp của mình, hoặc thiệp trong đám cưới mà mình là thành viên (người yêu, bố mẹ cùng sửa).
@@ -175,6 +209,11 @@ function ownedCard(ctx, id, opts = {}) {
   const card = db.cards.find((c) => c.id === id && (c.userId === user.id || (c.weddingId && Wd.isMember(Wd.get(c.weddingId), user))));
   if (!card) throw httpError(404, 'Không tìm thấy thiệp');
   return card;
+}
+// chủ thiệp (người tạo) hoặc quản trị: mới được xoá thiệp, đổi đường dẫn, tạm ẩn thiệp — thành viên sổ tay chỉ sửa
+function needCardOwner(ctx, card, what) {
+  if (ctx.admin || (ctx.user && card.userId === ctx.user.id) || (!card.userId && guestOwns(ctx, card))) return;
+  throw httpError(403, `Chỉ người tạo thiệp mới ${what} được — bạn vẫn sửa nội dung thiệp như thường`);
 }
 function canManage(user, card) {
   return !!(user && card && (card.userId === user.id || (card.weddingId && Wd.isMember(Wd.get(card.weddingId), user))));
@@ -583,10 +622,9 @@ function newCard(user, b = {}) {
       fillNames(t, b); save();
       return t;
     }
-    // bấm "Dùng mẫu" là vào sửa luôn: áp mẫu cho thiệp chính (đã kích hoạt trước, rồi sửa gần nhất) — không hỏi thiệp nào
-    if (b.template && templates[b.template]) setTemplate(has, tpl, b.palette);
-    fillNames(has, b); autoSlug(has); save();
-    return has;
+    // đã có thiệp mà chưa chọn: hỏi trước (pick-card.js hiện bảng "Dùng mẫu … cho thiệp nào / Tạo thiệp mới"),
+    // không lặng lẽ đổi mẫu thiệp đang có
+    throw Object.assign(httpError(409, 'Bạn đã có thiệp — chọn thiệp để đổi mẫu hoặc tạo thiệp mới'), { choose: true });
   }
   if (mine.length >= 10) throw httpError(400, 'Mỗi tài khoản tối đa 10 thiệp');
   const now = Date.now();
@@ -680,6 +718,7 @@ route('PUT', '/api/cards/:id', async (req, res, ctx) => {
   if (!templates[card.template]) card.template = DEFAULT_TEMPLATE;
   if (b.palette && templates[card.template].palettes.some((p) => p.id === b.palette)) card.palette = b.palette;
   if (b.slug !== undefined && slugify(b.slug) !== card.slug) {
+    needCardOwner(ctx, card, 'đổi đường dẫn thiệp');
     const s = slugify(b.slug);
     if (s.length < 3) throw httpError(400, 'Đường dẫn cần ít nhất 3 ký tự (a-z, 0-9)');
     if (slugTaken(s, card.id)) throw httpError(409, 'Đường dẫn này đã có người dùng');
@@ -732,7 +771,7 @@ route('POST', '/api/cards/:id/draft', async (req, res, ctx) => {
 route('POST', '/api/cards/:id/publish', async (req, res, ctx) => {
   const card = ownedCard(ctx, ctx.params.id);
   const b = await readJson(req);
-  if (b.publish === false) card.status = 'draft';
+  if (b.publish === false) { needCardOwner(ctx, card, 'tạm ẩn thiệp'); card.status = 'draft'; }
   else {
     if (!card.data.groom.name || !card.data.bride.name || !card.data.date) throw httpError(400, 'Cần điền tên cô dâu, chú rể và ngày cưới trước khi phát hành');
     autoSlug(card); // trước khi có link gửi đi: đường dẫn theo tên + ngày cưới
@@ -752,6 +791,7 @@ route('POST', '/api/cards/:id/duplicate', async (req, res, ctx) => {
 
 route('DELETE', '/api/cards/:id', async (req, res, ctx) => {
   const card = ownedCard(ctx, ctx.params.id);
+  needCardOwner(ctx, card, 'xoá thiệp');
   // đã trả tiền (thiệp / màn LED / slide) thì không cho xoá: giữ link khách đã nhận và món đã mua
   if (PART_KEYS.some((k) => partPaid(card, k))) throw httpError(400, 'Thiệp đã kích hoạt nên không xoá được');
   const keep = (x) => x.cardId !== card.id;
@@ -1394,47 +1434,7 @@ route('GET', '/kiem-tra/:tpl', async (req, res, ctx) => {
   html(res, 200, out.replace(/<head[^>]*>/i, (m) => m + catcher));
 });
 
-// ---------------- "Chọn cùng người ấy" (trang /chon/:id) ----------------
-// Một người thả tim vài mẫu ở /mau-thiep → tạo bảng chọn, gửi link cho người ấy; hai bên tim mẫu mình thích, mẫu cả hai cùng
-// tim sáng lên. Không cần đăng nhập: mỗi bên giữ một mã riêng (ka = người tạo, kb = người được mời, nằm trong link chia sẻ).
-const picksDb = () => (Array.isArray(db.picks) ? db.picks : (db.picks = []));
-const tplList = (x) => (Array.isArray(x) ? [...new Set(x.map(String).filter((t) => templates[t]))].slice(0, 60) : []);
-function pickSide(ctx, k) {
-  const p = picksDb().find((x) => x.id === ctx.params.id);
-  if (!p) throw httpError(404, 'Không tìm thấy bảng chọn — link có thể đã hết hạn');
-  const side = k && k === p.ka ? 'a' : k && k === p.kb ? 'b' : null;
-  if (!side) throw httpError(403, 'Link không đúng');
-  return [p, side];
-}
-const pickView = (p, side) => ({ id: p.id, groom: p.groom, bride: p.bride, date: p.date, mine: p[side], other: p[side === 'a' ? 'b' : 'a'], side, share: `${BASE_URL}/chon/${p.id}?k=${p.kb}` });
-route('POST', '/api/chon', async (req, res, ctx) => {
-  rateLimit('chon:' + ctx.ip, 20, 36e5, true);
-  const b = await readJson(req), now = Date.now(), list = picksDb();
-  const p = { id: rid(8), ka: rid(12), kb: rid(12), groom: str(b.groom, 40), bride: str(b.bride, 40), date: /^\d{4}-\d{2}-\d{2}$/.test(b.date || '') ? b.date : '', a: tplList(b.likes), b: [], createdAt: now, updatedAt: now };
-  list.push(p);
-  // giữ gọn kho: bỏ bảng chọn không ai đụng tới quá 120 ngày
-  const old = now - 120 * DAY;
-  if (list.some((x) => x.updatedAt < old)) db.picks = list.filter((x) => x.updatedAt >= old);
-  save();
-  json(res, 200, { ...pickView(p, 'a'), k: p.ka });
-});
-route('GET', '/api/chon/:id', async (req, res, ctx) => {
-  const [p, side] = pickSide(ctx, ctx.query.get('k'));
-  json(res, 200, pickView(p, side));
-});
-route('POST', '/api/chon/:id/tim', async (req, res, ctx) => {
-  rateLimit('chontim:' + ctx.ip, 600, 36e5, true);
-  const b = await readJson(req);
-  const [p, side] = pickSide(ctx, b.k);
-  const t = String(b.tpl || '');
-  if (!templates[t]) throw httpError(400, 'Không có mẫu này');
-  p[side] = b.on ? tplList([...p[side], t]) : p[side].filter((x) => x !== t);
-  if (b.groom !== undefined && side === 'a') p.groom = str(b.groom, 40);
-  if (b.bride !== undefined && side === 'a') p.bride = str(b.bride, 40);
-  p.updatedAt = Date.now();
-  save();
-  json(res, 200, pickView(p, side));
-});
+// "Chọn cùng người ấy" (/chon) đã bỏ 01/12/2026 — link cũ chuyển về trang mẫu thiệp (xem MOVED / serveStatic)
 
 // ---------------- gợi ý thiệp từ ảnh (trang /goi-y) ----------------
 // Khách thả ảnh cưới vào trang /goi-y: trình duyệt tự đọc màu ảnh, chọn vài mẫu hợp tông rồi mở từng mẫu ở đây trong khung
@@ -1734,7 +1734,7 @@ function serveStatic(req, res, pathname) {
   if (PAGES[pathname]) return serveFile(res, path.join(PUBLIC_DIR, PAGES[pathname]), 'no-cache');
   if (/^\/sua\/[\w-]+$/.test(pathname)) return serveFile(res, path.join(PUBLIC_DIR, 'editor.html'), 'no-cache');
   if (/^\/sua-led\/[\w-]+$/.test(pathname)) return serveFile(res, path.join(PUBLIC_DIR, 'led-editor.html'), 'no-cache');
-  if (/^\/chon\/[\w-]+$/.test(pathname)) return serveFile(res, path.join(PUBLIC_DIR, 'chon.html'), 'no-cache'); // chọn cùng người ấy
+  if (/^\/chon\/[\w-]+$/.test(pathname)) return redirect(res, '/mau-thiep'); // "Chọn cùng người ấy" đã bỏ
   if (/^\/tham-gia\/[\w-]+$/.test(pathname)) return serveFile(res, path.join(PUBLIC_DIR, 'join.html'), 'no-cache');
   if (/^\/sua-video\/[\w-]+$/.test(pathname)) return serveFile(res, path.join(PUBLIC_DIR, 'video-editor.html'), 'no-cache');
   if (pathname === '/js/cn-guard.js') { // chặn F12 cho khách (lib/guard.js); máy của chủ web nhận bản rỗng

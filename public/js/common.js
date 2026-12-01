@@ -252,6 +252,28 @@ window.activateSheet = function (o) {
     box.querySelector('#acsPay').onclick = () => { close(); o.onPay && o.onPay(); };
   });
 };
+// Đăng nhập khi tài khoản đã có thiệp mà vừa sửa một bản nháp lúc chưa đăng nhập: hỏi dùng bản nào (máy chủ giữ bản nháp chờ).
+// Gọi ở trình sửa và Đám cưới của tôi; chọn xong tải lại trang. Không có bản nháp chờ thì không làm gì.
+window.claimCheck = async function () {
+  let r;
+  try { r = await api('/api/claim', { quiet: true, allow401: true }); } catch (e) { return; }
+  if (!r || !r.draft || !r.card) return;
+  const d = r.draft, c = r.card, e = (s) => String(s || '').replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+  const when = (t) => { try { return new Date(t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }); } catch (x) { return ''; } };
+  const row = (x, label, note) => `<button type="button" class="btn plain block" data-use="${label}" style="display:flex;gap:12px;align-items:center;text-align:left;margin-top:10px;padding:10px;height:auto;white-space:normal">
+    <i style="flex:none;width:44px;height:58px;border-radius:8px;background:#f3e6e8 center/cover ${x.cover ? `url('${e(x.cover)}')` : ''}"></i>
+    <span><b style="display:block">${label === 'draft' ? 'Dùng bản nháp vừa sửa' : 'Giữ thiệp trong tài khoản'}</b><small style="display:block;opacity:.75;font-weight:400">${e(x.names || 'Chưa có tên')} · sửa lúc ${when(x.updatedAt)}${note ? ' · ' + note : ''}</small></span></button>`;
+  openModal(`<h2>Bạn có hai bản thiệp</h2>
+    <p class="muted" style="margin:0 0 4px">Bạn vừa sửa một bản nháp lúc chưa đăng nhập, nhưng tài khoản đã có thiệp. Chọn bản muốn dùng — bản còn lại sẽ bỏ đi.</p>
+    ${row(d, 'draft', c.paid ? 'thiệp đã kích hoạt vẫn giữ tên đôi + ngày cưới đã chốt' : '')}
+    ${row(c, 'keep', c.paid ? 'đã kích hoạt' : c.status === 'published' ? 'đang gửi khách' : '')}`, (box, close) => {
+    box.parentElement.dataset.keep = '1'; // bắt buộc chọn: chạm ra ngoài không đóng
+    box.addEventListener('click', async (ev) => {
+      const b = ev.target.closest('[data-use]'); if (!b) return;
+      try { await api('/api/claim', { method: 'POST', body: { draft: d.id, use: b.dataset.use } }); close(); location.reload(); } catch (er) { toast(er.message, true); }
+    });
+  });
+};
 window.openModal = function (html, onMount, onClose) {
   const m = document.createElement('div');
   m.className = 'modal';

@@ -143,7 +143,7 @@ const extraCard = (srcId, slug) => {
   assert.equal(r.json.order.bank.accountNo, require('../config.json').payment.accountNo, 'QR vẫn trỏ tài khoản trong config.json');
   // đơn đang chờ tạo lúc giá cao hơn → mở lại thì theo giá mới (chỉ hạ, không nâng)
   {
-    const cid = (await call('u2', 'POST', '/api/cards', { template: 'dodam' })).json.card.id;
+    const cid = (await call('u2', 'GET', '/api/cards')).json.cards[0].id; // thiệp sẵn có (đã có thiệp: "Dùng mẫu" sẽ hỏi)
     const code = (await call('u2', 'POST', `/api/cards/${cid}/order`, {})).json.order.code;
     const ord = require('../lib/db').db.orders.find((o) => o.code === code);
     ord.amount = cfg.price + 30000;
@@ -158,7 +158,7 @@ const extraCard = (srcId, slug) => {
   assert.equal((await call('x', 'GET', '/api/meta')).json.price, cfg.price, 'bỏ qua giá cũ lưu trong cài đặt');
 
   // ---------- thiệp, đơn ----------
-  r = await call('u2', 'POST', '/api/cards', { template: 'dodam' });
+  r = await call('u2', 'POST', '/api/cards', { template: 'dodam', target: (await call('u2', 'GET', '/api/cards')).json.cards[0].id });
   const card = r.json.card;
   const data = { ...card.data, groom: { name: 'An' }, bride: { name: 'Bình' }, date: '2027-01-01' };
   await call('u2', 'PUT', `/api/cards/${card.id}`, { data, slug: 'an-binh' });
@@ -357,7 +357,8 @@ const extraCard = (srcId, slug) => {
   r = (await call('tn', 'GET', '/api/cards')).json.cards;
   assert.deepEqual([r.length, r[0].template, r[0].status], [1, 'longphung', 'published'], 'thiệp đã phát hành giữ nguyên');
   // "Dùng mẫu" khi đã có thiệp → hỏi nhà trai hay nhà gái; chọn nhà trai → đổi mẫu thiệp sẵn có, giữ chữ
-  r = (await call('tn', 'POST', '/api/cards', { template: 'songhy' })).json.card;
+  assert.equal((await call('tn', 'POST', '/api/cards', { template: 'songhy' })).status, 409, 'đã có thiệp: hỏi trước');
+  r = (await call('tn', 'POST', '/api/cards', { template: 'songhy', target: ka.id })).json.card;
   assert.deepEqual([r.id, r.template, r.data.groom.name], [ka.id, 'songhy', 'Đức Anh'], 'đổi mẫu cho thiệp sẵn có');
 
   console.log('✓ Đăng nhập Google & trang quản trị: tất cả kiểm thử đều qua');
