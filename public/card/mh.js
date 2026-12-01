@@ -41,7 +41,8 @@
         var q = o.getBoundingClientRect();
         if (Math.abs(q.top - me.top) < 14 && q.left > me.left + 10) R = Math.min(R, q.left - 4);
       });
-      for (var i = 0; i < 30 && fs > fs0 * 0.45; i++) {
+      var minFs = Math.max(fs0 * 0.45, 8.5 / (parseFloat(c.style.zoom) || 1)); // màn hẹp: khung thu theo màn → không thu chữ xuống dưới ~8,5px thật
+      for (var i = 0; i < 30 && fs > minFs; i++) {
         rg.selectNodeContents(el); var r = rg.getBoundingClientRect();
         if (!((el.style.width && el.scrollWidth > el.clientWidth + 1) || r.left < L - 1 || r.right > R + 1)) break;
         fs *= 0.94; el.style.fontSize = fs.toFixed(1) + 'px';
@@ -53,7 +54,7 @@
       if (el.dataset.l0 === undefined) { el.dataset.l0 = el.style.left; el.dataset.w0 = el.style.width; }
       el.style.left = el.dataset.l0; el.style.width = el.dataset.w0;
       if (still) {
-        el.style.fontSize = (fs0 * 0.6).toFixed(1) + 'px';
+        el.style.fontSize = Math.max(fs0 * 0.6, minFs).toFixed(1) + 'px';
         // ô của bản gốc thò ra ngoài khung (left âm…) → kéo ô về trong khung để dòng xuống không bị xén mép
         var W = c.offsetWidth, x = num(el.style.left), w = el.offsetWidth;
         if (x < 0) { w += x; x = 0; } if (x + w > W) w = W - x;
@@ -79,6 +80,13 @@
     if (a > b + lim || (isForm(k) && isForm(g) && a > b)) return true;
     // hai ô chữ của thiệp bản gốc đặt trùng một dòng (âm lịch và địa chỉ ở mhda04): ô sau xếp xuống dưới ô trước
     return Math.abs(a - b) <= 4 && k.classList.contains('mh-bd') && g.classList.contains('mh-bd') && !!(g.compareDocumentPosition(k) & 4); };
+  // khối nhóm: phần con bắt đầu từ đâu / tới đâu theo toạ độ gốc (data-t0, data-h0 gắn ở lượt dàn trong khối)
+  var isBox = function (k) { return k.classList.contains('mh-box') && k.children.length; };
+  function visTop(k) {
+    if (!isBox(k)) return 0;
+    var m = Infinity; [].forEach.call(k.children, function (c) { var t = c.dataset.t0 !== undefined ? +c.dataset.t0 : num(c.style.top); if (!isNaN(t)) m = Math.min(m, t); });
+    return m === Infinity ? 0 : Math.max(0, m);
+  }
   function relayout(par) {
     if (!par || !(par.classList.contains('mh-s') || par.classList.contains('mh-box'))) return;
     var kids = [].slice.call(par.children);
@@ -89,15 +97,19 @@
     gs.forEach(function (g) {
       var gi = kids.indexOf(g), t0g = +g.dataset.t0, gap = isForm(g) || g.dataset.gr === '1' ? 12 : 4;
       var bot = t0g + sh[gi] + heightOf(g), L = g.offsetLeft, R = L + g.offsetWidth, need = 0;
+      // khối bên dưới là khối nhóm: tính từ phần con trên cùng của nó (khung nhóm bản gốc hay chồng lên nhóm trên — các thẻ lễ
+      // xếp sát nhau mà khung chồng lên nhau, nội dung thì không)
+      var gb0 = +g.dataset.h0;
+      var layered = function (k) { return gb0 && +k.dataset.t0 + visTop(k) < t0g + gb0 - 2; }; // vốn nằm đè lên khối (xếp lớp có chủ ý): giữ nguyên chỗ
       maxBot = Math.max(maxBot, bot + gap);
       kids.forEach(function (k, i) {
         var t0 = +k.dataset.t0; if (k === g || !below(k, g)) return;
-        if (+g.dataset.h0 && t0 < t0g + +g.dataset.h0 - 2) return; // vốn nằm đè lên khối (xếp lớp có chủ ý): giữ nguyên chỗ
+        if (layered(k)) return;
         if (k.offsetLeft >= R || k.offsetLeft + k.offsetWidth <= L) return; // không cùng cột
         if (!isForm(g) && !trigger(k)) return; // chữ dài: chỉ tránh đè nút / chữ / biểu tượng (ảnh trang trí nằm dưới chữ là cố ý)
-        need = Math.max(need, bot + gap - (t0 + sh[i]));
+        need = Math.max(need, bot + gap - (t0 + visTop(k) + sh[i]));
       });
-      if (need > 0) { need = Math.ceil(need); total += need; kids.forEach(function (k, i) { if (k !== g && below(k, g) && !(+g.dataset.h0 && +k.dataset.t0 < t0g + +g.dataset.h0 - 2)) sh[i] += need; }); }
+      if (need > 0) { need = Math.ceil(need); total += need; kids.forEach(function (k, i) { if (k !== g && below(k, g) && !layered(k)) sh[i] += need; }); }
     });
     kids.forEach(function (k, i) {
       var t0 = +k.dataset.t0, h0 = +k.dataset.h0;
@@ -162,7 +174,28 @@
       });
     });
   }
-  function fixAll() { try { minFont(); fitPops(); padEdges(); fitNames(); relayoutAll(); } catch (e) { /* bỏ qua */ } }
+  // phần tử bản gốc đặt trong khối A nhưng toạ độ rơi xuống khối B bên dưới (chữ trang trí "W.E.L.C.O.M.E" treo giữa hai thẻ lễ):
+  // khối B nở ra thì phần tử phải dịch theo đúng chỗ nó nằm trong B, kẻo đè lên nút / chữ của B
+  function fixHangers() {
+    document.querySelectorAll('.mh-canvas').forEach(function (cv) {
+      var secs = [].filter.call(cv.children, function (x) { return x.classList.contains('mh-s'); });
+      var oh = secs.map(function (x) { return x.dataset.h0 !== undefined && +x.dataset.h0 ? +x.dataset.h0 : x.offsetHeight; });
+      var O = [], N = secs.map(function (x) { return x.offsetTop; }), acc = 0;
+      oh.forEach(function (h) { O.push(acc); acc += h; });
+      secs.forEach(function (S, i) {
+        [].forEach.call(S.children, function (c) {
+          if (c.dataset.hang0 === undefined) { var t = c.dataset.t0 !== undefined ? +c.dataset.t0 : num(c.style.top); if (!(t >= oh[i] + 4)) return; c.dataset.hang0 = t; }
+          var t0 = +c.dataset.hang0, Y = O[i] + t0, j = -1;
+          for (var q = i + 1; q < secs.length; q++) if (Y >= O[q] && Y < O[q] + oh[q]) { j = q; break; }
+          if (j < 0) { c.style.top = t0 + 'px'; return; }
+          var off = Y - O[j], sh = 0;
+          [].forEach.call(secs[j].children, function (k) { var kt = k.dataset.t0 !== undefined ? +k.dataset.t0 : null; if (kt !== null && kt <= off) sh = Math.max(sh, num(k.style.top) - kt); });
+          c.style.top = (N[j] + off + sh - N[i]) + 'px';
+        });
+      });
+    });
+  }
+  function fixAll() { try { minFont(); fitPops(); padEdges(); fitNames(); relayoutAll(); fixHangers(); } catch (e) { /* bỏ qua */ } }
   var later = function () { setTimeout(fixAll, 30); };
   later();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
