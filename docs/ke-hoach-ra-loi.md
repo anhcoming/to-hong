@@ -131,7 +131,24 @@ Quyền mọi API (khách / người lạ / thành viên / chủ / quản trị)
 - Trang ứng dụng (không chỉ thiệp): mọi trang ở 360px và 1280px, sáng + tối, tìm tràn ngang, chữ trắng trên nền trắng.
 
 ### 2.16 Máy thật [TT] — danh sách anh thử
-Android Chrome, iPhone Safari, trình duyệt trong Zalo, trong Facebook: bàn phím ảo che ô nhập; chọn ảnh từ thư viện / chụp; ảnh HEIC; nhạc; mở app ngân hàng từ thiệp; lưu ảnh QR; dựng video TikTok; chia sẻ link qua Zalo (ảnh xem trước); đăng nhập Google trong Zalo.
+Máy tự động không thay được các mục dưới (bàn phím ảo, app ngân hàng, Zalo, đăng nhập thật). Thử trên **iPhone Safari**, **Android Chrome**, **trình duyệt trong Zalo** và **trong Facebook**; ghi lỗi gặp vào "Lỗi trên web" hoặc nhắn em.
+
+| # | Thử | Đạt khi |
+|---|---|---|
+| 1 | Tạo thiệp từ trang mẫu, gõ tên trong trình sửa | Bàn phím không che ô đang gõ; thiệp đổi ngay |
+| 2 | Chọn ảnh bìa từ thư viện (iPhone: ảnh HEIC) và chụp mới | Ảnh lên đúng chiều, không méo; HEIC tự đổi được |
+| 3 | Thêm 10 ảnh album, kéo đổi chỗ bằng ngón tay, xoá 1 ảnh rồi Hoàn tác | Thứ tự giữ đúng; ảnh xoá quay lại |
+| 4 | Bấm "Nội dung" (thanh dưới) → bật Trang phục, Hỏi đáp, Liên hệ; đổi hiệu ứng rơi | Các khối hiện trên thiệp |
+| 5 | Tắt wifi / 4G, sửa chữ, bật lại mạng | Báo "mất mạng", có mạng lại tự lưu |
+| 6 | Kích hoạt: quét QR bằng app ngân hàng (có thể chuyển 2.000đ rồi để quản trị hoàn) | Mở đúng app, đúng số tiền / nội dung |
+| 7 | Mở thiệp khách xem: bấm nhạc, mở thiệp, xem ảnh to (vuốt trái / phải) | Nhạc chạy sau khi chạm; vuốt chuyển ảnh |
+| 8 | Hộp mừng cưới: "Lưu mã QR", mở app ngân hàng từ thiệp | Ảnh QR lưu vào thư viện; app mở đúng tài khoản |
+| 9 | Gửi link thiệp qua Zalo và Messenger | Ảnh xem trước có ảnh cưới + tên đôi |
+| 10 | Mở link thiệp trong Zalo, xác nhận tham dự (chọn "không đến") | Gửi được; ô số người ẩn |
+| 11 | Đăng nhập Google từ trong Zalo / Facebook | Đăng nhập được hoặc có hướng dẫn mở bằng trình duyệt ngoài |
+| 12 | Làm video TikTok ở /video, tải về | Tải được MP4, xem được trong thư viện |
+| 13 | Màn LED: "Lấy link chiếu" khi chưa đăng nhập → đăng nhập | Quay lại đúng màn LED, mở bước kích hoạt (có hỏi giữ bản nào nếu tài khoản đã có thiệp) |
+| 14 | Bật chế độ tối của máy, mở trang thanh toán | Chữ "Mã QR đã hết hạn", "còn thiếu" đọc rõ |
 
 ---
 
@@ -186,6 +203,31 @@ Android Chrome, iPhone Safari, trình duyệt trong Zalo, trong Facebook: bàn p
 
 ---
 
+### Tình trạng Mức 2 (cập nhật 01/12/2026)
+| # | Kết quả |
+|---|---|
+| 17 | **Đã sửa** v1.58: điện thoại có nút "Nội dung" mở đủ mục như máy tính |
+| 18 | **Đã sửa** từ trước (?xuat=1); v1.58 thêm hỏi "giữ bản nào" ở màn LED / slide trước khi tự mở kích hoạt, chọn bản nháp mang theo LED / slide |
+| 19, 20 | **Đã sửa** v1.58 |
+| 21 | **Không tái hiện**: ảnh bìa của mọi mẫu nhập đều có trong phần thân (sửa được trong trình sửa) |
+| 22 | **Đã sửa** v1.58 (tắt mừng cưới); nút gọi điện có khi có số; video của bản gốc bỏ có chủ ý (thiệp chưa có ô video) |
+| 23–26 | **Đã sửa** v1.57 |
+| 27 | **Không còn lỗi** (album mở cho khách chưa đăng nhập) |
+| 28 | **Không phải lỗi**: quản trị mở thiệp qua `ctx.admin`; người dùng mật khẩu là người dùng thường |
+| 29, 30 | **Đã bỏ** v1.54 |
+| 31 | **Đã sửa** v1.59: mã hết hạn giữa lúc chuyển vẫn giữ giá; ghi chú "thừa" theo số phải trả |
+| 32 | **Đã sửa** v1.59: khung xem trước rơi vào máy chủ khác → trình sửa gửi lại bản nháp, ghi trang đã dựng vào khung |
+
+### Tình trạng Mức 3 (cập nhật 01/12/2026)
+| # | Kết quả |
+|---|---|
+| 33 | **Đã sửa** v1.63: lớp "Mã QR đã hết hạn", ô thiếu tiền, bảng chọn thiệp ở nền tối; dò tự động 13 trang ở nền tối không còn chữ chìm |
+| 34 | **Đã sửa** v1.63: lỗi API không bắt → thông báo; Đám cưới của tôi tải lỗi → ô báo + Thử lại |
+| 35, 36, 37, 38, 40 | **Đã sửa** v1.63 |
+| 39 | Giờ / ngày không có thật: **đã sửa**. Lời nhắn để trống = ẩn, lời mời để trống = về "Trân trọng kính mời": **giữ có chủ ý** (thiệp luôn cần câu mời) |
+| 41 | **Chưa dọn có chủ ý**: bảng cũ `more` / `secs` của trình sửa vẫn mở được qua link `?tab=` cũ; mã chết không gây lỗi, dọn khi đổi giao diện |
+| #13 | **Đúng thiết kế**: tham gia sổ tay = cùng làm một đám cưới (vợ / chồng, bố mẹ); thiệp mới tạo sau đó thuộc đám cưới chung, thiệp có từ trước giữ nguyên |
+
 ### Tình trạng Mức 1 (cập nhật 01/12/2026)
 | # | Kết quả |
 |---|---|
@@ -223,8 +265,12 @@ Android Chrome, iPhone Safari, trình duyệt trong Zalo, trong Facebook: bàn p
 | 2 — Lỗi Mức 1 + 4 quyết định | ✅ v1.52–v1.54 (xem bảng trên) |
 | 3a — Kiểm "chữ mẫu lọt / dữ liệu mất" | ✅ v1.55 — 20 mẫu nhập hết lọt tên / ngày / giờ / đoạn giới thiệu của bộ mẫu |
 | 3b — Thêm bộ dữ liệu, cỡ màn hình, phép đo | ✅ v1.56 (chi tiết dưới) |
-| 4 — Thử tự động trình sửa + sửa trực tiếp trên thiệp | ✅ v1.57 (chi tiết dưới) — còn 4b: lưu / ảnh / album / nhạc / link thiệp chạy trên trình sửa thật |
-| 5–9 | ⏳ |
+| 4 — Thử tự động trình sửa + sửa trực tiếp trên thiệp | ✅ v1.57; 4b ✅ v1.61 (lưu khi mất mạng, ảnh HEIC / hỏng / lớn, đường dẫn thiệp) |
+| 5 — Mức 2 + luồng đầu–cuối | ✅ v1.58–v1.60 (bảng Mức 2 dưới); địa điểm mọi lễ hiện trên thiệp |
+| 6 — Quyền từng API theo vai | ✅ v1.62 — `test/quyen.js` trong `npm test`; #13 đúng thiết kế (xem dưới) |
+| 7 — Mức 3 | ✅ v1.63 (bảng Mức 3 dưới) |
+| 8 — Danh sách thử máy thật | ✅ danh sách ở mục 2.16 — cần anh thử |
+| 9 — Một lệnh kiểm tra | ✅ `npm run kiem-tra` (đủ, ~30 phút) / `npm run kiem-tra -- --nhanh` |
 
 ### Kết quả 3b (01/12/2026)
 - **Bộ dữ liệu mới** (lib/kiemtra.js): `cuc` (tên 40 ký tự, bố mẹ 80, nơi tổ chức 120, địa chỉ 200, 6 lễ có lễ khác ngày, câu chuyện 1500), `khongdau` (không dấu + emoji), `khonganh` (không ảnh, 1 lễ), `du24` (24 ảnh lẫn tỉ lệ), `tat` / `bat` (tắt / bật mọi khối).
@@ -284,9 +330,9 @@ Android Chrome, iPhone Safari, trình duyệt trong Zalo, trong Facebook: bàn p
     - **#26** vị trí ghim bản đồ đọc lại được lưu.
   - **#27**: không còn lỗi. Ô "+ Thêm ảnh" album của khách chưa đăng nhập đã được mở từ trước; chỉ tải MP3 lên mới cần đăng nhập.
 - **Còn lại**:
-  - mhds01 / mhds03 với dữ liệu cực dài (6 lễ, địa chỉ 120 ký tự): thẻ lễ vốn xếp chồng theo thiết kế, nở ra thì đè nhau.
-  - Nhiều mẫu **không in nơi tổ chức / địa chỉ của các lễ phụ** (vd dodam, songhy, nau… chỉ in địa điểm tiệc). Khách nhập vẫn lưu, nhưng thiệp không hiện. Cần anh quyết (Phần 5, câu 6).
-  - 4b: các mục 2.3 cần trình sửa thật và tài khoản (lưu / mất mạng, tải ảnh HEIC / >6MB, album kéo đổi chỗ, nhạc, đổi link thiệp, ảnh chia sẻ).
+  - ~~mhds01 / mhds03 dữ liệu cực dài đè nhau~~ → **đã sửa** v1.60 (khối nhóm tính theo nội dung, chữ treo đi theo khối).
+  - ~~Mẫu không in địa điểm lễ phụ~~ → **đã sửa** v1.58: khối "Địa điểm các lễ" tự thêm cho lễ có địa chỉ mà mẫu không in.
+  - ~~4b~~ → **đã làm** v1.61.
 
 ## Phần 5 — Cần anh quyết trước
 1. Thành viên được mời vào sổ tay được làm gì với thiệp (chỉ xem / sửa / đặt hàng / xoá)?
@@ -294,7 +340,7 @@ Android Chrome, iPhone Safari, trình duyệt trong Zalo, trong Facebook: bàn p
 3. Khi đăng nhập mà tài khoản đã có thiệp: hỏi người dùng giữ bản nào, hay giữ thiệp tài khoản và báo rõ?
 4. "Dùng thiệp này" / "Dùng mẫu" khi đã có thiệp: đổi mẫu thiệp đang có hay tạo thiệp mới?
 5. Cho phép 1 lần chuyển khoản thật nhỏ để thử SePay?
-6. Mẫu chỉ in địa điểm tiệc, không in nơi / địa chỉ của lễ vu quy, thành hôn… mà người dùng đã nhập: thêm vào mẫu, hay báo trong trình sửa "mẫu này không hiện địa điểm lễ phụ"?
+6. ~~Mẫu chỉ in địa điểm tiệc~~ → đã chọn thêm vào thiệp (v1.58).
 
 ## Giới hạn
 - Không ai chứng minh được "không còn lỗi nào"; cam kết là: mọi mục trong bảng trên có phép thử chạy qua, mọi lỗi tìm ra được sửa và khoá bằng phép thử.
