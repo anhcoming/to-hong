@@ -216,7 +216,7 @@ function uniqueSlug(wanted, exceptId) {
   if (!taken(s)) return s;
   for (;;) { const t = `${s}-${rid(4)}`; if (!taken(t)) return t; }
 }
-const RESERVED = new Set(['api', 'admin', 'demo', 'uploads', 'card', 'css', 'js', 'led', 'video', 'so-tay', 'tham-gia']);
+const RESERVED = new Set(['api', 'admin', 'demo', 'uploads', 'card', 'css', 'js', 'led', 'video', 'so-tay', 'tham-gia', 'kiem-tra']);
 // thiệp có sẵn còn mang đường dẫn tạm "thiep-…" (kể cả đã kích hoạt) mà đã đủ tên: đổi sang tên + ngày, link tạm giữ làm bí danh
 store.onLoad(() => {
   let n = 0;
@@ -1312,6 +1312,74 @@ route('GET', '/demo/:tpl', async (req, res, ctx) => {
   const preview = ctx.query.get('preview') === '1', lite = ctx.query.get('lite') === '1';
   await demoView(req, ctx, 'thiep:' + tpl.id);
   html(res, 200, renderCard(card, { guest, wishes, demo: true, preview, lite, trial: false, baseUrl: BASE_URL }));
+});
+
+// ---------------- Lỗi JavaScript trên máy khách (public/js/loi.js gửi về) ----------------
+// Gom theo nội dung + tệp + dòng: mỗi nhóm đếm số lần, giữ vài trang và trình duyệt gặp lỗi. Giữ 200 nhóm mới nhất.
+// Trang quản trị → "Lỗi trên web" đọc ở /api/admin/loi.
+const errUa = (ua) => {
+  ua = String(ua || '');
+  const os = /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Mac OS X/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'Khác';
+  const br = /Zalo/i.test(ua) ? 'Zalo' : /FBAN|FBAV|FB_IAB/.test(ua) ? 'Facebook' : /CriOS|Chrome\//.test(ua) ? (/SamsungBrowser/.test(ua) ? 'Samsung' : /EdgA?\//.test(ua) ? 'Edge' : 'Chrome') : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : 'Khác';
+  const v = (/(?:Android|OS) ([\d_.]+)/.exec(ua) || [])[1];
+  return `${os}${v ? ' ' + v.replace(/_/g, '.').split('.').slice(0, 2).join('.') : ''} · ${br}`;
+};
+route('POST', '/api/loi', async (req, res, ctx) => {
+  try {
+    if (stats.isBot(req)) throw 0;
+    rateLimit('loi:' + ctx.ip, 30, 6e5);
+    const b = JSON.parse((await readBody(req, 4000)).toString('utf8') || '{}');
+    const m = str(b.m, 300), s = str(b.s, 200).replace(/^https?:\/\/[^/]+/, ''), l = +b.l || 0;
+    // lỗi không có thông tin (script nơi khác), tiện ích trình duyệt, cảnh báo vô hại của trình duyệt → bỏ
+    if (!m || /^Script error\.?$/i.test(m) || /ResizeObserver loop|chrome-extension:|moz-extension:|safari-extension:/i.test(m + ' ' + s)) throw 0;
+    if (!Array.isArray(db.jsErrors)) db.jsErrors = [];
+    const k = `${m}|${s}|${l}`, now = Date.now(), page = str(b.p, 120).replace(/[?#].*$/, ''), ua = errUa(req.headers['user-agent']);
+    let e = db.jsErrors.find((x) => x.k === k);
+    if (!e) { e = { k, m, s, l, st: str(b.st, 800), n: 0, first: now, last: now, pages: [], uas: [] }; db.jsErrors.push(e); }
+    e.n++; e.last = now;
+    if (page && !e.pages.includes(page) && e.pages.length < 6) e.pages.push(page);
+    if (!e.uas.includes(ua) && e.uas.length < 6) e.uas.push(ua);
+    if (db.jsErrors.length > 200) { db.jsErrors.sort((x, y) => y.last - x.last); db.jsErrors.length = 200; }
+    save();
+  } catch (e) { if (e && e.status === 429) { /* quá nhiều: bỏ qua */ } }
+  json(res, 200, { ok: true });
+});
+route('GET', '/api/admin/loi', async (req, res, ctx) => {
+  needAdmin(ctx);
+  json(res, 200, { errors: (db.jsErrors || []).slice().sort((a, b) => b.last - a.last) });
+});
+route('POST', '/api/admin/loi/xoa', async (req, res, ctx) => {
+  needAdmin(ctx);
+  const b = await readJson(req);
+  const n = (db.jsErrors || []).length;
+  db.jsErrors = b.k ? (db.jsErrors || []).filter((x) => x.k !== b.k) : [];
+  adminLib.audit(ctx, 'Xoá lỗi trên web', b.k ? 'một nhóm' : `${n} nhóm`);
+  json(res, 200, { ok: true });
+});
+
+// ---------------- Quét lỗi giao diện mọi mẫu (/kiem-tra) ----------------
+// Dựng từng mẫu với bộ dữ liệu "khó" (lib/kiemtra.js) để trang public/kiem-tra.html đo chữ tràn, khối đè nhau, ảnh méo…
+// Chỉ mở trên máy (BASE_URL không phải https) hoặc với tài khoản quản trị.
+const ktSets = require('./lib/kiemtra').SETS;
+const ktOk = (ctx) => { if (!(ctx.admin || !BASE_URL.startsWith('https'))) throw httpError(404, 'Không tìm thấy trang'); };
+route('GET', '/kiem-tra', async (req, res, ctx) => { ktOk(ctx); return serveStatic(req, res, '/kiem-tra.html'); });
+route('GET', '/api/kiem-tra', async (req, res, ctx) => {
+  ktOk(ctx);
+  json(res, 200, { templates: Object.values(templates).map((t) => ({ id: t.id, name: t.name, mh: (t.layout || [])[0] === 'canvas' })), sets: Object.entries(ktSets).map(([id, x]) => ({ id, name: x.name })) });
+});
+route('GET', '/kiem-tra/:tpl', async (req, res, ctx) => {
+  ktOk(ctx);
+  const tpl = templates[ctx.params.tpl]; if (!tpl) throw httpError(404, 'Không có mẫu này');
+  const set = ktSets[ctx.query.get('bo')];
+  let data = cd.normalize({ ...cd.sample(), ...tpl.demo });
+  if (set) data = cd.normalize(set.apply(JSON.parse(JSON.stringify(data))));
+  const card = { id: 'kiem-tra', slug: 'demo', template: tpl.id, palette: '', data };
+  // ?sua=1: dựng như khung xem trước trong trình sửa (nhãn ✎, ô ảnh trống bấm để tải lên)
+  const edit = ctx.query.get('sua') === '1';
+  const out = renderCard(card, { guest: edit ? null : { name: 'Cô chú Nguyễn Văn Thành & gia đình', code: 'demo' }, wishes: [{ name: 'Lan Anh', message: 'Chúc hai bạn trăm năm hạnh phúc!' }], demo: !edit, edit, preview: edit, trial: false, baseUrl: BASE_URL });
+  // gom lỗi JavaScript của trang để trang quét đọc được (window.__ktErr)
+  const catcher = '<script>window.__ktErr=[];addEventListener("error",function(e){window.__ktErr.push((e.message||"lỗi")+" @"+(e.filename||"").split("/").pop()+":"+(e.lineno||""))});addEventListener("unhandledrejection",function(e){window.__ktErr.push("promise: "+(e.reason&&e.reason.message||e.reason))})</script>';
+  html(res, 200, out.replace(/<head[^>]*>/i, (m) => m + catcher));
 });
 
 // ---------------- "Chọn cùng người ấy" (trang /chon/:id) ----------------

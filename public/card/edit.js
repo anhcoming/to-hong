@@ -592,16 +592,18 @@
     var r = el.getBoundingClientRect();
     return { ang: ang, w: (el.offsetWidth || r.width) * sc, h: (el.offsetHeight || r.height) * sc, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
   }
+  // tâm nhãn nằm trong màn hình (ảnh sát / lấn mép phải: nhãn thò ra ngoài làm cả trang trượt ngang trên điện thoại)
+  function inX(cx, b) { var vw = document.documentElement.clientWidth, hw = (b.offsetWidth || 90) / 2 + 6; return Math.max(hw, Math.min(vw - hw, cx)); }
   function layoutBadges() {
     phBadges.forEach(function (x) {
       if (!x.el.isConnected) { x.b.style.display = 'none'; return; }
-      if (x.album) { var ra = x.el.getBoundingClientRect(); x.b.style.display = ''; x.b.style.transform = 'translate(-50%,0)'; x.b.style.left = (ra.left + window.scrollX + ra.width / 2) + 'px'; x.b.style.top = (ra.top + window.scrollY + 8) + 'px'; return; }
+      if (x.album) { var ra = x.el.getBoundingClientRect(); x.b.style.display = ''; x.b.style.transform = 'translate(-50%,0)'; x.b.style.left = (inX(ra.left + ra.width / 2, x.b) + window.scrollX) + 'px'; x.b.style.top = (ra.top + window.scrollY + 8) + 'px'; return; }
       var o = rotOf(x.el);
       if (o.w < 90 || o.h < 70) { x.b.style.display = 'none'; return; } // ảnh trang trí nhỏ: bỏ nhãn
       x.b.style.display = '';
       // giữa mép trên của ảnh (theo khung đã xoay), nhãn xoay cùng góc ảnh
       var dy = -o.h / 2 + 12, px = o.cx - Math.sin(o.ang) * dy, py = o.cy + Math.cos(o.ang) * dy;
-      x.b.style.left = (px + window.scrollX) + 'px'; x.b.style.top = (py + window.scrollY) + 'px';
+      x.b.style.left = (inX(px, x.b) + window.scrollX) + 'px'; x.b.style.top = (py + window.scrollY) + 'px';
       x.b.style.transform = 'translate(-50%,0) rotate(' + o.ang + 'rad)'; x.b.style.transformOrigin = '50% 0';
     });
   }

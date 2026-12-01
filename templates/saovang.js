@@ -370,10 +370,11 @@ module.exports = {
 .tpl-saovang .sv-opener .os4{bottom:24%;left:16%;animation-delay:-.5s}
 .tpl-saovang .sv-oenv{position:relative;width:min(320px,84vw);aspect-ratio:10/7;background:var(--sv-env);border-radius:6px;box-shadow:0 18px 40px rgba(80,60,30,.18);transform-style:preserve-3d;transition:transform .8s ease .45s,opacity .6s ease .6s}
 .tpl-saovang .sv-oflap{position:absolute;inset:0 0 auto 0;height:50%;background:color-mix(in srgb,var(--sv-env) 88%,var(--ink));clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s ease;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.1))}
-.tpl-saovang .sv-obody{position:absolute;inset:auto 0 0 0;height:44%;padding:12px 18px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left}
+/* phần chữ bắt đầu ngay dưới con dấu ngôi sao và chảy xuống: tên khách dài không còn trồi lên nằm dưới con dấu */
+.tpl-saovang .sv-obody{position:absolute;inset:calc(50% + 26px) 0 0 0;padding:2px 18px 10px;display:flex;flex-direction:column;justify-content:center;text-align:left}
 .tpl-saovang .sv-oto{margin:0;font-size:13px;color:var(--muted)}
-.tpl-saovang .sv-oguest{margin:0;font-family:var(--font-script);font-size:21px;line-height:1.25;color:var(--ink)}
-.tpl-saovang .sv-ofrom{margin:4px 0 0;font-size:12px;color:var(--muted);text-align:right}
+.tpl-saovang .sv-oguest{margin:0;font-family:var(--font-script);font-size:21px;line-height:1.25;color:var(--ink);white-space:nowrap} /* dài quá thì card.js thu nhỏ cho vừa */
+.tpl-saovang .sv-ofrom{margin:4px 0 0;font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
 .tpl-saovang .sv-oseal{padding:0;border:0;background:none;position:absolute;left:50%;top:50%;z-index:3;width:54px;height:54px;margin:-27px 0 0 -27px;transition:opacity .3s}
 .tpl-saovang .sv-oseal .sv-star{position:static;width:54px;height:54px;animation:svPulse 1.8s ease-in-out infinite}
 @keyframes svPulse{50%{transform:scale(1.12) rotate(10deg)}}

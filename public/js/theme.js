@@ -33,3 +33,6 @@
   if (!k) return;
   try { localStorage.setItem('cn-last', JSON.stringify({ k: k, id: m ? m[1] : '', u: k === 'video' ? p + location.search : p, t: Date.now() })); } catch (e) { /* không lưu được thì thôi */ }
 })();
+
+// gửi lỗi JavaScript của khách về trang quản trị (public/js/loi.js)
+(function () { try { if (window.__cnLoi) return; var sc = document.createElement('script'); sc.src = '/js/loi.js'; sc.async = true; (document.head || document.documentElement).appendChild(sc); } catch (e) { /* bỏ qua */ } })();

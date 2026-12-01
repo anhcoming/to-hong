@@ -2,7 +2,7 @@
 // Tạo / sửa / xác nhận mở popup (modal, ask); bấm một dòng mở bảng chi tiết bên phải (drawer); thao tác phụ ở nút ⋯ (menu).
 const A = { page: 'home', f: {}, meta: null, me: null };
 const PROD = { card: 'Thiệp', led: 'Màn LED', video: 'Video', multi: 'Nhiều món' };
-const TITLES = { home: 'Tổng quan', orders: 'Đơn hàng', discounts: 'Mã giảm giá', users: 'Người dùng', cards: 'Thiệp & sản phẩm', traffic: 'Truy cập', settings: 'Cài đặt', audit: 'Nhật ký' };
+const TITLES = { home: 'Tổng quan', orders: 'Đơn hàng', discounts: 'Mã giảm giá', users: 'Người dùng', cards: 'Thiệp & sản phẩm', traffic: 'Truy cập', settings: 'Cài đặt', audit: 'Nhật ký', loi: 'Lỗi trên web' };
 const num = (n) => Number(n || 0).toLocaleString('vi-VN');
 const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 + '%' : '—');
 const ago = (t) => {
@@ -644,8 +644,21 @@ async function audit() {
       <td class="num"><span class="s" title="${fmtDateTime(a.at)}">${ago(a.at)}</span></td></tr>`).join('') : '<tr><td class="empty">Chưa có thao tác nào.</td></tr>'}</tbody></table></div>`;
 }
 
+// ================= lỗi JavaScript khách gặp (public/js/loi.js) =================
+async function loi() {
+  const { errors } = await api('/api/admin/loi');
+  $('#view').innerHTML = `${page('Lỗi trên web', 'Lỗi JavaScript trên máy khách (thiệp, trình sửa, các trang), gộp theo chỗ lỗi. Sửa xong thì bấm Xoá để theo dõi lỗi mới.')}
+    ${errors.length ? '<p><button class="btn sm plain" id="loiAll">Xoá tất cả</button></p>' : ''}
+    <div class="box"><table class="tb"><tbody>${errors.length ? errors.map((e) => `<tr>
+      <td><b>${esc(e.m)}</b><span class="s">${esc(e.s ? `${e.s}:${e.l}` : 'không rõ tệp')} · ${esc(e.pages.join(', '))}</span><span class="s">${esc(e.uas.join(' | '))}</span>${e.st ? `<details><summary class="s">Chi tiết</summary><pre style="white-space:pre-wrap;font-size:12px;margin:4px 0 0">${esc(e.st)}</pre></details>` : ''}</td>
+      <td class="num"><b>${e.n}</b> lần<span class="s" title="${fmtDateTime(e.last)}">${ago(e.last)}</span><button class="btn sm plain" data-loi="${esc(e.k)}">Xoá</button></td></tr>`).join('') : '<tr><td class="empty">Chưa ghi nhận lỗi nào.</td></tr>'}</tbody></table></div>`;
+  const del = async (k) => { try { await api('/api/admin/loi/xoa', { method: 'POST', body: { k } }); loi(); } catch (e) { err(e); } };
+  $('#view').querySelectorAll('[data-loi]').forEach((b) => { b.onclick = () => del(b.dataset.loi); });
+  const all = $('#loiAll'); if (all) all.onclick = () => del('');
+}
+
 // ================= điều hướng =================
-const VIEWS = { home, orders, discounts, users, cards, traffic, settings, audit };
+const VIEWS = { home, orders, discounts, users, cards, traffic, settings, audit, loi };
 async function render() {
   closeMenu();
   try { await VIEWS[A.page](); } catch (e) {

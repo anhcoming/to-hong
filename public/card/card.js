@@ -437,3 +437,74 @@
   });
   document.body.appendChild(bar);
 })();
+
+// Chữ một dòng (tên đôi, tên khách…) dài hơn chữ mẫu: mẫu đặt white-space:nowrap nên chữ thò ra khỏi màn điện thoại
+// hoặc bị khung cha cắt mất. Thu nhỏ cỡ chữ của đúng dòng đó cho vừa (tối đa còn 60%, vẫn không vừa thì cho xuống dòng),
+// đổi tên / xoay màn thì tính lại.
+// Mẫu nhập (.mh-canvas) có bộ chỉnh riêng ở /card/mh.js.
+(function () {
+  var busy = false;
+  function clipX(el, vw) {
+    var L = 0, R = vw;
+    for (var p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      var ox = getComputedStyle(p).overflowX;
+      if (ox === 'hidden' || ox === 'clip') { var b = p.getBoundingClientRect(); if (b.width) { L = Math.max(L, b.left); R = Math.min(R, b.right); } }
+    }
+    return [L, R];
+  }
+  function fit() {
+    if (busy) return; busy = true;
+    try {
+      var vw = document.documentElement.clientWidth, rg = document.createRange();
+      var els = document.querySelectorAll('.card *, .opener *');
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (el.closest('.mh-canvas,script,style,svg,button,input,textarea,select,.music-btn')) continue;
+        var tn = null;
+        for (var k = 0; k < el.childNodes.length; k++) { var n = el.childNodes[k]; if (n.nodeType === 3 && n.textContent.trim().length > 2) { tn = n; break; } }
+        if (!tn) continue;
+        var cs = getComputedStyle(el);
+        if (!/nowrap|pre$/.test(cs.whiteSpace) && !el.dataset.fs0) continue;
+        if (el.dataset.fs0) { el.style.fontSize = el.dataset.fs0 + 'px'; el.style.whiteSpace = ''; } // đo lại từ cỡ gốc (tên vừa đổi ngắn đi)
+        if (!el.getClientRects().length) continue;
+        var c = clipX(el, vw);
+        if (cs.display !== 'inline') { var own = el.getBoundingClientRect(); c = [Math.max(c[0], own.left), Math.min(c[1], own.right)]; } // ô của chính dòng chữ (vd. nửa hàng tên đôi)
+        var fs0 = el.dataset.fs0 ? +el.dataset.fs0 : parseFloat(cs.fontSize), fs = fs0;
+        for (var j = 0; j < 24; j++) {
+          rg.selectNodeContents(el); var r = rg.getBoundingClientRect();
+          if (!r.width || (r.left >= c[0] - 1 && r.right <= c[1] + 1)) break;
+          if (fs <= fs0 * 0.6) { el.style.whiteSpace = 'normal'; break; } // nhỏ quá thì cho xuống dòng thay vì thu tiếp
+          if (!el.dataset.fs0) el.dataset.fs0 = fs0;
+          fs = Math.max(fs0 * 0.6, Math.min(fs * 0.94, fs * (c[1] - c[0] - 4) / r.width));
+          el.style.fontSize = fs.toFixed(1) + 'px';
+        }
+      }
+      openerFit();
+    } catch (e) { /* bỏ qua */ }
+    busy = false;
+  }
+  // Màn mở thiệp cố định bằng màn hình, cắt phần thừa: tên đôi / tên khách dài đẩy dòng "Chạm để mở", tên khách xuống dưới
+  // mép màn hình. Chữ nào bị lọt xuống dưới thì cho màn mở thiệp cuộn được.
+  function openerFit() {
+    var op = document.getElementById('opener'); if (!op || op.classList.contains('mh-opener')) return;
+    var cs = getComputedStyle(op); if (cs.position !== 'fixed' || !/hidden|clip/.test(cs.overflowY)) return;
+    var H = op.clientHeight, rg = document.createRange(), low = 0, ts = op.querySelectorAll('*');
+    for (var i = 0; i < ts.length; i++) {
+      var el = ts[i], tn = null;
+      for (var k = 0; k < el.childNodes.length; k++) if (el.childNodes[k].nodeType === 3 && el.childNodes[k].textContent.trim()) { tn = el.childNodes[k]; break; }
+      if (!tn || !el.getClientRects().length) continue;
+      rg.selectNodeContents(tn); var r = rg.getBoundingClientRect(), ob = op.getBoundingClientRect();
+      if (r.height) low = Math.max(low, r.bottom - ob.top + op.scrollTop);
+    }
+    if (low > H - 2) { op.style.overflowY = 'auto'; op.style.overflowX = 'hidden'; op.style.overscrollBehavior = 'contain'; }
+  }
+  var t;
+  var later = function (ms) { clearTimeout(t); t = setTimeout(fit, ms || 60); };
+  later(0);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { later(); });
+  window.addEventListener('load', function () { later(); });
+  window.addEventListener('resize', function () { later(150); });
+  window.addEventListener('message', function () { later(120); }); // trình sửa vừa đổi chữ
+  var ob = document.getElementById('openBtn');
+  if (ob) ob.addEventListener('click', function () { setTimeout(fit, 450); setTimeout(fit, 1600); }); // sau hiệu ứng mở thiệp
+})();
