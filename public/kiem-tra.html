@@ -184,6 +184,41 @@
     }
     return out;
   }
+  // ---- dữ liệu thật hay chữ mẫu (lỗi kiểu "Timeline viết cứng"): so chữ trên thiệp với dữ liệu đang dựng ----
+  var DATA = {};
+  function getData(t, b) { var k = t + '|' + b; return DATA[k] || (DATA[k] = fetch('/api/kiem-tra/du-lieu/' + t + '?bo=' + b).then(function (r) { return r.json(); })); }
+  var nz = function (x) { return String(x || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim(); };
+  function pageText(doc) {
+    var out = [], w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var p = n.parentElement; return p && !p.closest('script,style,noscript,template,#kt-skip,.music-btn,[data-cd],.cd,.countdown') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } }), n;
+    while ((n = w.nextNode())) out.push(n.nodeValue);
+    return out.map(nz).join('\n'); // mỗi đoạn chữ một dòng: giờ / ngày không ghép nhầm qua hai ô chữ cạnh nhau
+  }
+  function dataCheck(doc, info, part) {
+    var d = info.data, txt = pageText(doc), out = [];
+    var bad = function (m) { out.push({ lv: 'bad', kind: 'mau', msg: part + ': ' + m, el: null, y: 0 }); };
+    var warn = function (m) { out.push({ lv: 'warn', kind: 'thieu', msg: part + ': ' + m, el: null, y: 0 }); };
+    var vals = [];
+    var add = function (v) { v = nz(v); if (v.length >= 2) vals.push(v); };
+    ['groom', 'bride'].forEach(function (k) { var p = d[k] || {}; [p.name, p.fullName, p.father, p.mother, p.address, p.rank].forEach(add); });
+    (d.events || []).forEach(function (e) { [e.name, e.place, e.address].forEach(add); });
+    ['story', 'message', 'inviteText', 'lead'].forEach(function (k) { add(d[k]); });
+    ['groom', 'bride'].forEach(function (k) { var g = (d.gifts || {})[k] || {}; [g.holder, g.acc].forEach(add); });
+    var inData = function (x) { return vals.some(function (v) { return v.indexOf(x) >= 0; }); };
+    // 1. chữ xem thử (tên, bố mẹ, địa chỉ, lễ… của bộ mẫu) hiện ra mà không thuộc dữ liệu thiệp
+    (info.sample || []).forEach(function (sm) { var x = nz(sm); if (/^\d{1,2}:\d{2}$|^\d{4}-\d{2}-\d{2}$/.test(sm.trim())) return; /* giờ, ngày: phép 2, 3 */ if (/^(lễ|tiệc|khai tiệc|đón khách|nghi thức|cắt bánh|kết thúc|tư gia|ăn hỏi|vu quy|thành hôn|báo hỷ|tân hôn)(\s|$)/iu.test(sm.trim().normalize('NFC')) && sm.length < 22) return; /* tên lễ chung ("Lễ Thành Hôn", "Tiệc Cưới"…) là chữ tiêu đề của mẫu */ if (x.length >= 5 && txt.indexOf(x) >= 0 && !inData(x)) bad('chữ mẫu lọt ra: "' + sm.slice(0, 40) + '"'); });
+    // 2. giờ không thuộc thiệp (giờ cưới, giờ các lễ, giờ đón khách)
+    var times = {}; [d.time].concat((d.events || []).map(function (e) { return e.time; }), (d.events || []).map(function (e) { return e.welcome; })).forEach(function (t) { var m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); if (m) times[+m[1] + ':' + m[2]] = 1; });
+    var tm, re = /(?:^|[^\d])(\d{1,2})[ \t]*[:h][ \t]*(\d{2})(?![\d])/g, seen = {};
+    while ((tm = re.exec(txt))) { var k = +tm[1] + ':' + tm[2]; if (+tm[1] < 24 && !times[k] && !seen[k]) { seen[k] = 1; bad('giờ "' + tm[1] + ':' + tm[2] + '" không thuộc thiệp'); } }
+    // 3. ngày dd/mm/yyyy không thuộc thiệp
+    var days = {}; [d.date].concat((d.events || []).map(function (e) { return e.date; })).forEach(function (x) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x || ''); if (m) days[+m[3] + '/' + +m[2] + '/' + m[1]] = 1; }); (function () { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d.date || ''); if (!m) return; var t = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]) - 7 * 864e5); days[t.getUTCDate() + '/' + (t.getUTCMonth() + 1) + '/' + t.getUTCFullYear()] = 1; })(); // hạn xác nhận = trước ngày cưới 7 ngày (lib/mh.js)
+    var dm, rd = /(?:^|[^\d])(\d{1,2})[ \t]*[./-][ \t]*(\d{1,2})[ \t]*[./-][ \t]*(\d{4})(?![\d])/g, seenD = {};
+    while ((dm = rd.exec(txt))) { var kd = +dm[1] + '/' + +dm[2] + '/' + dm[3]; if (!days[kd] && !seenD[kd]) { seenD[kd] = 1; bad('ngày "' + dm[0].trim() + '" không thuộc thiệp'); } }
+    // 4. dữ liệu khách nhập mà không hiện (tên đôi bắt buộc phải có; phần còn lại cảnh báo — mẫu có thể không có chỗ)
+    ['groom', 'bride'].forEach(function (k) { var n = nz((d[k] || {}).name); if (n && txt.indexOf(n) < 0) bad('không thấy tên ' + (k === 'groom' ? 'chú rể' : 'cô dâu') + ' "' + d[k].name + '"'); });
+    (d.events || []).forEach(function (e, i) { var n = nz(e.name); if (n && txt.indexOf(n) < 0) warn('không thấy lễ ' + (i + 1) + ' "' + e.name + '"'); });
+    return out;
+  }
   async function settle(win) {
     var doc = win.document;
     doc.querySelectorAll('img[loading=lazy]').forEach(function (im) { im.loading = 'eager'; });
@@ -215,6 +250,7 @@
       if (doc.documentElement.scrollWidth > doc.documentElement.clientWidth + 1) issues.push({ lv: 'bad', kind: 'ngang', msg: 'thân: trang bị cuộn ngang (rộng ' + doc.documentElement.scrollWidth + 'px)', el: null, y: 0 });
       issues = issues.concat(inspect(win, doc.body, 'thân').filter(function (x) { return !x.el || !x.el.closest('#opener'); }));
       issues = issues.concat(await inspectPopups(win));
+      if (!MODE()) { try { issues = issues.concat(dataCheck(doc, await getData(t, b), 'dữ liệu')); } catch (e) { /* bỏ qua */ } } // chế độ trình sửa có chữ gợi ý (+ Thêm…), không so
       (win.__ktErr || []).forEach(function (m) { issues.push({ lv: 'bad', kind: 'js', msg: 'lỗi JavaScript: ' + m, el: null, y: 0 }); });
     } catch (e) { issues.push({ lv: 'bad', kind: 'js', msg: 'trang quét lỗi: ' + e.message, el: null, y: 0 }); }
     // gộp lỗi trùng (cùng nội dung) để danh sách gọn

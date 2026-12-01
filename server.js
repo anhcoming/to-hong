@@ -1419,12 +1419,28 @@ route('GET', '/api/kiem-tra', async (req, res, ctx) => {
   ktOk(ctx);
   json(res, 200, { templates: Object.values(templates).map((t) => ({ id: t.id, name: t.name, mh: (t.layout || [])[0] === 'canvas' })), sets: Object.entries(ktSets).map(([id, x]) => ({ id, name: x.name })) });
 });
+// dữ liệu dùng để dựng /kiem-tra/:tpl?bo= (trang quét so với chữ hiện trên thiệp: dữ liệu nào không hiện, chữ mẫu nào lọt ra)
+const ktData = (tpl, bo) => {
+  let data = cd.normalize({ ...cd.sample(), ...tpl.demo });
+  if (ktSets[bo]) data = cd.normalize(ktSets[bo].apply(JSON.parse(JSON.stringify(data))));
+  return data;
+};
+route('GET', '/api/kiem-tra/du-lieu/:tpl', async (req, res, ctx) => {
+  ktOk(ctx);
+  const tpl = templates[ctx.params.tpl]; if (!tpl) throw httpError(404, 'Không có mẫu này');
+  const data = ktData(tpl, ctx.query.get('bo'));
+  // chữ xem thử (dữ liệu mẫu chung + dữ liệu xem thử của mẫu): hiện ra mà không thuộc dữ liệu đang dựng = chữ mẫu lọt
+  const strs = new Set();
+  const walk = (v) => { if (typeof v === 'string') { if (v.trim().length >= 4 && !/^(https?:|\/)/.test(v)) strs.add(v.trim()); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
+  walk(cd.sample()); walk(tpl.demo || {});
+  const generic = new Set(); const g2 = (v) => { if (typeof v === 'string') generic.add(v.trim()); else if (v && typeof v === 'object') Object.values(v).forEach(g2); };
+  g2(cd.defaults()); // chữ mặc định chung (lời mời, lời nhắn mặc định…) không tính là chữ mẫu
+  json(res, 200, { data, sample: [...strs].filter((x) => !generic.has(x)) });
+});
 route('GET', '/kiem-tra/:tpl', async (req, res, ctx) => {
   ktOk(ctx);
   const tpl = templates[ctx.params.tpl]; if (!tpl) throw httpError(404, 'Không có mẫu này');
-  const set = ktSets[ctx.query.get('bo')];
-  let data = cd.normalize({ ...cd.sample(), ...tpl.demo });
-  if (set) data = cd.normalize(set.apply(JSON.parse(JSON.stringify(data))));
+  const data = ktData(tpl, ctx.query.get('bo'));
   const card = { id: 'kiem-tra', slug: 'demo', template: tpl.id, palette: '', data };
   // ?sua=1: dựng như khung xem trước trong trình sửa (nhãn ✎, ô ảnh trống bấm để tải lên)
   const edit = ctx.query.get('sua') === '1';
