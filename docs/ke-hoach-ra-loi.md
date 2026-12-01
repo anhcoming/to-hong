@@ -215,6 +215,16 @@ Android Chrome, iPhone Safari, trình duyệt trong Zalo, trong Facebook: bàn p
 | 8 | Danh sách thử máy thật (2.16) cho anh; đọc "Lỗi trên web" sau khi lên bản mới | danh sách + sửa theo lỗi thật |
 | 9 | Gom mọi phép thử thành **một lệnh kiểm tra trước khi push** | lệnh + trang báo cáo |
 
+## Tiến độ (cập nhật 01/12/2026)
+| Giai đoạn | Tình trạng |
+|---|---|
+| 0 — Timeline mẫu nhập | ✅ v1.52 |
+| 1 — Môi trường thử riêng | ✅ dùng `npm test` (máy chủ + dữ liệu tạm) và máy chủ thử `thiep-thu` (cổng 3220, dữ liệu trống) |
+| 2 — Lỗi Mức 1 + 4 quyết định | ✅ v1.52–v1.54 (xem bảng trên) |
+| 3a — Kiểm "chữ mẫu lọt / dữ liệu mất" | ✅ v1.55 — 20 mẫu nhập hết lọt tên / ngày / giờ / đoạn giới thiệu của bộ mẫu |
+| 3b — Thêm bộ dữ liệu, cỡ màn hình, phép đo | ⏳ tiếp theo |
+| 4–9 | ⏳ |
+
 ## Phần 5 — Cần anh quyết trước
 1. Thành viên được mời vào sổ tay được làm gì với thiệp (chỉ xem / sửa / đặt hàng / xoá)?
 2. /chon (chọn cùng người ấy) và giỏ hàng cart.html: giữ và đưa lối vào lại, hay bỏ hẳn?
