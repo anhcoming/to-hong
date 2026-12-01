@@ -14,8 +14,11 @@
     else if (k === 'album') { var first = document.querySelector('.ph[data-i]'); if (first) first.click(); else openLb((window.__CARD && window.__CARD.photos || [])[0]); }
     else if (k === 'open') { var b = document.getElementById('openBtn'); if (b) b.click(); }
     else if (k === 'toggle') {
-      (el.getAttribute('data-show') || '').split(',').forEach(function (id) { var x = id && (document.getElementById('mh-' + id) || document.getElementById(id)); if (x) x.style.display = ''; });
-      (el.getAttribute('data-hide') || '').split(',').forEach(function (id) { var x = id && (document.getElementById('mh-' + id) || document.getElementById(id)); if (x) x.style.display = 'none'; });
+      // tên trong nút chuyển là tên riêng (data-cid) của phần tử; bản cũ dùng id
+      var find = function (id) { if (!id) return []; var a = document.querySelectorAll('[data-cid="' + id.replace(/["\\]/g, '') + '"]'); if (a.length) return [].slice.call(a); var x = document.getElementById('mh-' + id) || document.getElementById(id); return x ? [x] : []; };
+      (el.getAttribute('data-show') || '').split(',').forEach(function (id) { find(id).forEach(function (x) { x.removeAttribute('data-off'); x.style.display = ''; }); });
+      (el.getAttribute('data-hide') || '').split(',').forEach(function (id) { find(id).forEach(function (x) { x.style.display = 'none'; }); });
+      setTimeout(fixAll, 30); // khối vừa hiện: tính lại bố cục
     }
     else if (k === 'qa') { var qa = el.closest('.mh-qa'); if (qa) qa.classList.toggle('open'); }
     else if (k === 'yt') { el.innerHTML = '<iframe src="https://www.youtube.com/embed/' + el.getAttribute('data-id') + '?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>'; el.removeAttribute('data-mh'); }
@@ -65,7 +68,7 @@
   function relayout(par) {
     if (!par || !(par.classList.contains('mh-s') || par.classList.contains('mh-box'))) return;
     var kids = [].slice.call(par.children);
-    kids.forEach(function (k) { if (k.dataset.t0 === undefined) { k.dataset.t0 = num(k.style.top); k.dataset.h0 = num(k.style.height); } });
+    kids.forEach(function (k) { if (k.dataset.t0 === undefined) k.dataset.t0 = num(k.style.top); if (k.dataset.h0 === undefined) k.dataset.h0 = num(k.style.height); }); // h0 có sẵn: khối con đã tự nở ở lượt trước, giữ chiều cao gốc
     if (par.dataset.h0 === undefined) par.dataset.h0 = num(par.style.height);
     var sh = kids.map(function () { return 0; }), total = 0, maxBot = 0;
     var gs = kids.filter(grower).sort(function (x, y) { return x.dataset.t0 - y.dataset.t0; });
@@ -75,16 +78,19 @@
       maxBot = Math.max(maxBot, bot + gap);
       kids.forEach(function (k, i) {
         var t0 = +k.dataset.t0; if (k === g || !below(k, g)) return;
+        if (+g.dataset.h0 && t0 < t0g + +g.dataset.h0 - 2) return; // vốn nằm đè lên khối (xếp lớp có chủ ý): giữ nguyên chỗ
         if (k.offsetLeft >= R || k.offsetLeft + k.offsetWidth <= L) return; // không cùng cột
         if (!isForm(g) && !trigger(k)) return; // chữ dài: chỉ tránh đè nút / chữ / biểu tượng (ảnh trang trí nằm dưới chữ là cố ý)
         need = Math.max(need, bot + gap - (t0 + sh[i]));
       });
-      if (need > 0) { need = Math.ceil(need); total += need; kids.forEach(function (k, i) { if (k !== g && below(k, g)) sh[i] += need; }); }
+      if (need > 0) { need = Math.ceil(need); total += need; kids.forEach(function (k, i) { if (k !== g && below(k, g) && !(+g.dataset.h0 && +k.dataset.t0 < t0g + +g.dataset.h0 - 2)) sh[i] += need; }); }
     });
     kids.forEach(function (k, i) {
       var t0 = +k.dataset.t0, h0 = +k.dataset.h0;
       k.style.top = (t0 + sh[i]) + 'px';
-      if (!grower(k) && h0 && !sh[i] && gs.length && t0 <= +gs[0].dataset.t0 && t0 + h0 > +gs[0].dataset.t0) k.style.height = (h0 + total) + 'px'; // nền / khung bao các phần nở
+      var wraps = gs.some(function (g) { var a = +g.dataset.t0; return t0 <= a && t0 + h0 >= a + (+g.dataset.h0 || 20) - 2; });
+      if (!grower(k) && h0 && !sh[i] && wraps && !/(^|\s)mh-(img|icon)(\s|$)/.test(k.className)) k.style.height = (h0 + total) + 'px'; // nền / khung bao trọn các phần nở
+      else if (!grower(k) && h0 && !sh[i]) k.style.height = h0 + 'px';
     });
     var h0p = +par.dataset.h0, grew = false;
     if (h0p) { var nh = Math.max(h0p + total, Math.ceil(maxBot)); par.style.height = nh + 'px'; grew = nh > h0p; }
@@ -106,7 +112,23 @@
       c.style.zoom = k < 1 ? String(k) : ''; d.style.width = Math.floor(w * k) + 'px';
     });
   }
-  function fixAll() { try { fitPops(); fitNames(); relayoutAll(); } catch (e) { /* bỏ qua */ } }
+  // ô chữ của thiệp đặt sát / quá mép khung (bản gốc chữ mẫu ngắn nên không chạm mép): chữ dài xuống dòng thì chữ đầu / cuối
+  // dòng sát mép, bị xén → thu ô vào trong khung, chừa 8px mỗi bên
+  function padEdges() {
+    document.querySelectorAll('.mh-canvas').forEach(function (c) {
+      var W = c.offsetWidth; if (!W) return;
+      c.querySelectorAll('.mh-bd').forEach(function (el) {
+        if (el.dataset.e0 === undefined) el.dataset.e0 = el.style.left + '|' + el.style.width;
+        var o = el.dataset.e0.split('|'); el.style.left = o[0]; el.style.width = o[1];
+        if (!el.style.width || el.classList.contains('mh-name') || !el.parentElement.classList.contains('mh-s')) return; // tên đôi: fitNames lo; ô trong khung con: toạ độ theo khung con
+        var x = num(el.style.left), w = el.offsetWidth, x2 = Math.max(x, 8), r2 = Math.min(x + w, W - 8);
+        if (x2 === x && r2 === x + w) return;
+        if (r2 - x2 < 60) return;
+        el.style.left = x2 + 'px'; el.style.width = (r2 - x2) + 'px';
+      });
+    });
+  }
+  function fixAll() { try { fitPops(); padEdges(); fitNames(); relayoutAll(); } catch (e) { /* bỏ qua */ } }
   var later = function () { setTimeout(fixAll, 30); };
   later();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);

@@ -65,6 +65,8 @@
   function visible(el, win) {
     if (!el.getClientRects().length) return false;
     var dt = el.closest('details:not([open])'); if (dt && !el.closest('summary')) return false; // phần gập của <details> đang đóng: không hiện
+    // checkVisibility: tính cả khối cha mờ hẳn (opacity 0) / ẩn — nút vô hình của bản gốc không tính
+    if (el.checkVisibility) return el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
     var cs = win.getComputedStyle(el);
     return cs.visibility !== 'hidden' && +cs.opacity !== 0;
   }
@@ -73,7 +75,9 @@
     var r = null;
     el.childNodes.forEach(function (n) {
       if (n.nodeType !== 3 || !n.textContent.trim()) return;
-      var rg = doc.createRange(); rg.selectNodeContents(n);
+      // chỉ phần có chữ: khoảng trắng thừa ở cuối (white-space:pre-wrap) không hiện ra, không tính là tràn
+      var tx = n.textContent, a0 = tx.search(/\S/), a1 = tx.replace(/\s+$/, '').length;
+      var rg = doc.createRange(); rg.setStart(n, a0); rg.setEnd(n, a1);
       var b = rg.getBoundingClientRect(); if (!b.width) return;
       r = r ? { left: Math.min(r.left, b.left), top: Math.min(r.top, b.top), right: Math.max(r.right, b.right), bottom: Math.max(r.bottom, b.bottom) } : { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
     });
@@ -117,6 +121,7 @@
       if (el.closest('svg') || el.textContent.trim().length <= 2) return;
       texts.push({ el: el, r: r, fs: parseFloat(win.getComputedStyle(el).fontSize) || 14 });
       var c = clipBox(el, win, vw), cut = Math.max(c.left - r.left, r.right - c.right);
+      if (r.left >= c.right - 1 || r.right <= c.left + 1) return; // nằm hẳn ngoài vùng nhìn thấy (chữ trang trí chạy ngang, khối ẩn): khách không thấy, không phải bị cắt
       if (cut > 3) add('bad', 'cat', el, 'chữ ' + label(el) + ' bị cắt ' + Math.round(cut) + 'px');
       else if ((r.bottom - c.bottom > 6 || c.top - r.top > 6) && el.textContent.trim().length > 2) add('bad', 'cat', el, 'chữ ' + label(el) + ' bị cắt chiều cao'); // chữ 1–2 ký tự (囍, ‹ ›) dư dòng là bình thường
     });
