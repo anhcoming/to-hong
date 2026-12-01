@@ -44,6 +44,7 @@ img{display:block;max-width:100%}
 .menu a{padding:6px 0;white-space:nowrap;transition:color .2s}
 .menu a:hover,.menu a.on{color:var(--ink)}
 .menu a.on{font-weight:600}
+.mdd{position:relative;display:flex;align-items:center}.mdd>button{all:unset;width:18px;display:grid;place-items:center}.mdd>button svg{width:12px;height:12px}.mdd-p{display:none}
 .hnav .theme-btn{margin-left:auto;width:36px;height:36px;border:0;background:none;color:var(--muted)}
 .hnav .theme-btn:hover{color:var(--ink)}
 .hacts{display:flex;align-items:center;gap:10px}

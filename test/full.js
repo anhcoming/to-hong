@@ -58,11 +58,11 @@ const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n++; };
     const refs = [...html.matchAll(/(?:src|href)="(\/(?:demo|css|js|card|video)\/[^"$`{}' +]+)"/g)].map((m) => m[1].replace(/&amp;/g, '&'));
     for (const u of new Set(refs)) eq((await call('x', 'GET', u)).status, 200, `trang ${p}: ${u}`);
   }
-  // menu trang chủ: đúng 3 chức năng chính
+  // menu trang chủ: 4 nhóm giống điện thoại (Thiệp · Video cưới ▾ · Màn LED · Sổ tay), đủ 6 trang trong HTML (máy tìm kiếm đọc được)
   r = await call('x', 'GET', '/');
   const menu = (r.text.match(/<nav class="menu"[^]*?<\/nav>/) || [''])[0];
-  eq((menu.match(/<a /g) || []).length, 6, 'menu trang chủ có 6 mục (thêm Video báo hỷ)');
-  ok(/Thiệp cưới/.test(menu) && /Slide cưới/.test(menu) && /Màn hình LED/.test(menu) && /Màn hình dạm ngõ/.test(menu) && /Sổ tay cưới/.test(menu), 'menu: Thiệp / Slide / Màn LED / Dạm ngõ / Sổ tay');
+  eq((menu.replace(/<div class="mdd-p"[^]*?<\/div><\/div>/, '').match(/<a /g) || []).length, 4, 'menu trang chủ: 4 nhóm như điện thoại');
+  ok(['/mau-thiep', '/slide-cuoi', '/video-dam-ngo', '/video"', '/man-hinh-led-dam-cuoi', '/so-tay-cuoi'].every((h) => menu.includes('href="' + h.replace('"', '') + '"')), 'menu: đủ link 6 trang (Video cưới xổ xuống Slide / Dạm ngõ / Báo hỷ)');
 
   // đường dẫn cũ /video-cuoi chuyển về trang Video dạm ngõ
   for (const p of ['/video-cuoi']) {
