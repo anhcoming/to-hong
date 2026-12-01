@@ -1,3 +1,43 @@
+// ---- menu chính máy tính: Thiệp cưới · Video cưới ▾ (Slide cưới, Màn hình dạm ngõ, Video báo hỷ) · Màn hình LED · Sổ tay cưới ----
+// nhóm giống thanh dưới điện thoại (bnav.js); "Video cưới" xổ xuống đủ 3 trang (rê chuột / Tab / bấm ▾), bấm chữ thì vào trang tổng có bộ lọc
+window.cnMenuHtml = window.cnMenuHtml || function (page, soTay) {
+  var V = ['slide', 'damngo', 'baohy'], on = function (ks) { return ks.indexOf(page) >= 0 ? ' class="on" aria-current="page"' : ''; };
+  var it = function (href, key, name, sub, tag) { return '<a href="' + href + '"' + (page === key ? ' class="cur" aria-current="page"' : '') + '><b>' + name + (tag ? '<em>' + tag + '</em>' : '') + '</b><small>' + sub + '</small></a>'; };
+  if (!document.getElementById('cnMddCss')) {
+    var st = document.createElement('style'); st.id = 'cnMddCss';
+    st.textContent = '.mdd{position:relative;display:flex;align-items:center;gap:2px}'
+      + '.mdd>a.mdd-t{display:inline-flex;align-items:center}'
+      + '.mdd>button{all:unset;cursor:pointer;display:grid;place-items:center;width:18px;height:22px;color:inherit;opacity:.7;border-radius:6px}'
+      + '.mdd>button:focus-visible{outline:2px solid var(--primary,#d6455d)}'
+      + '.mdd>button svg{width:12px;height:12px;transition:transform .15s}'
+      + '.mdd:hover>button svg,.mdd.open>button svg{transform:rotate(180deg)}'
+      + '.mdd-p{position:absolute;top:100%;left:-16px;padding-top:12px;display:none;z-index:80}'
+      + '.mdd:hover .mdd-p,.mdd:focus-within .mdd-p,.mdd.open .mdd-p{display:block}'
+      + '.mdd.shut .mdd-p{display:none!important}'
+      + '.mdd-in{display:grid;gap:2px;min-width:270px;padding:8px;border-radius:16px;background:var(--surface,#fff);border:1px solid var(--line,#efe3e4);box-shadow:0 18px 40px -12px rgba(60,20,30,.25)}'
+      + '.mdd-p a{display:block;padding:9px 12px!important;border-radius:11px;color:var(--ink,#1f1a1b)!important;font-weight:400!important;text-decoration:none;white-space:normal!important}'
+      + '.mdd-p a:hover,.mdd-p a:focus-visible,.mdd-p a.cur{background:var(--primary-soft,#fff0f2)}'
+      + '.mdd-p b{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}'
+      + '.mdd-p em{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--primary,#d6455d);color:#fff}'
+      + '.mdd-p small{display:block;margin-top:1px;font-size:12.5px;color:var(--muted,#7a6e70)}';
+    document.head.appendChild(st);
+    // bấm ra ngoài / Esc: đóng menu đang mở bằng nút ▾
+    document.addEventListener('click', function (e) { document.querySelectorAll('.mdd.open').forEach(function (m) { if (!m.contains(e.target)) m.classList.remove('open'); }); });
+    document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; document.querySelectorAll('.mdd').forEach(function (m) { m.classList.remove('open'); if (m.contains(document.activeElement)) { m.classList.add('shut'); document.activeElement.blur(); } }); });
+    document.addEventListener('mouseover', function (e) { document.querySelectorAll('.mdd.shut').forEach(function (m) { if (!m.contains(e.target)) m.classList.remove('shut'); }); });
+    document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.mdd>button'); if (!b) return; e.preventDefault(); var m = b.parentNode, o = !m.classList.contains('open'); m.classList.remove('shut'); m.classList.toggle('open', o); b.setAttribute('aria-expanded', o); });
+  }
+  return '<a href="/mau-thiep"' + on(['tpl', 'goiy']) + '>Thiệp cưới</a>'
+    + '<div class="mdd"><a class="mdd-t" href="/slide-cuoi"' + on(V) + '>Video cưới</a>'
+    + '<button type="button" aria-label="Các loại video cưới" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
+    + '<div class="mdd-p"><div class="mdd-in">'
+    + it('/slide-cuoi', 'slide', 'Slide cưới', 'Ảnh cưới chiếu TV, màn LED suốt tiệc')
+    + it('/video-dam-ngo', 'damngo', 'Màn hình dạm ngõ', 'Chiếu TV ở lễ dạm ngõ, ăn hỏi')
+    + it('/video', 'baohy', 'Video báo hỷ TikTok', 'Dựng video dọc đăng TikTok, Reels', 'Miễn phí')
+    + '</div></div></div>'
+    + '<a href="/man-hinh-led-dam-cuoi"' + on(['led']) + '>Màn hình LED</a>'
+    + '<a href="' + (soTay || '/so-tay-cuoi') + '"' + on(['planner']) + '>Sổ tay cưới</a>';
+};
 // Phần chung của các trang giới thiệu: thanh trên, chân trang, giá từ cấu hình, hiệu ứng hiện dần.
 (function () {
   'use strict';
@@ -22,8 +62,7 @@
   }
   // logo giống trang chủ: chữ viết tay tô gradient, tim nhỏ cuối chữ (CSS .logo .lw / .lh)
   var LOGO = '<span class="lw" data-brand>Cưới Nha</span><svg class="lh" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 28C6.5 21 3 16 3 11.5 3 7.9 5.8 5 9.4 5c2.6 0 4.6 1.4 6.6 3.9C18 6.4 20 5 22.6 5 26.2 5 29 7.9 29 11.5 29 16 25.5 21 16 28z"/></svg>';
-  // menu máy tính nhóm giống thanh dưới điện thoại (bnav.js): Thiệp · Video cưới (slide, dạm ngõ, báo hỷ — một trang có bộ lọc) · Màn LED · Sổ tay
-  var MENU = [['/mau-thiep', 'Thiệp cưới', ['tpl', 'cards', 'goiy']], ['/slide-cuoi', 'Video cưới', ['slide', 'damngo', 'baohy', 'videos']], ['/man-hinh-led-dam-cuoi', 'Màn hình LED', ['led']], ['/so-tay-cuoi', 'Sổ tay cưới', ['planner']]]; // các chức năng chính
+  // menu máy tính: window.cnMenuHtml (cuối tệp) — nhóm giống thanh dưới điện thoại, Video cưới xổ xuống // các chức năng chính
   var page = document.body.getAttribute('data-page') || '';
 
   // Bảng menu điện thoại (trang chủ và các trang giới thiệu): danh sách chức năng + hàng tài khoản.
@@ -78,11 +117,12 @@
     fetch('/api/auth/logout', { method: 'POST' }).then(function () { location.reload(); }, function () { progress.done(); });
   });
 
+  var hm = document.querySelector('header nav.menu'); if (hm && !document.getElementById('nav')) hm.innerHTML = window.cnMenuHtml(page); // trang chủ (menu viết sẵn trong index.html)
   var nav = document.getElementById('nav');
   if (nav) {
     nav.className = 'nav' + (document.body.hasAttribute('data-solid') ? ' always' : '');
     nav.innerHTML = '<div class="wrap"><a class="logo" href="/" aria-label="Về trang chủ">' + (page === 'home' ? '' : '<span class="lhome" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19.5z"/></svg></span>') + LOGO + '</a>' +
-      '<nav class="menu">' + MENU.map(function (m) { return '<a href="' + m[0] + '"' + (m[2].indexOf(page) >= 0 ? ' class="on"' : '') + '>' + m[1] + '</a>'; }).join('') + '</nav>' +
+      '<nav class="menu">' + window.cnMenuHtml(page) + '</nav>' +
       (window.themeBtn ? themeBtn() : '') + '<div class="acts" id="navActs"><a class="btn btn-ghost btn-sm login" href="/dang-nhap">Đăng nhập</a><a class="btn btn-main btn-sm" href="/mau-thiep">Tạo thiệp</a></div>' +
       '<button class="burger" id="burger" type="button" aria-label="Mở menu" aria-expanded="false"><i></i></button></div>' +
       // bảng menu điện thoại: nội dung do renderMPanel() bên dưới dựng

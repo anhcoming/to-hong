@@ -1,3 +1,43 @@
+// ---- menu chính máy tính: Thiệp cưới · Video cưới ▾ (Slide cưới, Màn hình dạm ngõ, Video báo hỷ) · Màn hình LED · Sổ tay cưới ----
+// nhóm giống thanh dưới điện thoại (bnav.js); "Video cưới" xổ xuống đủ 3 trang (rê chuột / Tab / bấm ▾), bấm chữ thì vào trang tổng có bộ lọc
+window.cnMenuHtml = window.cnMenuHtml || function (page, soTay) {
+  var V = ['slide', 'damngo', 'baohy'], on = function (ks) { return ks.indexOf(page) >= 0 ? ' class="on" aria-current="page"' : ''; };
+  var it = function (href, key, name, sub, tag) { return '<a href="' + href + '"' + (page === key ? ' class="cur" aria-current="page"' : '') + '><b>' + name + (tag ? '<em>' + tag + '</em>' : '') + '</b><small>' + sub + '</small></a>'; };
+  if (!document.getElementById('cnMddCss')) {
+    var st = document.createElement('style'); st.id = 'cnMddCss';
+    st.textContent = '.mdd{position:relative;display:flex;align-items:center;gap:2px}'
+      + '.mdd>a.mdd-t{display:inline-flex;align-items:center}'
+      + '.mdd>button{all:unset;cursor:pointer;display:grid;place-items:center;width:18px;height:22px;color:inherit;opacity:.7;border-radius:6px}'
+      + '.mdd>button:focus-visible{outline:2px solid var(--primary,#d6455d)}'
+      + '.mdd>button svg{width:12px;height:12px;transition:transform .15s}'
+      + '.mdd:hover>button svg,.mdd.open>button svg{transform:rotate(180deg)}'
+      + '.mdd-p{position:absolute;top:100%;left:-16px;padding-top:12px;display:none;z-index:80}'
+      + '.mdd:hover .mdd-p,.mdd:focus-within .mdd-p,.mdd.open .mdd-p{display:block}'
+      + '.mdd.shut .mdd-p{display:none!important}'
+      + '.mdd-in{display:grid;gap:2px;min-width:270px;padding:8px;border-radius:16px;background:var(--surface,#fff);border:1px solid var(--line,#efe3e4);box-shadow:0 18px 40px -12px rgba(60,20,30,.25)}'
+      + '.mdd-p a{display:block;padding:9px 12px!important;border-radius:11px;color:var(--ink,#1f1a1b)!important;font-weight:400!important;text-decoration:none;white-space:normal!important}'
+      + '.mdd-p a:hover,.mdd-p a:focus-visible,.mdd-p a.cur{background:var(--primary-soft,#fff0f2)}'
+      + '.mdd-p b{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}'
+      + '.mdd-p em{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--primary,#d6455d);color:#fff}'
+      + '.mdd-p small{display:block;margin-top:1px;font-size:12.5px;color:var(--muted,#7a6e70)}';
+    document.head.appendChild(st);
+    // bấm ra ngoài / Esc: đóng menu đang mở bằng nút ▾
+    document.addEventListener('click', function (e) { document.querySelectorAll('.mdd.open').forEach(function (m) { if (!m.contains(e.target)) m.classList.remove('open'); }); });
+    document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; document.querySelectorAll('.mdd').forEach(function (m) { m.classList.remove('open'); if (m.contains(document.activeElement)) { m.classList.add('shut'); document.activeElement.blur(); } }); });
+    document.addEventListener('mouseover', function (e) { document.querySelectorAll('.mdd.shut').forEach(function (m) { if (!m.contains(e.target)) m.classList.remove('shut'); }); });
+    document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.mdd>button'); if (!b) return; e.preventDefault(); var m = b.parentNode, o = !m.classList.contains('open'); m.classList.remove('shut'); m.classList.toggle('open', o); b.setAttribute('aria-expanded', o); });
+  }
+  return '<a href="/mau-thiep"' + on(['tpl', 'goiy']) + '>Thiệp cưới</a>'
+    + '<div class="mdd"><a class="mdd-t" href="/slide-cuoi"' + on(V) + '>Video cưới</a>'
+    + '<button type="button" aria-label="Các loại video cưới" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
+    + '<div class="mdd-p"><div class="mdd-in">'
+    + it('/slide-cuoi', 'slide', 'Slide cưới', 'Ảnh cưới chiếu TV, màn LED suốt tiệc')
+    + it('/video-dam-ngo', 'damngo', 'Màn hình dạm ngõ', 'Chiếu TV ở lễ dạm ngõ, ăn hỏi')
+    + it('/video', 'baohy', 'Video báo hỷ TikTok', 'Dựng video dọc đăng TikTok, Reels', 'Miễn phí')
+    + '</div></div></div>'
+    + '<a href="/man-hinh-led-dam-cuoi"' + on(['led']) + '>Màn hình LED</a>'
+    + '<a href="' + (soTay || '/so-tay-cuoi') + '"' + on(['planner']) + '>Sổ tay cưới</a>';
+};
 // popup đăng nhập: link /dang-nhap mở tại chỗ thay vì sang trang
 if (!document.querySelector('script[src="/js/login.js"]')) { const lg = document.createElement('script'); lg.src = '/js/login.js'; document.head.appendChild(lg); }
 if (!document.querySelector('script[src="/js/ver.js"]')) { const vs = document.createElement('script'); vs.src = '/js/ver.js'; vs.defer = true; document.head.appendChild(vs); } // phiên bản mờ ở góc dưới
@@ -466,8 +506,7 @@ window.renderTopbar = async function (active) {
     ['/thiep-cua-toi', 'Video', 'videos', '<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/>'],
     ['/so-tay', 'Sổ tay', 'planner', '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 8h6M9 11.5h4"/>']];
   // menu chính: giống hệt menu các trang giới thiệu (site.js MENU) — đăng nhập rồi chỉ thêm nút "Thiệp của tôi" bên phải
-  const PUB = [['/mau-thiep', 'Thiệp cưới'], ['/slide-cuoi', 'Slide cưới'], ['/man-hinh-led-dam-cuoi', 'Màn hình LED'], ['/video-dam-ngo', 'Màn hình dạm ngõ'],
-    [u ? '/so-tay' : '/so-tay-cuoi', 'Sổ tay cưới', 'planner'], ['/video', 'Video báo hỷ', 'baohy']];
+  // (window.cnMenuHtml cuối tệp: Thiệp cưới · Video cưới ▾ · Màn hình LED · Sổ tay cưới — giống trang giới thiệu và thanh dưới điện thoại)
   const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const NEW = `<a href="/mau-thiep"><b>Thiệp cưới</b><small>Chọn mẫu, điền tên là xong</small></a><a href="/slide-cuoi"><b>Slide cưới</b><small>Ảnh cưới chiếu TV, tải MP4</small></a><a href="/man-hinh-led-dam-cuoi"><b>Màn hình LED</b><small>Trình chiếu tên đôi tại tiệc</small></a><a href="/video-dam-ngo"><b>Màn hình dạm ngõ</b><small>Chiếu TV ở lễ dạm ngõ, ăn hỏi</small></a>`;
   const ACCT = u ? `<div class="who"><b>${esc(u.name || '')}</b>${esc(u.email)}</div><a href="/thiep-cua-toi" class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>Đám cưới của tôi</a><a href="/so-tay" class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/></svg>Sổ tay của tôi</a><a href="#" data-tb-theme class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Đổi nền sáng / tối</a><a href="#" id="logoutBtn" class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg>Đăng xuất</a>` : '';
@@ -475,7 +514,7 @@ window.renderTopbar = async function (active) {
   bar.className = 'topbar tb';
   bar.innerHTML = `<div class="wrap">
     <a class="logo" href="/" aria-label="Về trang chủ"><span class="lhome" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19.5z"/></svg></span><span class="lw">${esc(meta.brand)}</span><svg class="lh" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 28C6.5 21 3 16 3 11.5 3 7.9 5.8 5 9.4 5c2.6 0 4.6 1.4 6.6 3.9C18 6.4 20 5 22.6 5 26.2 5 29 7.9 29 11.5 29 16 25.5 21 16 28z"/></svg></a>
-    <nav class="tb-pub" aria-label="Menu chính">${PUB.map(([h, n, k]) => `<a href="${h}"${k && k === active ? ' class="on" aria-current="page"' : ''}>${n}</a>`).join('')}</nav>
+    <nav class="tb-pub" aria-label="Menu chính">${window.cnMenuHtml(active, u ? '/so-tay' : '/so-tay-cuoi')}</nav>
     <span class="tb-sp"></span>
     ${u ? (active === 'cards'
       ? `<div class="tb-dd tb-mmain"><button type="button" class="btn sm" aria-expanded="false">＋ Tạo mới</button><div class="tb-menu">${NEW}</div></div>`
