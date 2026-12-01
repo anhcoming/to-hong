@@ -1059,6 +1059,7 @@ function start() {
     $('#introBox').innerHTML = `<div class="pageload bad">${nf ? 'Không tìm thấy thiệp này.' : 'Mạng chập chờn, chưa tải được.'} <a class="btn" href="${nf ? '/thiep-cua-toi' : location.href}">${nf ? 'Về thiệp của tôi' : 'Tải lại trang'}</a></div>`;
     return;
   }
+  if (!card.guest && window.claimCheck) window.__claimAsk = await claimCheck(); // vừa đăng nhập mà tài khoản đã có thiệp: hỏi giữ bản nào
   const mau = new URLSearchParams(location.search).get('mau');
   const pick = META.video.templates.some((t) => t.id === mau) ? mau : null;
   if (mau) history.replaceState(null, '', location.pathname);

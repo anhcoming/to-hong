@@ -194,8 +194,9 @@
     rows.addEventListener('click', (e) => {
       const c = e.target.closest('.ncard[data-tpl],.ncard[data-video],.ncard[data-led],.ncard[data-story]');
       if (!c || !window.tplView || e.metaKey || e.ctrlKey) return;
+      if (c.dataset.story) return; // video báo hỷ: mở thẳng trang /video?mau= (trước: rơi vào nhánh màn LED)
       e.preventDefault();
-      const name = (c.querySelector('.info b') || {}).textContent || '';
+      const name = (c.querySelector('.nm, .info b') || {}).textContent || ''; // tên mẫu hiện trên đầu khung xem thử
       if (c.dataset.tpl) tplView({ name, src: `/demo/${c.dataset.tpl}?palette=${c.dataset.pal}`, use: `/thiep-cua-toi?tao=${c.dataset.tpl}&mau=${c.dataset.pal}` });
       else if (c.dataset.video) tplView({ name, wide: true, src: `/video/demo?template=${c.dataset.video}`, use: `/tao-video?mau=${c.dataset.video}` });
       else tplView({ name, wide: true, src: `/led/demo?${c.dataset.led}`, use: `/tao-led?${c.dataset.led}` });

@@ -212,7 +212,7 @@ main.wrap{padding-top:104px}
   $('#clear').onclick = clear;
   $('#crumbs').addEventListener('click', (e) => {
     const b = e.target.closest('[data-x]'); if (!b) return;
-    F[b.dataset.x] = ''; if (b.dataset.x === 'q') render();
+    F[b.dataset.x] = ''; render(); // trước: bỏ thẻ phong cách không vẽ lại → lọc vẫn còn
   });
   // bấm thẻ (trừ chấm màu) → xem trước (site.js tplView): điện thoại toàn màn, máy tính popup; trong đó tên mẫu + nút Dùng mẫu
   $('#grid').addEventListener('click', (e) => {

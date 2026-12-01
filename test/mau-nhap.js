@@ -59,4 +59,13 @@ for (const id of mhIds) {
   const m = /<div class="mh-t([^"]*)"[^>]*>TRÂN TRỌNG KÍNH MỜI QUÝ KHÁCH/.exec(html);
   assert.ok(m && /mh-bd/.test(m[1]), 'lời mời dài thay vào chữ mẫu phải có lớp mh-bd');
 }
+// tắt "Mừng cưới": không còn mã QR, nút / chữ mời gửi quà (lời chúc mừng cưới thì vẫn giữ)
+for (const id of mhIds) {
+  const data = cd.normalize({ ...cd.sample(), ...r.templates[id].demo }); data.show.gift = false;
+  const h = r.renderCard({ slug: 'd', template: id, palette: '', data }, { demo: true, guest: null, wishes: [] }).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
+  const txt = h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert.ok(!/vietqr|qr_only/.test(h), `${id}: tắt mừng cưới mà vẫn còn mã QR`);
+  const left = (txt.match(/[^.!]{0,30}mừng cưới[^.!]{0,20}/gi) || []).filter((x) => !/lời chúc/i.test(x));
+  assert.deepEqual(left, [], `${id}: tắt mừng cưới mà còn chữ ${left.join(' | ')}`);
+}
 console.log(`✓ Mẫu nhập: không lọt chữ / ngày / giờ / tên của bộ mẫu (${mhIds.length} mẫu)`);

@@ -247,3 +247,11 @@ dialog > .dlg-bar.only-x > button{position:relative!important;top:12px;right:12p
 .x-call svg{width:20px;height:20px;flex:none}
 .x-call span{display:flex;flex-direction:column;line-height:1.2;text-align:left}
 .x-call small{font-size:11px;font-weight:500;opacity:.85}
+
+/* Địa điểm các lễ (lib/render.js otherVenues): lễ có nơi tổ chức mà mẫu không in ra */
+.s-venues{background:var(--bg);color:var(--ink)}
+.vn-list{display:flex;flex-direction:column;gap:14px;max-width:420px;margin:0 auto}
+.vn-i{padding:16px 18px;border:1px solid var(--line,rgba(0,0,0,.12));border-radius:14px;background:color-mix(in srgb,var(--bg) 85%,#fff);text-align:center}
+.vn-i h3{margin:0 0 4px;font-family:var(--font-title);font-weight:500;font-size:20px;line-height:1.25;color:var(--accent)}
+.vn-i p{margin:2px 0;overflow-wrap:anywhere}.vn-when{font-weight:600}.vn-place{font-weight:600}.vn-addr{color:var(--muted);font-size:14px}
+.vn-dir{display:inline-block;margin-top:10px;padding:7px 18px;border-radius:999px;background:var(--accent);color:var(--accent-ink,#fff);font-size:14px;font-weight:600;text-decoration:none}

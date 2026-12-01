@@ -256,8 +256,8 @@ window.activateSheet = function (o) {
 // Gọi ở trình sửa và Đám cưới của tôi; chọn xong tải lại trang. Không có bản nháp chờ thì không làm gì.
 window.claimCheck = async function () {
   let r;
-  try { r = await api('/api/claim', { quiet: true, allow401: true }); } catch (e) { return; }
-  if (!r || !r.draft || !r.card) return;
+  try { r = await api('/api/claim', { quiet: true, allow401: true }); } catch (e) { return false; }
+  if (!r || !r.draft || !r.card) return false;
   const d = r.draft, c = r.card, e = (s) => String(s || '').replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
   const when = (t) => { try { return new Date(t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }); } catch (x) { return ''; } };
   const row = (x, label, note) => `<button type="button" class="btn plain block" data-use="${label}" style="display:flex;gap:12px;align-items:center;text-align:left;margin-top:10px;padding:10px;height:auto;white-space:normal">
@@ -270,9 +270,15 @@ window.claimCheck = async function () {
     box.parentElement.dataset.keep = '1'; // bắt buộc chọn: chạm ra ngoài không đóng
     box.addEventListener('click', async (ev) => {
       const b = ev.target.closest('[data-use]'); if (!b) return;
-      try { await api('/api/claim', { method: 'POST', body: { draft: d.id, use: b.dataset.use } }); close(); location.reload(); } catch (er) { toast(er.message, true); }
+      try {
+        const r2 = await api('/api/claim', { method: 'POST', body: { draft: d.id, use: b.dataset.use } }); close();
+        // đang mở chính bản nháp (/sua/<nháp>, /sua-led/<nháp>?xuat=1…): bản nháp đã bỏ → sang thiệp được giữ, giữ nguyên phần sau link
+        if (r2 && r2.card && location.pathname.indexOf('/' + d.id) >= 0) location.replace(location.pathname.replace('/' + d.id, '/' + r2.card.id) + location.search);
+        else location.reload();
+      } catch (er) { toast(er.message, true); }
     });
   });
+  return true; // đang hỏi: trang gọi đừng tự mở bước khác (kích hoạt…) cho tới khi chọn xong
 };
 window.openModal = function (html, onMount, onClose) {
   const m = document.createElement('div');

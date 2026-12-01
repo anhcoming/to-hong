@@ -560,6 +560,8 @@ function start() {
     return;
   }
   renderHeader();
+  // vừa đăng nhập mà tài khoản đã có thiệp: hỏi dùng bản nháp hay thiệp cũ trước (kẻo kích hoạt nhầm bản nháp chưa vào tài khoản)
+  if (!card.guest && window.claimCheck) window.__claimAsk = await claimCheck();
   if (card.ledConfig) {
     led = card.ledConfig;
     // đã có màn LED mà bấm "Dùng mẫu" ở trang giới thiệu (/tao-led?palette=…&effect=…): đổi sang mẫu vừa chọn, chữ giữ nguyên
@@ -569,7 +571,7 @@ function start() {
     if (picked) { led.palette = t.palette; led.effect = t.effect; await save(); } // lưu trước để khung xem trước mở đúng mẫu
     start();
     // vừa đăng nhập từ nút "Lấy link chiếu": mở luôn bước kích hoạt để lấy link
-    if (new URLSearchParams(location.search).get('xuat')) {
+    if (new URLSearchParams(location.search).get('xuat') && !window.__claimAsk) {
       history.replaceState(null, '', location.pathname);
       const pb = $('#payBtn'); if (pb) pb.click();
     }

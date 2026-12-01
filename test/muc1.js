@@ -117,6 +117,7 @@ async function account(who, email) {
   const g7 = (await call('chu', 'POST', '/api/cards', { template: 'longphung' })).json.card; // khách chưa đăng nhập: bản nháp
   const gd = { ...g7.data, groom: { ...g7.data.groom, name: 'Nháp Nam' }, bride: { ...g7.data.bride, name: 'Nháp Nữ' }, date: '2027-02-02' };
   assert.equal((await call('chu', 'PUT', `/api/cards/${g7.id}`, { data: gd })).status, 200);
+  assert.equal((await call('chu', 'PUT', `/api/cards/${g7.id}`, { led: { palette: 'gold', effect: 'stars' } })).status, 200); // bấm "Lấy link chiếu" ở màn LED của bản nháp
   r = await call('chu', 'POST', '/api/auth/login', { email: 'chu@test.vn', password: '123456' });
   r = await call('chu', 'GET', '/api/claim');
   assert.deepEqual([r.json.draft && r.json.draft.id, r.json.card && r.json.card.id], [g7.id, c12.id], '#7 bản nháp được giữ, hỏi người dùng');
@@ -125,6 +126,7 @@ async function account(who, email) {
   r = (await call('chu', 'GET', `/api/cards/${c12.id}`)).json.card;
   assert.deepEqual([r.template, r.data.groom.name, r.data.date], ['longphung', 'Nháp Nam', '2027-02-02'], '#7 chọn bản nháp: thiệp tài khoản nhận mẫu + chữ của bản nháp');
   assert.equal((await call('chu', 'GET', '/api/claim')).json.draft, null, '#7 hỏi xong thì thôi');
+  assert.ok((await call('chu', 'GET', `/api/cards/${c12.id}`)).json.card.led.created, '#7 chọn bản nháp: màn LED làm ở bản nháp mang sang thiệp tài khoản');
   // thiệp đã kích hoạt: dùng bản nháp vẫn giữ tên + ngày đã chốt
   const o7 = (await call('chu', 'POST', `/api/cards/${c12.id}/order`, { items: ['card'] })).json.order;
   assert.equal((await pay(o7)).json.result, 'paid');

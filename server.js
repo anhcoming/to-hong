@@ -186,6 +186,9 @@ route('POST', '/api/claim', async (req, res, ctx) => {
     fixNames(has, false);
     has.data = Wd.keepFrozen(has, cd.normalize(g.data));
     if (templates[g.template]) setTemplate(has, g.template, g.palette);
+    // màn LED / slide vừa làm ở bản nháp (bấm "Lấy link chiếu" rồi mới đăng nhập): mang sang, trừ khi bản trong tài khoản đã kích hoạt / chốt
+    if (g.led && !(has.led && (has.led.paid || isFinal(has.led)))) has.led = g.led;
+    if (g.video && !(has.video && (has.video.paid || isFinal(has.video)))) has.video = g.video;
     has.updatedAt = Date.now();
     Wd.syncFromCard(has);
     autoSlug(has);
