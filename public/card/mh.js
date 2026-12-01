@@ -34,6 +34,13 @@
       var fs0 = +el.dataset.fs, fs = fs0; el.style.fontSize = fs + 'px';
       var c = el.closest('.mh-canvas'); if (!c || !el.offsetWidth) return;
       var cr = c.getBoundingClientRect(), L = Math.max(cr.left, 0), R = Math.min(cr.right, vw);
+      // hai tên đặt cạnh nhau trên một hàng (tên chú rể bên trái, cô dâu bên phải): tên bên trái không lấn sang tên bên phải
+      var me = el.getBoundingClientRect();
+      [].forEach.call(el.parentElement.children, function (o) {
+        if (o === el || !o.classList.contains('mh-name') || !o.offsetWidth) return;
+        var q = o.getBoundingClientRect();
+        if (Math.abs(q.top - me.top) < 14 && q.left > me.left + 10) R = Math.min(R, q.left - 4);
+      });
       for (var i = 0; i < 30 && fs > fs0 * 0.45; i++) {
         rg.selectNodeContents(el); var r = rg.getBoundingClientRect();
         if (!((el.style.width && el.scrollWidth > el.clientWidth + 1) || r.left < L - 1 || r.right > R + 1)) break;
@@ -61,10 +68,15 @@
   var trigger = function (k) { return /(^|\s)mh-(btn|t|icon|form|box|cd|cal|map)(\s|$)/.test(k.className) || k.tagName === 'A' || k.tagName === 'BUTTON' || k.tagName === 'FORM'; };
   function heightOf(el) {
     if (el.classList.contains('mh-box') && !num(el.style.height)) { var m = 0; [].forEach.call(el.children, function (k) { m = Math.max(m, k.offsetTop + k.offsetHeight); }); return m; }
-    return el.offsetHeight;
+    // ô chữ bản gốc đặt chiều cao cố định (1 dòng) nhưng chữ của thiệp xuống 2–3 dòng: đo theo phần chữ thật
+    return el.classList.contains('mh-t') ? Math.max(el.offsetHeight, el.scrollHeight) : el.offsetHeight;
   }
   // k nằm dưới g: bắt đầu thấp hơn đầu g quá 20px; hai form đặt gần chồng lên nhau (bản gốc để form xác nhận và lời chúc cùng chỗ) thì form sau tính là ở dưới
-  var below = function (k, g) { var a = +k.dataset.t0, b = +g.dataset.t0; return a > b + 20 || (isForm(k) && isForm(g) && a > b); };
+  // ô chữ (tên bố mẹ, địa chỉ…) xếp dòng sát nhau, chỉ cách ~20px: dòng bên dưới cách hơn 6px đã tính là ở dưới, kẻo dòng trên xuống dòng đè lên
+  var below = function (k, g) { var a = +k.dataset.t0, b = +g.dataset.t0, lim = g.classList.contains('mh-bd') && !isForm(g) ? 6 : 20;
+    if (a > b + lim || (isForm(k) && isForm(g) && a > b)) return true;
+    // hai ô chữ của thiệp bản gốc đặt trùng một dòng (âm lịch và địa chỉ ở mhda04): ô sau xếp xuống dưới ô trước
+    return Math.abs(a - b) <= 4 && k.classList.contains('mh-bd') && g.classList.contains('mh-bd') && !!(g.compareDocumentPosition(k) & 4); };
   function relayout(par) {
     if (!par || !(par.classList.contains('mh-s') || par.classList.contains('mh-box'))) return;
     var kids = [].slice.call(par.children);

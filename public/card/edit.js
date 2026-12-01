@@ -51,11 +51,12 @@
     '.ce-sched{position:relative;outline:2px dashed rgba(214,69,93,.55);outline-offset:6px;border-radius:12px;cursor:pointer}',
     '.ce-sched [data-ce-key]:not(.ce-map){outline:none!important;background:none!important;text-decoration:none!important}',
     '.ce-sched .ce-ev{display:none!important}',
+    '.ce-sched>.ce-schb.inside{top:8px!important;translate:-50% 0!important}',
     '.ce-sched>.ce-schb{position:absolute;z-index:6;left:50%;top:-6px;translate:-50% -50%;padding:6px 12px;border:0;border-radius:999px;background:#d6455d;color:#fff;font:700 13px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 12px rgba(214,69,93,.35);cursor:pointer}',
     '.ce-mapph{display:flex;align-items:center;justify-content:center;min-height:180px;height:100%;width:100%;background:repeating-linear-gradient(45deg,rgba(0,0,0,.035) 0 12px,rgba(0,0,0,.06) 12px 24px);border-radius:12px;color:#8a6a70;font:600 14px/1.4 system-ui,sans-serif;text-align:center;padding:16px;box-sizing:border-box}',
     '.ce-map.wide{inset:14px 8px 8px}', // khu rộng hết màn hình: khung lùi vào trong, nhãn nằm trên viền không đè khối bên trên
     '.ce-venue .ce-go{position:relative;z-index:7;cursor:pointer}',
-    '.ce-map b{position:absolute;left:50%;top:-13px;translate:-50% 0;padding:6px 12px;border-radius:999px;background:#d6455d;color:#fff;font:600 13px/1.3 system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)}',
+    '.ce-map.inside b{top:8px}.ce-map b{position:absolute;left:50%;top:-13px;translate:-50% 0;padding:6px 12px;border-radius:999px;background:#d6455d;color:#fff;font:600 13px/1.3 system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)}',
     '.ce-lock{position:absolute;inset:0;z-index:5;cursor:default}',
     '[data-ce-up]{animation:ceUp 1.3s ease-in-out infinite}',
     '@keyframes ceUp{0%,100%{opacity:1}50%{opacity:.6}}',
@@ -232,6 +233,8 @@
       o.innerHTML = '<b>📍 Sửa địa điểm</b>';
       box.appendChild(o);
       box.classList.add('ce-venue');
+      // khung tự cắt phần thừa (bản đồ nhúng…): nhãn nằm trên mép sẽ bị cắt mất nửa → đưa nhãn vào trong khung
+      if (/hidden|clip/.test(getComputedStyle(box).overflowY)) o.classList.add('inside');
       // khu địa điểm rộng gần hết màn hình: khung lùi vào trong để thấy đủ viền bo góc (không tràn ra mép)
       if (box.getBoundingClientRect().width >= document.documentElement.clientWidth - 24) o.classList.add('wide');
       // nút "Chỉ đường" vẫn mở Google Maps ngay trong trình sửa (nằm trên lớp phủ)
@@ -270,10 +273,12 @@
       if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
       box.classList.add('ce-sched');
       var b = document.createElement('button'); b.type = 'button'; b.className = 'ce-schb'; b.textContent = '✎ Sửa lịch trình';
-      box.appendChild(b);
+      box.appendChild(b); schbIn(box, b);
     });
     return boxes[0] || null;
   }
+  // nhãn nằm trên mép khối bị cắt (khối sát đầu trang, khối tự cắt phần thừa) → đưa vào trong mép trên
+  function schbIn(box, b) { if (box.getBoundingClientRect().top + window.scrollY < 24 || /hidden|clip/.test(getComputedStyle(box).overflowY)) b.classList.add('inside'); }
   // khối "thông tin hai nhà" (bố mẹ, địa chỉ nhà trai / nhà gái): một khối, bấm đâu cũng mở bảng sửa thông tin hai nhà
   function markFamily(root) {
     var seed = document.querySelector('[data-ce-key="groom.father"],[data-ce-key="groom.mother"],[data-ce-key="bride.father"],[data-ce-key="bride.mother"]');
@@ -291,7 +296,7 @@
     if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
     box.classList.add('ce-sched', 'ce-fam');
     var b = document.createElement('button'); b.type = 'button'; b.className = 'ce-schb'; b.textContent = '✎ Sửa thông tin hai nhà';
-    box.appendChild(b);
+    box.appendChild(b); schbIn(box, b);
     return box;
   }
   // hộp mừng cưới: bấm phong bì / nút mở như khách xem; trong hộp, mã QR là ảnh (bấm → tải ảnh mã QR lên),
