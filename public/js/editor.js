@@ -519,6 +519,9 @@ async function pushDraft() {
   return my;
 }
 // lưu thật
+let retryTimer = null;
+// mạng vừa có lại mà còn phần chưa lưu (lần lưu trước lỗi mạng) → lưu luôn
+window.addEventListener('online', () => { if (dirty && !saving) commit({ auto: true }); });
 async function commit({ auto = false } = {}) {
   clearTimeout(autoTimer); autoTimer = null;
   if (saving) { pending = true; return; }
@@ -549,8 +552,10 @@ async function commit({ auto = false } = {}) {
     if (!auto || kept) toast(kept ? `Đã lưu — thiệp đã kích hoạt nên tên cô dâu chú rể và ngày cưới giữ nguyên` : 'Đã lưu thiệp', kept);
   } catch (e) {
     unbusy(); setDirty(true, { auto: false }); // lỗi: không tự thử lại liên tục; sửa tiếp hoặc ⌘/Ctrl+S sẽ lưu lại
-    status('Lưu thất bại');
-    toast(e.message, true);
+    const offline = navigator.onLine === false || /fetch|network|mạng/i.test(e.message || '');
+    status(offline ? 'Mất mạng — sẽ tự lưu khi có mạng' : 'Lưu thất bại');
+    toast(offline ? 'Mất mạng nên chưa lưu được — có mạng lại sẽ tự lưu, đừng đóng trang nhé' : e.message, true);
+    clearTimeout(retryTimer); retryTimer = setTimeout(() => { if (dirty && !saving) commit({ auto: true }); }, 15000); // thử lại một lần
   } finally {
     saving = false;
     if (pending) { pending = false; commit({ auto: true }); }

@@ -92,6 +92,11 @@ const put = async (who, card, groom, bride, date, extra = {}) => {
   c = (await call('c', 'PUT', `/api/cards/${c.id}`, { slug: 'nha-minh' })).json.card;
   c = await put('c', c, 'Tuấn', 'Lan', '2027-01-01');
   assert.equal(c.slug, 'nha-minh', 'đường dẫn tự đặt giữ nguyên');
+  // gõ có dấu / khoảng trắng / ký tự lạ: tự bỏ dấu; quá ngắn: báo lỗi
+  c = (await call('c', 'PUT', `/api/cards/${c.id}`, { slug: '  Đức Anh & Hà!! ' })).json.card;
+  assert.equal(c.slug, 'duc-anh-ha', 'đường dẫn có dấu → không dấu, gạch ngang');
+  assert.equal((await call('c', 'PUT', `/api/cards/${c.id}`, { slug: 'ab' })).status, 400, 'đường dẫn quá ngắn');
+  c = (await call('c', 'PUT', `/api/cards/${c.id}`, { slug: 'nha-minh' })).json.card; // đặt lại như cũ cho phần sau
 
   // đã kích hoạt: tên + ngày chốt, đường dẫn giữ nguyên
   const o = (await call('a', 'POST', `/api/cards/${a.id}/order`, { product: 'card' })).json.order;

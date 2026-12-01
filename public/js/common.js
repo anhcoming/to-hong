@@ -351,7 +351,7 @@ function _resizeImg(file, maxSide, quality, resolve, reject) {
     _resizeDraw(img, img.naturalWidth || img.width, img.naturalHeight || img.height, maxSide, quality, resolve, reject);
     URL.revokeObjectURL(url);
   };
-  img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Không đọc được ảnh này (ảnh HEIC/HEIF? hãy chọn ảnh JPG/PNG)')); };
+  img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(/\.(heic|heif)$/i.test(file.name || '') || /hei[cf]/i.test(file.type || '') ? 'Máy này chưa đọc được ảnh HEIC — chọn ảnh JPG/PNG, hoặc trên iPhone chọn ảnh từ thư viện (máy tự đổi sang JPG)' : 'Không đọc được ảnh này — tệp có thể bị hỏng, thử chọn ảnh khác nhé')); };
   img.src = url;
 }
 
