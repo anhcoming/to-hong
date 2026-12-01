@@ -52,7 +52,7 @@
     '.ce-sched [data-ce-key]:not(.ce-map){outline:none!important;background:none!important;text-decoration:none!important}',
     '.ce-sched .ce-ev{display:none!important}',
     '.ce-sched>.ce-schb.inside{top:8px!important;translate:-50% 0!important}',
-    '.ce-sched>.ce-schb{position:absolute;z-index:6;left:50%;top:-6px;translate:-50% -50%;padding:6px 12px;border:0;border-radius:999px;background:#d6455d;color:#fff;font:700 13px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 12px rgba(214,69,93,.35);cursor:pointer}',
+    '.ce-sched>.ce-schb{position:absolute;z-index:8;left:50%;top:-6px;translate:-50% -50%;padding:6px 12px;border:0;border-radius:999px;background:#d6455d;color:#fff;font:700 13px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 12px rgba(214,69,93,.35);cursor:pointer}',
     '.ce-mapph{display:flex;align-items:center;justify-content:center;min-height:180px;height:100%;width:100%;background:repeating-linear-gradient(45deg,rgba(0,0,0,.035) 0 12px,rgba(0,0,0,.06) 12px 24px);border-radius:12px;color:#8a6a70;font:600 14px/1.4 system-ui,sans-serif;text-align:center;padding:16px;box-sizing:border-box}',
     '.ce-map.wide{inset:14px 8px 8px}', // khu rộng hết màn hình: khung lùi vào trong, nhãn nằm trên viền không đè khối bên trên
     '.ce-venue .ce-go{position:relative;z-index:7;cursor:pointer}',
@@ -206,6 +206,25 @@
     });
   }
 
+  // ---------- hai lễ trùng giá trị (cùng nơi tổ chức, cùng giờ…): chữ được gắn theo lễ đầu tiên ----------
+  // → gắn lại theo các ô xung quanh trong cùng khối: khối nhỏ nhất có ô của đúng một lễ khác (ô có giá trị riêng của lễ đó)
+  function fixEvDup() {
+    var RE = /^events\.(\d+)\.(\w+)$/;
+    var same = function (field, v) { var out = []; FIELDS.forEach(function (f) { var m = RE.exec(f[0]); if (m && m[2] === field && norm(f[1]) === v && out.indexOf(+m[1]) < 0) out.push(+m[1]); }); return out; };
+    var all = Array.prototype.slice.call(document.querySelectorAll('[data-ce-key^="events."]'));
+    // ô "chắc chắn": giá trị chỉ thuộc một lễ
+    var sure = all.filter(function (el) { var m = RE.exec(el.dataset.ceKey); return m && same(m[2], norm(el.textContent)).length <= 1; });
+    all.forEach(function (el) {
+      var m = RE.exec(el.dataset.ceKey); if (!m) return;
+      var cands = same(m[2], norm(el.textContent)); if (cands.length < 2) return;
+      for (var p = el.parentElement, up = 0; p && up < 6 && p !== document.body; p = p.parentElement, up++) {
+        var ns = []; sure.forEach(function (x) { if (x !== el && p.contains(x) && !el.contains(x)) { var k = +RE.exec(x.dataset.ceKey)[1]; if (ns.indexOf(k) < 0) ns.push(k); } });
+        if (!ns.length) continue;
+        if (ns.length === 1 && cands.indexOf(ns[0]) >= 0) el.dataset.ceKey = 'events.' + ns[0] + '.' + m[2];
+        return; // khối có ô của nhiều lễ / lễ không trùng: giữ nguyên
+      }
+    });
+  }
   // ---------- khu địa điểm (nơi tổ chức, địa chỉ, bản đồ, chỉ đường) = một khối: bấm đâu cũng mở bảng sửa địa điểm ----------
   var MAPS = /\/\/(www\.)?google\.[^/]+\/maps|\/\/maps\.google\.|\/\/maps\.app\.goo\.gl|\/\/goo\.gl\/maps/i;
   function evOf(el) { var m = /^events\.(\d+)\./.exec(el.dataset.ceKey || ''); return m ? +m[1] : -1; }
@@ -409,6 +428,22 @@
   window.addEventListener('resize', layoutEvents);
   window.addEventListener('load', layoutEvents);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutEvents);
+  // chữ đổi cỡ sau khi dựng (tự thu nhỏ tên dài, ảnh tải xong, khối nở ra): khung lễ đặt theo toạ độ cũ sẽ lệch, phủ lên ô khác
+  if (window.ResizeObserver) new ResizeObserver(function () { layoutEvents(); }).observe(document.body);
+  setInterval(layoutEvents, 1500);
+  // nhãn "✎ Sửa lịch trình / thông tin hai nhà" vắt trên mép khối: phần khối phía trên (album, nút chỉ đường…) đè lên nhãn
+  // → chạm nhãn lại mở thứ khác. Nhãn đang hiện trên màn mà bị đè thì lùi vào trong khối.
+  function fixSchb() {
+    Array.prototype.forEach.call(document.querySelectorAll('.ce-schb:not(.inside)'), function (b) {
+      var r = b.getBoundingClientRect(); if (!r.width) return;
+      var x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return;
+      var h = document.elementFromPoint(x, y);
+      if (h && !b.contains(h)) b.classList.add('inside');
+    });
+  }
+  window.addEventListener('scroll', fixSchb, { passive: true });
+  setInterval(fixSchb, 700);
 
   // ---------- ô dành cho khách (lời chúc, xác nhận tham dự…): trong trình sửa không cho nhập ----------
   function lockForms() {
@@ -636,7 +671,11 @@
   // sửa ở chỗ đầu thì các chỗ sau tự đổi theo → bỏ viền / nhãn / bấm ở các chỗ sau cho đỡ rối (khối lịch trình, địa điểm giữ nguyên)
   function markDups() {
     var seen = {};
-    Array.prototype.forEach.call(document.querySelectorAll('[data-ce-key]'), function (el) {
+    // chỗ chính phải bấm được: chữ trang trí (aria-hidden, pointer-events:none — vd dòng chữ dọc mép thiệp) xếp sau
+    var deco = function (el) { return !!el.closest('[aria-hidden="true"]') || getComputedStyle(el).pointerEvents === 'none'; };
+    var list = Array.prototype.slice.call(document.querySelectorAll('[data-ce-key]'));
+    list = list.filter(function (el) { return !deco(el); }).concat(list.filter(deco));
+    list.forEach(function (el) {
       if (el.classList.contains('ce-map') || el.classList.contains('ce-ev') || el.closest('.ce-sched,.ce-venue,.ce-evbox')) return;
       var k = el.dataset.ceKey;
       if (seen[k]) el.classList.add('ce-dup'); else seen[k] = 1;
@@ -650,9 +689,10 @@
     var t = e.target.closest && e.target.closest('[data-ce-key]');
     // bấm vào bất kỳ đâu trong khối thông tin lễ (kể cả ngày tháng, đếm ngược, lịch) = bấm khung "Sửa lễ"
     var vb = e.target.closest && e.target.closest('.ce-venue');
-    if (vb && t && !t.classList.contains('ce-map')) { var vm = vb.querySelector(':scope > .ce-map'); if (vm) t = vm; }
+    if (vb && !(t && t.classList.contains('ce-map'))) { var vm = vb.querySelector(':scope > .ce-map'); if (vm) t = vm; } // kể cả chạm phần chữ / tiêu đề không gắn ô nào của khu (lớp của mẫu nằm đè khung)
     var sb = e.target.closest && e.target.closest('.ce-sched');
-    if (sb && !(t && t.classList.contains('ce-map')) && !photoAt(e.clientX, e.clientY)) { e.preventDefault(); e.stopPropagation(); tell({ type: 'text', key: sb.classList.contains('ce-fam') ? 'family' : /lịch trình/i.test((sb.textContent || '').replace('✎ Sửa lịch trình', '')) ? 'events.all+' : 'events.all', value: '' }); return; }
+    // bấm đúng nhãn "✎ Sửa lịch trình": luôn mở lịch trình (dưới nhãn hay có ảnh)
+    if (sb && !(t && t.classList.contains('ce-map')) && (e.target.closest('.ce-schb') || !photoAt(e.clientX, e.clientY))) { e.preventDefault(); e.stopPropagation(); tell({ type: 'text', key: sb.classList.contains('ce-fam') ? 'family' : /lịch trình/i.test((sb.textContent || '').replace('✎ Sửa lịch trình', '')) ? 'events.all+' : 'events.all', value: '' }); return; }
     var gc = e.target.closest && e.target.closest('.ce-giftc');
     if ((gc || (t && /^gifts\./.test(t.dataset.ceKey || ''))) && !photoAt(e.clientX, e.clientY)) { e.preventDefault(); e.stopPropagation(); tell({ type: 'extra', key: 'gift' }); return; }
     var eb = e.target.closest && e.target.closest('.ce-evbox');
@@ -678,6 +718,15 @@
       e.preventDefault(); e.stopPropagation();
       var r = ph.getBoundingClientRect();
       tell({ type: 'photo', key: ph.dataset.cePhoto, empty: !!ph.dataset.ceEmpty, ratio: r.width / Math.max(1, r.height) });
+      return;
+    }
+    // lớp trang trí phủ lên chữ (viền ::after, khung, hoa văn): chạm trúng lớp đó → tìm ô chữ sửa được nằm ngay dưới điểm chạm
+    var below = document.elementsFromPoint(e.clientX, e.clientY).filter(function (x) { return x.dataset && x.dataset.ceKey && !x.classList.contains('ce-ev'); })[0];
+    if (below) {
+      e.preventDefault(); e.stopPropagation();
+      select(below);
+      var fb = FIELDS.filter(function (x) { return x[0] === below.dataset.ceKey; })[0];
+      tell({ type: 'text', key: below.dataset.ceKey, value: fb ? fb[1] : '', map: below.classList.contains('ce-map') });
       return;
     }
     // trong chế độ sửa, không mở link ra ngoài (bản đồ, lịch…)
@@ -756,7 +805,7 @@
   }
 
   function init() {
-    markPhotos(); markAlbums(); markText(); markMaps(); markEvents(); markDups(); markPhotoBadges(); lockForms();
+    markPhotos(); markAlbums(); markText(); fixEvDup(); markMaps(); markEvents(); markDups(); markPhotoBadges(); lockForms();
     freezePhotos();
     window.addEventListener('load', freezePhotos); // hiệu ứng bắt đầu khi ảnh tải xong
     tell({ type: 'ready' });

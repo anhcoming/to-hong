@@ -36,6 +36,12 @@ function person(who, label) {
 let tplGroup = null;
 // bảng "Các lễ": lễ nào đang mở (giữ nguyên khi vẽ lại bảng), dòng tóm tắt khi gập
 const evOpen = new Set();
+// xếp lễ theo ngày giờ; lễ đang mở trong bảng bên phải đi theo đúng lễ đó (trước: giữ số thứ tự cũ → mở nhầm lễ khác)
+function sortEvents(d) {
+  const open = [...evOpen].map((i) => d.events[i]).filter(Boolean);
+  d.events.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.time || '99').localeCompare(b.time || '99'));
+  evOpen.clear(); open.forEach((e) => { const j = d.events.indexOf(e); if (j >= 0) evOpen.add(j); });
+}
 const evSum = (e, i) => {
   const dm = e.date ? `${e.date.slice(8, 10)}/${e.date.slice(5, 7)}` : '';
   const sub = [e.time, dm, e.place].filter(Boolean).join(' · ') || 'Chưa có ngày giờ';
@@ -1250,8 +1256,9 @@ function bind() {
     if (em) {
       const s = $(`#evs details[data-ev="${em[1]}"] .ev-s`); if (s) s.outerHTML = evSum(card.data.events[+em[1]], +em[1]);
       const ev = card.data.events[+em[1]]; // sửa ngày / giờ của lễ chính = ngày giờ cưới
-      if (ev.main && em[2] === 'date' && ev.date) card.data.date = ev.date;
-      if (ev.main && em[2] === 'time' && ev.time) card.data.time = ev.time;
+      const isMain = mainEvent(card.data) === ev; // cùng quy tắc với điện thoại / bắt đầu nhanh: ★ chính, không có thì lễ "Tiệc…", rồi lễ cuối
+      if (isMain && em[2] === 'date' && ev.date) card.data.date = ev.date;
+      if (isMain && em[2] === 'time' && ev.time) card.data.time = ev.time;
     }
     if (k === 'shareTitle' || k === 'shareDesc') { const [aT, aD] = shareAuto(); const t = $('#shPt'), dd = $('#shPd'); if (t) t.textContent = card.data.shareTitle.trim() || aT; if (dd) dd.textContent = card.data.shareDesc.trim() || aD; }
     if (/^qa\./.test(k) && !card.data.show.qa) card.data.show.qa = true;
@@ -1854,7 +1861,7 @@ function eventsModal(canAdd) {
       if (applied) return; applied = true;
       read();
       rows.forEach((e, k) => { if (k < n0) Object.assign(d.events[k], { name: e.name || d.events[k].name, time: e.time }); else if (e.name) d.events.push(e); });
-      d.events.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.time || '99').localeCompare(b.time || '99'));
+      sortEvents(d);
       syncMainDate(d);
       applyLive();
     };
@@ -1932,7 +1939,7 @@ function eventModal(i, focus, preset) {
       if ($('#evMain', box).checked !== !!e.main) setMain(d.events.indexOf(e));
       else syncMainDate(d); // sửa ngày giờ lễ tiệc (chưa đánh dấu lễ chính) → ngày cưới trên thiệp đổi theo
       // lịch trình xếp theo ngày giờ (lễ chưa có giờ đứng sau cùng trong ngày)
-      d.events.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.time || '99').localeCompare(b.time || '99'));
+      sortEvents(d);
       close(); applyLive();
     };
     const del = $('#evDel', box);
@@ -2151,6 +2158,7 @@ function textModal(key) {
     const rs = await Promise.all(todo.map((e) => api(`/api/maplink?url=${encodeURIComponent(e.mapUrl)}`, { quiet: true }).catch(() => null)));
     let changed = false;
     todo.forEach((e, k) => { if (rs[k] && rs[k].pin) { e.mapPin = rs[k].pin; changed = true; } });
+    if (changed) { scheduleSave(600); refreshPreview(); } // trước: đọc được ghim mà không lưu → lần nào mở trình sửa cũng đọc lại, bản đồ khách xem vẫn sai chỗ
   }
 })();
 

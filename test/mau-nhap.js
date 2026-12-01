@@ -35,6 +35,16 @@ for (const id of mhIds) {
     const html = r.renderCard({ slug: 'd', template: id, palette: '', data }, { demo: true, guest: null, wishes: [] }).normalize('NFC');
     const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
     assert.ok(!/gia huy|bảo ngọc/i.test(text), `${id} (${bo}): còn tên mẫu Gia Huy / Bảo Ngọc`);
+    if (bo === 'dai') { // mọi lễ cùng ngày cưới: không còn ngày / thứ của bộ mẫu (cho phép hạn xác nhận = trước 7 ngày)
+      const [Y, M, D] = data.date.split('-'), dl = new Date(Date.UTC(+Y, +M - 1, +D) - 7 * 864e5).toISOString().slice(0, 10).split('-');
+      const okDate = new RegExp(`^(${D}|${dl[2]})[./\\-︱](${M}|${dl[1]})[./\\-︱]${Y}$|^${D}thg${M},?${Y}$`);
+      const wdOk = ['chủ nhật', 'thứ hai', 'thứ ba', 'thứ tư', 'thứ năm', 'thứ sáu', 'thứ bảy'][new Date(data.date + 'T00:00:00Z').getUTCDay()];
+      const dates = [...new Set((text.match(/\b\d{1,2}\s*[./\-︱]\s*\d{1,2}\s*[./\-︱]\s*\d{4}\b|\b\d{1,2}\s*thg\s*\d{1,2},?\s*\d{4}/g) || []).map((x) => x.replace(/\s+/g, '')))].filter((x) => !okDate.test(x));
+      assert.deepEqual(dates, [], `${id} (dai): còn ngày của bộ mẫu ${dates.join(', ')}`);
+      const num = { 2: 'hai', 3: 'ba', 4: 'tư', 5: 'năm', 6: 'sáu', 7: 'bảy' };
+      const wds = [...new Set((text.match(/thứ\s+(hai|ba|tư|năm|sáu|bảy|[2-7])(?![\p{L}\d])/giu) || []).map((x) => x.toLowerCase().replace(/\s+/g, ' ').replace(/[2-7]$/, (n) => num[n])))].filter((x) => x !== wdOk);
+      assert.deepEqual(wds, [], `${id} (dai): còn thứ của bộ mẫu ${wds.join(', ')}`);
+    }
     if (bo === 'thieu') {
       const times = [...new Set((text.match(/\b\d{1,2}\s*:\s*\d{2}\b/g) || []))];
       assert.deepEqual(times, [], `${id} (thiếu giờ): còn giờ viết cứng ${times.join(', ')}`);

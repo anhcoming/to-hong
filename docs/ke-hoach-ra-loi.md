@@ -223,12 +223,13 @@ Android Chrome, iPhone Safari, trình duyệt trong Zalo, trong Facebook: bàn p
 | 2 — Lỗi Mức 1 + 4 quyết định | ✅ v1.52–v1.54 (xem bảng trên) |
 | 3a — Kiểm "chữ mẫu lọt / dữ liệu mất" | ✅ v1.55 — 20 mẫu nhập hết lọt tên / ngày / giờ / đoạn giới thiệu của bộ mẫu |
 | 3b — Thêm bộ dữ liệu, cỡ màn hình, phép đo | ✅ v1.56 (chi tiết dưới) |
-| 4–9 | ⏳ |
+| 4 — Thử tự động trình sửa + sửa trực tiếp trên thiệp | ✅ v1.57 (chi tiết dưới) — còn 4b: lưu / ảnh / album / nhạc / link thiệp chạy trên trình sửa thật |
+| 5–9 | ⏳ |
 
 ### Kết quả 3b (01/12/2026)
 - **Bộ dữ liệu mới** (lib/kiemtra.js): `cuc` (tên 40 ký tự, bố mẹ 80, nơi tổ chức 120, địa chỉ 200, 6 lễ có lễ khác ngày, câu chuyện 1500), `khongdau` (không dấu + emoji), `khonganh` (không ảnh, 1 lễ), `du24` (24 ảnh lẫn tỉ lệ), `tat` / `bat` (tắt / bật mọi khối).
 - **Phép đo mới** (trang /kiem-tra): chữ quá nhỏ (dưới 7,5px lỗi, dưới 9px cảnh báo), nút quá nhỏ để bấm (dưới 28px), tương phản chữ/nền thấp (lấy đúng thứ nằm dưới chữ, bỏ qua nền ảnh), nút / ô nhập bị phần tử khác che (bấm không trúng).
-- **Lọc qua URL**: `?bo=cuc,tat` `?co=320,768,1280` `?mau=mh` (tiền tố mẫu) `?sua=1` (chế độ trình sửa) `&tu-chay=1`.
+- **Lọc qua URL**: `?bo=cuc,tat` `?co=320,768,1280` `?mau=nhap` `?mau=thuong` `?mau=nau,tim` `?sua=1` (chế độ trình sửa) `?sua=2` (thử bấm sửa) `&tu-chay=1`.
 - **Đã quét**: 6 bộ mới × 49 mẫu ở 360px; dai/thieu/anh ở 320, 360, 412px; dai/cuc ở 768 và 1280px; chế độ trình sửa dai/cuc ở 360px.
 - **Đã sửa**:
   - nau, naudam, tim, xanhla: tên rất dài bị thu còn dưới 7px. Nay thu tối đa 55%, quá nữa thì xuống dòng.
@@ -251,12 +252,49 @@ Android Chrome, iPhone Safari, trình duyệt trong Zalo, trong Facebook: bàn p
   - Nhiều mẫu nhập có số ô lễ cố định nên lễ thứ 5–6 không hiện (cảnh báo "thiếu" của bộ `cuc`). Chuyển sang giai đoạn 5: cần quyết hiện thêm hay báo người dùng.
 - Cảnh báo "mờ" (tương phản) cần mắt người xác nhận: nền vẽ bằng clip-path / SVG đo không được.
 
+### Kết quả giai đoạn 4 (01/12/2026)
+- **Thử Node `test/sua-truong.js`** (trong `npm test`): 49 mẫu × 25 trường (tên, họ tên, bố mẹ, địa chỉ hai nhà, lời mời, lời nhắn, câu chuyện, tên / giờ / nơi / địa chỉ 3 lễ). Mỗi trường một giá trị riêng. Trường nào đang hiện trên thiệp thì đổi giá trị, dựng lại, thiệp phải đổi theo và không còn giá trị cũ.
+- **`test/mau-nhap.js` thêm**: mẫu nhập không còn ngày / thứ của bộ mẫu (cho phép hạn xác nhận = trước 7 ngày).
+- **Thử bấm sửa trực tiếp** (`/kiem-tra?sua=2`): trang quét đóng vai trang sửa. Với mỗi ô ✎ của mỗi mẫu:
+  - ô có gắn nhầm trường không (tên ngắn khớp giữa chữ…);
+  - bấm (chạm thật tại điểm trên màn) có mở đúng trường, đúng lễ, hay bị lớp khác che không;
+  - gửi lệnh đổi chữ: mọi ô của trường đổi theo, ô của trường khác không đổi;
+  - chữ dữ liệu hiện mà không bấm sửa được.
+
+  Lượt cuối: 49 mẫu × 4 bộ (dài, thiếu, không dấu, cực dài) — 196/196 sạch. Đã kiểm 1.556 ô, bấm 720 lần, sửa thử 1.172 lần.
+- **Đã sửa**:
+  - Mẫu nhập mhds01, mhds03, mhna02:
+    - các "thẻ lễ" (Lễ Vu Quy, Tiệc Cưới Nhà Trai…) có tiêu đề và nơi tổ chức viết cứng, mọi thẻ in cùng ngày cưới. Nay mỗi thẻ gắn với một lễ của thiệp (trùng tên trước, rồi theo thứ tự): tên, giờ, nơi, địa chỉ, chỉ đường, thêm lịch theo lễ đó. Thẻ thừa thì ẩn.
+    - khung nhóm trong suốt phủ mất nút của thẻ khác. Nay khung nhóm không nhận chạm.
+  - Mẫu nhập, ngày giờ:
+    - ô ngày viết thường (`solarHour`, `solarDay`, `solarDayOfWeek`…) bị bỏ qua, thiệp in ngày mẫu (mhds01: 11/04/2027, "thứ năm").
+    - ô "Format1 / Format2" mất giờ. Nay giữ đúng kiểu viết bản gốc ("18:00 Chủ Nhật ngày 20 thg 12, 2026").
+  - Mẫu nhập: chữ mời viết sẵn ("Trân trọng kính mời") bấm vào sửa được lời mời.
+  - Mẫu nhập: khối nhóm nở ra giờ đo theo phần con thấp nhất, để đẩy đúng phần bên dưới (mhnc11 nút Mừng cưới bị che).
+  - edit.js:
+    - lớp trang trí (viền ::after) phủ lên chữ làm chạm không trúng (rongngoc: giờ các lễ). Nay tìm ô chữ ngay dưới điểm chạm.
+    - chạm phần chữ trong khu địa điểm không mở gì (songhy2).
+    - bấm nhãn "✎ Sửa lịch trình" lại mở ảnh / album nằm dưới (hanthu, anhdo, senhong, songhy, toduyen). Nay nhãn luôn mở lịch trình, nhãn bị đè thì lùi vào trong.
+    - khung "Sửa lễ" đặt theo toạ độ cũ, lệch đè lên họ tên khi chữ đổi cỡ (thanhdiep). Nay tự tính lại.
+    - chỗ chính của một trường rơi vào chữ trang trí không bấm được (tapchi: tên ở dòng chữ dọc).
+    - **#23** hai lễ trùng nơi / giờ: chữ của lễ sau gắn theo các ô cùng khối, không gắn nhầm lễ đầu.
+  - editor.js:
+    - **#24** sắp xếp lại lễ giữ đúng lễ đang mở.
+    - **#25** máy tính đồng bộ ngày giờ cưới theo cùng quy tắc lễ chính với điện thoại.
+    - **#26** vị trí ghim bản đồ đọc lại được lưu.
+  - **#27**: không còn lỗi. Ô "+ Thêm ảnh" album của khách chưa đăng nhập đã được mở từ trước; chỉ tải MP3 lên mới cần đăng nhập.
+- **Còn lại**:
+  - mhds01 / mhds03 với dữ liệu cực dài (6 lễ, địa chỉ 120 ký tự): thẻ lễ vốn xếp chồng theo thiết kế, nở ra thì đè nhau.
+  - Nhiều mẫu **không in nơi tổ chức / địa chỉ của các lễ phụ** (vd dodam, songhy, nau… chỉ in địa điểm tiệc). Khách nhập vẫn lưu, nhưng thiệp không hiện. Cần anh quyết (Phần 5, câu 6).
+  - 4b: các mục 2.3 cần trình sửa thật và tài khoản (lưu / mất mạng, tải ảnh HEIC / >6MB, album kéo đổi chỗ, nhạc, đổi link thiệp, ảnh chia sẻ).
+
 ## Phần 5 — Cần anh quyết trước
 1. Thành viên được mời vào sổ tay được làm gì với thiệp (chỉ xem / sửa / đặt hàng / xoá)?
 2. /chon (chọn cùng người ấy) và giỏ hàng cart.html: giữ và đưa lối vào lại, hay bỏ hẳn?
 3. Khi đăng nhập mà tài khoản đã có thiệp: hỏi người dùng giữ bản nào, hay giữ thiệp tài khoản và báo rõ?
 4. "Dùng thiệp này" / "Dùng mẫu" khi đã có thiệp: đổi mẫu thiệp đang có hay tạo thiệp mới?
 5. Cho phép 1 lần chuyển khoản thật nhỏ để thử SePay?
+6. Mẫu chỉ in địa điểm tiệc, không in nơi / địa chỉ của lễ vu quy, thành hôn… mà người dùng đã nhập: thêm vào mẫu, hay báo trong trình sửa "mẫu này không hiện địa điểm lễ phụ"?
 
 ## Giới hạn
 - Không ai chứng minh được "không còn lỗi nào"; cam kết là: mọi mục trong bảng trên có phép thử chạy qua, mọi lỗi tìm ra được sửa và khoá bằng phép thử.

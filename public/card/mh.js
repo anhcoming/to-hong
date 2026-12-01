@@ -67,7 +67,9 @@
   var grower = function (k) { return isForm(k) || k.classList.contains('mh-bd') || k.dataset.gr === '1'; };
   var trigger = function (k) { return /(^|\s)mh-(btn|t|icon|form|box|cd|cal|map)(\s|$)/.test(k.className) || k.tagName === 'A' || k.tagName === 'BUTTON' || k.tagName === 'FORM'; };
   function heightOf(el) {
-    if (el.classList.contains('mh-box') && !num(el.style.height)) { var m = 0; [].forEach.call(el.children, function (k) { m = Math.max(m, k.offsetTop + k.offsetHeight); }); return m; }
+    // khối nhóm: bản gốc hay đặt phần con tràn ra ngoài khung nhóm (thẻ lễ cao 300 mà nội dung tới 418) → đo tới đáy phần con thấp nhất,
+    // kẻo khối nở ra mà phần bên dưới không được đẩy (nút của thẻ trên đè thẻ dưới)
+    if (el.classList.contains('mh-box')) { var m = 0; [].forEach.call(el.children, function (k) { m = Math.max(m, k.offsetTop + heightOf(k)); }); return Math.max(num(el.style.height) ? el.offsetHeight : 0, m); }
     // ô chữ bản gốc đặt chiều cao cố định (1 dòng) nhưng chữ của thiệp xuống 2–3 dòng: đo theo phần chữ thật
     return el.classList.contains('mh-t') ? Math.max(el.offsetHeight, el.scrollHeight) : el.offsetHeight;
   }
