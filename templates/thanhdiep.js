@@ -406,6 +406,9 @@ module.exports = {
 .tpl-thanhdiep .bride .td-pname{align-items:flex-end;margin:0 0 0 16px;text-align:right}
 .tpl-thanhdiep .td-pname .r{margin-bottom:8px;font-family:var(--font-body);font-style:italic;font-size:12px;line-height:16px;letter-spacing:.1em;color:var(--ink)}
 .tpl-thanhdiep .td-pname .n{font-family:var(--font-title);font-size:24px;line-height:32px;color:var(--ink)}
+/* màn hẹp (320px): khối ảnh + tên không vượt mép phải / trái — tên xuống dòng, ảnh co lại */
+.tpl-thanhdiep .td-person{max-width:calc(100% + 20px)}.tpl-thanhdiep .td-pname{min-width:0}.tpl-thanhdiep .td-pname .n,.tpl-thanhdiep .td-pname .r{overflow-wrap:anywhere}
+@media (max-width:359px){.tpl-thanhdiep .td-person{gap:14px}}
 
 /* ---- album 3D ---- */
 .tpl-thanhdiep .td-album{position:relative;display:flex;flex-direction:column;align-items:center;padding:50px 24px 48px;background:var(--bg)}

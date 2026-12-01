@@ -131,7 +131,7 @@ module.exports = {
           <script>(function(){
             // tên đầy đủ: cùng một cỡ chữ cho cả hai người, tối đa 43px, co lại cho vừa 97% bề ngang khung (như bản gốc)
             var hs=[].slice.call(document.currentScript.parentNode.querySelectorAll('h3'));
-            function fit(){var k=1;hs.forEach(function(h){h.style.fontSize='43px';var r=document.createRange();r.selectNodeContents(h);var w=r.getBoundingClientRect().width;if(w)k=Math.min(k,h.getBoundingClientRect().width*.97/w);});hs.forEach(function(h){h.style.fontSize=Math.floor(43*k)+'px';});}
+            function fit(){var k=1;hs.forEach(function(h){h.style.fontSize='43px';h.style.whiteSpace='';h.style.lineHeight='';var r=document.createRange();r.selectNodeContents(h);var w=r.getBoundingClientRect().width;if(w)k=Math.min(k,h.getBoundingClientRect().width*.97/w);});var wrap=k<.55;if(wrap)k=.55;hs.forEach(function(h){h.style.fontSize=Math.floor(43*k)+'px';if(wrap){h.style.whiteSpace='normal';h.style.lineHeight='1.25';h.style.textAlign='center';}});} /* tên rất dài: không thu nhỏ quá 55% (khó đọc), cho xuống dòng */
             fit();if(document.fonts)document.fonts.ready.then(fit);addEventListener('resize',fit);
           })()</script>
         </div>
@@ -405,6 +405,7 @@ module.exports = {
 .tpl-xanhla .mn-party .mn-box{border:3px solid var(--ink);background:#fff;color:var(--ink)}
 .tpl-xanhla .mn-party .b1{left:-351.49px;top:-239.99px}
 .tpl-xanhla .mn-party-body{display:flex;flex-direction:column;align-items:center;gap:16px}
+.tpl-xanhla .mn-party .mn-lunar{padding:0 18px;text-align:center} /* khối lễ rộng hơn khung (khung cắt mép): màn 320px chữ âm lịch chạm mép bị cắt */
 .tpl-xanhla .mn-party .mn-time{color:var(--mn-green)}
 .tpl-xanhla .mn-party .mn-date span{font-family:'Times New Roman',Times,serif}
 .tpl-xanhla .mn-party .mn-date .bar{width:2px;height:24px;background:var(--ink)}

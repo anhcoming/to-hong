@@ -221,6 +221,7 @@ module.exports = {
 /* ---------- bìa ---------- */
 .tpl-saovang .sv-cover{position:relative;min-height:693px;padding:18px 16px 30px;text-align:center;overflow:hidden}
 .tpl-saovang .sv-tags{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--ink)}
+.tpl-saovang .sv-tags span{min-width:0;overflow-wrap:anywhere}.tpl-saovang .sv-tags span:last-child{text-align:right} /* tên dài: xuống dòng, không bị cắt */
 .tpl-saovang .sv-env{position:relative;width:320px;height:362px;margin:30px auto 0}
 .tpl-saovang .sv-env-back,.tpl-saovang .sv-env-front{position:absolute;left:0;width:100%;display:block}
 .tpl-saovang .sv-env-back{top:0;height:100%}
@@ -374,7 +375,7 @@ module.exports = {
 .tpl-saovang .sv-obody{position:absolute;inset:calc(50% + 26px) 0 0 0;padding:2px 18px 10px;display:flex;flex-direction:column;justify-content:center;text-align:left}
 .tpl-saovang .sv-oto{margin:0;font-size:13px;color:var(--muted)}
 .tpl-saovang .sv-oguest{margin:0;font-family:var(--font-script);font-size:21px;line-height:1.25;color:var(--ink);white-space:nowrap} /* dài quá thì card.js thu nhỏ cho vừa */
-.tpl-saovang .sv-ofrom{margin:4px 0 0;font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
+.tpl-saovang .sv-ofrom{margin:4px 0 0;font-size:12px;color:var(--muted);text-align:right;overflow-wrap:anywhere}
 .tpl-saovang .sv-oseal{padding:0;border:0;background:none;position:absolute;left:50%;top:50%;z-index:3;width:54px;height:54px;margin:-27px 0 0 -27px;transition:opacity .3s}
 .tpl-saovang .sv-oseal .sv-star{position:static;width:54px;height:54px;animation:svPulse 1.8s ease-in-out infinite}
 @keyframes svPulse{50%{transform:scale(1.12) rotate(10deg)}}

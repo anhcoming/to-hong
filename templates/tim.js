@@ -126,7 +126,7 @@ module.exports = {
         <script>(function(){
           // tên đầy đủ: cùng một cỡ chữ cho cả hai người, tối đa 40px, co lại cho vừa 97% bề ngang khung (như bản gốc)
           var hs=[].slice.call(document.currentScript.parentNode.querySelectorAll('h3'));
-          function fit(){var k=1;hs.forEach(function(h){h.style.fontSize='40px';var r=document.createRange();r.selectNodeContents(h);var w=r.getBoundingClientRect().width;if(w)k=Math.min(k,h.getBoundingClientRect().width*.97/w);});hs.forEach(function(h){h.style.fontSize=Math.floor(40*k)+'px';});}
+          function fit(){var k=1;hs.forEach(function(h){h.style.fontSize='40px';h.style.whiteSpace='';h.style.lineHeight='';var r=document.createRange();r.selectNodeContents(h);var w=r.getBoundingClientRect().width;if(w)k=Math.min(k,h.getBoundingClientRect().width*.97/w);});var wrap=k<.55;if(wrap)k=.55;hs.forEach(function(h){h.style.fontSize=Math.floor(40*k)+'px';if(wrap){h.style.whiteSpace='normal';h.style.lineHeight='1.25';h.style.textAlign='center';}});} /* tên rất dài: không thu nhỏ quá 55% (khó đọc), cho xuống dòng */
           fit();if(document.fonts)document.fonts.ready.then(fit);addEventListener('resize',fit);
         })()</script>
       </div>

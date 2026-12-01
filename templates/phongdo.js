@@ -325,7 +325,7 @@ module.exports = {
 .tpl-phongdo .pd-h2{margin:0 0 22px;font-family:var(--font-body);font-weight:500;font-size:24px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
 .tpl-phongdo .pd-h2 + .sec-sub{margin:-14px 0 26px}
 .tpl-phongdo .pd-wi{margin:0;padding-left:.5em;font-family:var(--font-body);font-weight:500;font-size:12px;letter-spacing:.5em;text-transform:uppercase;color:var(--accent)}
-.tpl-phongdo .pd-spaced{margin:0;padding-left:.45em;font-family:var(--font-body);font-weight:500;font-size:28px;letter-spacing:.45em;text-transform:uppercase;color:var(--accent)}
+.tpl-phongdo .pd-spaced{margin:0;padding-left:.45em;font-family:var(--font-body);font-weight:500;font-size:clamp(20px,7.6vw,28px);letter-spacing:.45em;text-transform:uppercase;color:var(--accent)}
 .tpl-phongdo .pd-txt{margin:0 auto;max-width:340px;font-size:15px;line-height:1.75;color:var(--muted)}
 
 /* ---- màn mở thiệp ---- */

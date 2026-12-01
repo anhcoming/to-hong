@@ -369,7 +369,7 @@ ${FLOWERS.map((k) => `<span class="hm-fl hm-fl-${k}" aria-hidden="true"><img src
 .tpl-hoamoc .hm-cover{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;min-height:840px;padding:210px 24px 16px;text-align:center}
 .tpl-hoamoc .hm-fl-top{top:-327px;left:111.5px;width:622.77px;rotate:-.76deg;z-index:-1}
 .tpl-hoamoc .hm-fl-top2{top:5px;left:-83px;width:450px;opacity:.2;scale:-1 1;rotate:142deg;z-index:-1}
-.tpl-hoamoc .hm-pair{position:relative;z-index:1;width:320px;height:440px;margin:0 auto}
+.tpl-hoamoc .hm-pair{position:relative;z-index:1;width:min(320px,100%);height:440px;margin:0 auto}
 .tpl-hoamoc .hm-bar{position:absolute;left:50%;top:170px;z-index:-1;width:100vw;height:48px;transform:translate(-50%,-50%)}
 .tpl-hoamoc .hm-bar img{width:100%;height:100%;object-fit:cover}
 .tpl-hoamoc .hm-p{position:absolute;display:flex;align-items:center;gap:12px}
@@ -383,6 +383,8 @@ ${FLOWERS.map((k) => `<span class="hm-fl hm-fl-${k}" aria-hidden="true"><img src
 .tpl-hoamoc .hm-p2 .hm-who{align-items:flex-end}
 .tpl-hoamoc .hm-who span{font-family:var(--font-body);font-size:12px;line-height:1.5;letter-spacing:.1em;color:var(--hm-role)}
 .tpl-hoamoc .hm-who p{font-family:var(--font-title);font-size:25px;line-height:1.5;white-space:nowrap;color:var(--ink)}
+/* màn hẹp (320px): tên không thò ra mép phải */
+.tpl-hoamoc .hm-p1{max-width:calc(100% - 20px)}.tpl-hoamoc .hm-p2{max-width:calc(100% - 55px)}.tpl-hoamoc .hm-who{min-width:0}.tpl-hoamoc .hm-who p{overflow-wrap:anywhere}
 
 /* ---- thông tin lễ cưới ---- */
 .tpl-hoamoc .hm-h-first{margin:40px 0 24px;padding:0 16px}

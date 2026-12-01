@@ -41,4 +41,12 @@ for (const id of mhIds) {
     }
   }
 }
+// lời mời tự đặt thay vào chữ mẫu: là chữ của thiệp (mh-bd) → dài hơn chữ mẫu thì đẩy phần dưới, không đè nút
+{
+  let data = cd.normalize({ ...cd.sample(), ...r.templates.mhpasiona.demo });
+  data = cd.normalize(SETS.cuc.apply(JSON.parse(JSON.stringify(data))));
+  const html = r.renderCard({ slug: 'd', template: 'mhpasiona', palette: '', data }, { demo: true, guest: null, wishes: [] }).normalize('NFC');
+  const m = /<div class="mh-t([^"]*)"[^>]*>TRÂN TRỌNG KÍNH MỜI QUÝ KHÁCH/.exec(html);
+  assert.ok(m && /mh-bd/.test(m[1]), 'lời mời dài thay vào chữ mẫu phải có lớp mh-bd');
+}
 console.log(`✓ Mẫu nhập: không lọt chữ / ngày / giờ / tên của bộ mẫu (${mhIds.length} mẫu)`);

@@ -224,7 +224,7 @@ module.exports = {
       if (!html) return '';
       const bg = photoAt(ctx, 3);
       return `
-  <div class="ad-rsvp-wrap">
+  <div class="ad-rsvp-wrap${bg ? '' : ' nobg'}">
     ${bg ? `<div class="ad-rsvp-bg"><img loading="lazy" src="${esc(bg)}" alt=""></div>` : ''}
     ${html}
   </div>`;
@@ -390,6 +390,7 @@ module.exports = {
 .tpl-anhdo .ad-rsvp-bg{height:560px;overflow:hidden}
 .tpl-anhdo .ad-rsvp-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
 .tpl-anhdo .ad-rsvp-wrap .s-rsvp{margin:-220px 20px 0;padding:28px 18px 24px;background:#fff;box-shadow:0 18px 40px -14px rgba(0,0,0,.35)}
+.tpl-anhdo .ad-rsvp-wrap.nobg .s-rsvp{margin-top:24px} /* không có ảnh nền: không kéo khung lên đè khối trên */
 .tpl-anhdo .s-rsvp .ad-h{font-size:22px}
 .tpl-anhdo .form{border:0;padding:0;border-radius:0;background:transparent}
 .tpl-anhdo .form input:not([type=radio]),.tpl-anhdo .form select,.tpl-anhdo .form textarea,.tpl-anhdo .choice label{border-radius:4px;background:#fff}

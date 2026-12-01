@@ -101,7 +101,9 @@
       var t0 = +k.dataset.t0, h0 = +k.dataset.h0;
       k.style.top = (t0 + sh[i]) + 'px';
       var wraps = gs.some(function (g) { var a = +g.dataset.t0; return t0 <= a && t0 + h0 >= a + (+g.dataset.h0 || 20) - 2; });
-      if (!grower(k) && h0 && !sh[i] && wraps && !/(^|\s)mh-(img|icon)(\s|$)/.test(k.className)) k.style.height = (h0 + total) + 'px'; // nền / khung bao trọn các phần nở
+      // ảnh chụp (object-fit:cover) làm nền cho chữ đặt lên: giãn theo được (chỉ cắt thêm khung, không méo) — chữ trắng không bị đẩy ra ngoài ảnh
+      var coverPh = /(^|\s)mh-img(\s|$)/.test(k.className) && (function () { var im = k.tagName === 'IMG' ? k : k.querySelector('img'); return im && getComputedStyle(im).objectFit === 'cover'; })();
+      if (!grower(k) && h0 && !sh[i] && wraps && (coverPh || !/(^|\s)mh-(img|icon)(\s|$)/.test(k.className))) k.style.height = (h0 + total) + 'px'; // nền / khung bao trọn các phần nở
       else if (!grower(k) && h0 && !sh[i]) k.style.height = h0 + 'px';
     });
     var h0p = +par.dataset.h0, grew = false;
@@ -132,7 +134,12 @@
       c.querySelectorAll('.mh-bd').forEach(function (el) {
         if (el.dataset.e0 === undefined) el.dataset.e0 = el.style.left + '|' + el.style.width;
         var o = el.dataset.e0.split('|'); el.style.left = o[0]; el.style.width = o[1];
-        if (!el.style.width || el.classList.contains('mh-name') || !el.parentElement.classList.contains('mh-s')) return; // tên đôi: fitNames lo; ô trong khung con: toạ độ theo khung con
+        if (!el.style.width || el.classList.contains('mh-name')) return; // tên đôi: fitNames lo
+        if (!el.parentElement.classList.contains('mh-s')) { // ô trong khung con: toạ độ theo khung con → chỉ thu bớt bề ngang phần thò ra mép phải màn hình
+          var cr = c.getBoundingClientRect(), er = el.getBoundingClientRect(), k = er.width / (el.offsetWidth || 1), over = er.right - (cr.right - 8 * k);
+          if (over > 0.5 && k > 0 && el.offsetWidth - over / k >= 60) el.style.width = (el.offsetWidth - over / k) + 'px';
+          return;
+        }
         var x = num(el.style.left), w = el.offsetWidth, x2 = Math.max(x, 8), r2 = Math.min(x + w, W - 8);
         if (x2 === x && r2 === x + w) return;
         if (r2 - x2 < 60) return;
@@ -140,7 +147,20 @@
       });
     });
   }
-  function fixAll() { try { fitPops(); padEdges(); fitNames(); relayoutAll(); } catch (e) { /* bỏ qua */ } }
+  // màn hẹp (320px): cả khung thu nhỏ theo màn → chữ nhỏ của bản gốc (9–10px) còn dưới 8px, khó đọc → nâng lên tối thiểu 8px
+  function minFont() {
+    document.querySelectorAll('.mh-canvas').forEach(function (c) {
+      var k = parseFloat(c.style.zoom) || 1;
+      c.querySelectorAll('.mh-t').forEach(function (el) {
+        if (el.dataset.fs0 === undefined) el.dataset.fs0 = el.style.fontSize || '';
+        el.style.fontSize = el.dataset.fs0;
+        if (k >= 1 || el.textContent.trim().length < 3) return;
+        var fs = parseFloat(getComputedStyle(el).fontSize) || 14;
+        if (fs * k < 8) el.style.fontSize = (8 / k).toFixed(1) + 'px';
+      });
+    });
+  }
+  function fixAll() { try { minFont(); fitPops(); padEdges(); fitNames(); relayoutAll(); } catch (e) { /* bỏ qua */ } }
   var later = function () { setTimeout(fixAll, 30); };
   later();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);

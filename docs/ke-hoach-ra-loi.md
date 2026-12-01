@@ -222,8 +222,34 @@ Android Chrome, iPhone Safari, trình duyệt trong Zalo, trong Facebook: bàn p
 | 1 — Môi trường thử riêng | ✅ dùng `npm test` (máy chủ + dữ liệu tạm) và máy chủ thử `thiep-thu` (cổng 3220, dữ liệu trống) |
 | 2 — Lỗi Mức 1 + 4 quyết định | ✅ v1.52–v1.54 (xem bảng trên) |
 | 3a — Kiểm "chữ mẫu lọt / dữ liệu mất" | ✅ v1.55 — 20 mẫu nhập hết lọt tên / ngày / giờ / đoạn giới thiệu của bộ mẫu |
-| 3b — Thêm bộ dữ liệu, cỡ màn hình, phép đo | ⏳ tiếp theo |
+| 3b — Thêm bộ dữ liệu, cỡ màn hình, phép đo | ✅ v1.56 (chi tiết dưới) |
 | 4–9 | ⏳ |
+
+### Kết quả 3b (01/12/2026)
+- **Bộ dữ liệu mới** (lib/kiemtra.js): `cuc` (tên 40 ký tự, bố mẹ 80, nơi tổ chức 120, địa chỉ 200, 6 lễ có lễ khác ngày, câu chuyện 1500), `khongdau` (không dấu + emoji), `khonganh` (không ảnh, 1 lễ), `du24` (24 ảnh lẫn tỉ lệ), `tat` / `bat` (tắt / bật mọi khối).
+- **Phép đo mới** (trang /kiem-tra): chữ quá nhỏ (dưới 7,5px lỗi, dưới 9px cảnh báo), nút quá nhỏ để bấm (dưới 28px), tương phản chữ/nền thấp (lấy đúng thứ nằm dưới chữ, bỏ qua nền ảnh), nút / ô nhập bị phần tử khác che (bấm không trúng).
+- **Lọc qua URL**: `?bo=cuc,tat` `?co=320,768,1280` `?mau=mh` (tiền tố mẫu) `?sua=1` (chế độ trình sửa) `&tu-chay=1`.
+- **Đã quét**: 6 bộ mới × 49 mẫu ở 360px; dai/thieu/anh ở 320, 360, 412px; dai/cuc ở 768 và 1280px; chế độ trình sửa dai/cuc ở 360px.
+- **Đã sửa**:
+  - nau, naudam, tim, xanhla: tên rất dài bị thu còn dưới 7px. Nay thu tối đa 55%, quá nữa thì xuống dòng.
+  - anhdo: không có ảnh thì khung "Xác nhận tham dự" bị kéo lên đè phần lời mời và đồng hồ đếm ngược.
+  - saovang: dòng "from …" và hashtag tên dài bị cắt / quá nhỏ. Nay xuống dòng.
+  - Mẫu nhập:
+    - lời mời tự đặt thay vào chữ mẫu không đẩy phần dưới, đè nút (mhradiant, mhda05, mhna01…). Nay đánh dấu là chữ của thiệp.
+    - ô trong khung con tràn mép phải (mhtd03). Nay thu bề ngang.
+    - ảnh chụp làm nền cho chữ giờ giãn theo chữ nở ra, để chữ trắng không bị đẩy ra nền trắng (mhmn01).
+    - ở 320px chữ thu dưới 8px. Nay nâng lên tối thiểu 8px (mhredflow).
+  - Màn 320px:
+    - phongdo: chữ "INVITATION" tràn, mã QR mừng cưới bị méo. Mọi mẫu nay giữ QR vuông (`object-fit:contain`).
+    - nau, xanhla: dòng âm lịch.
+    - thanhdiep, hoamoc: tên chú rể / cô dâu tràn mép.
+  - Màn mở thiệp đang mờ dần không còn chặn chạm.
+- **Báo nhầm đã loại khỏi máy quét**: nút nhạc "bị che" (đo lúc phong bì còn đang mở), số năm mờ trang trí, nền là hình cắt / ::before.
+- **Còn lại, có chủ ý**: catdan "Xé băng keo" nằm đè chữ viết tắt trên bìa (thiết kế).
+- **Còn lại, chưa sửa**:
+  - mhds03 với 6 lễ và địa chỉ 120 ký tự: khối lịch trình nở ra chạm chữ trang trí "W.E.L.C.O.M.E" treo từ khối khác. Chỉ gặp với dữ liệu cực dài.
+  - Nhiều mẫu nhập có số ô lễ cố định nên lễ thứ 5–6 không hiện (cảnh báo "thiếu" của bộ `cuc`). Chuyển sang giai đoạn 5: cần quyết hiện thêm hay báo người dùng.
+- Cảnh báo "mờ" (tương phản) cần mắt người xác nhận: nền vẽ bằng clip-path / SVG đo không được.
 
 ## Phần 5 — Cần anh quyết trước
 1. Thành viên được mời vào sổ tay được làm gì với thiệp (chỉ xem / sửa / đặt hàng / xoá)?
