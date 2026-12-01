@@ -1258,7 +1258,7 @@ route('POST', '/api/public/:slug/rsvp', async (req, res, ctx) => {
   const name = str(b.name, 80);
   if (!name) throw httpError(400, 'Bạn nhập tên giúp mình nhé');
   const r = {
-    name, attending: b.attending === 'no' ? 'no' : 'yes', count: Math.min(10, Math.max(1, parseInt(b.count, 10) || 1)),
+    name, attending: b.attending === 'no' ? 'no' : 'yes', count: b.attending === 'no' ? 0 : Math.min(10, Math.max(1, parseInt(b.count, 10) || 1)), // không đến: không tính số người
     side: b.side === 'gai' ? 'gai' : 'trai', note: str(b.note, 200),
   };
   // ghi ngược vào danh sách khách của sổ tay: khớp link riêng → khớp tên → thêm khách mới

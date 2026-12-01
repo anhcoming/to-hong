@@ -415,3 +415,13 @@
     window.addEventListener('scroll', up, { passive: true }); up();
   }
 })();
+
+// link "Đăng nhập" không ghi trang quay về: đăng nhập xong quay lại đúng trang đang xem (trang chủ: về Đám cưới của tôi)
+if (!window.__loginNext) {
+  window.__loginNext = 1;
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href="/dang-nhap"]');
+    if (!a || location.pathname === '/' || location.pathname === '/dang-nhap') return;
+    a.href = '/dang-nhap?next=' + encodeURIComponent(location.pathname + location.search);
+  }, true);
+}

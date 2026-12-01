@@ -41,7 +41,7 @@ const PAY_CSS = `<style>
 .qrbox .qx{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(255,250,250,.82);backdrop-filter:blur(2px);text-align:center;padding:12px}
 .qrbox.exp img{filter:blur(4px) grayscale(1);opacity:.5}.qrbox.exp .scan{display:none}.qrbox.exp .qx{display:flex}
 .qrbox.ld img{opacity:.25}.qrbox.ld .scan{display:none}.qrbox.ld .qx{display:flex}
-.qrbox .qx b{font-size:15px;color:var(--ink,#1f1a1b)}
+.qrbox .qx b{font-size:15px;color:#1f1a1b} /* lớp phủ luôn sáng (trên nền trắng của mã QR): chữ luôn tối, kể cả nền tối */
 .qrbox .qx .ring{width:38px;height:38px;border-radius:50%;border:4px solid var(--primary-soft,#fff0f2);border-top-color:var(--primary,#d6455d);animation:paySpin .9s linear infinite}
 .qrt{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)}
 .qrt i{width:8px;height:8px;border-radius:50%;background:#2f7d5b;box-shadow:0 0 0 0 rgba(47,125,91,.5);animation:qrPulse 1.6s infinite}
@@ -53,6 +53,7 @@ const PAY_CSS = `<style>
 .cp-err:not([hidden])+p{margin-top:4px}.pay-cp::placeholder{text-transform:none;font-size:14px}
 .pay-short{display:grid;gap:4px;margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#fff6e0;color:#6b4e00;font-size:13.5px;line-height:1.5;text-align:left}
 .pay-short>b{font-size:15px;color:#8a5a00}
+[data-theme="dark"] .pay-short,[data-theme="dark"] .pay-save{background:#3a3020;color:#f3dc9a}[data-theme="dark"] .pay-short>b{color:#ffd166}
 .pay-opt .ck{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);margin-top:1px;box-sizing:border-box;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800}
 .pay-opt.on .ck{background:var(--primary);border-color:var(--primary)}
 .pay-opt.have{cursor:default;opacity:.75;background:var(--bg,#faf6f6);border-color:var(--line)}.pay-opt.have .ck{background:#bdb2b4;border-color:#bdb2b4}

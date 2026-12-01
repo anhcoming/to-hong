@@ -508,3 +508,19 @@ window.renderTopbar = async function (active) {
 
 // bộ chọn ngày / giờ theo giao diện Cưới Nha (máy có chuột) cho mọi ô ngày, giờ trên các trang dùng common.js
 (function () { const s = document.createElement('script'); s.src = '/js/pickers.js'; s.defer = true; document.head.appendChild(s); })();
+
+// link "Đăng nhập" không ghi trang quay về: đăng nhập xong quay lại đúng trang đang xem (trang chủ: về Đám cưới của tôi)
+if (!window.__loginNext) {
+  window.__loginNext = 1;
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href="/dang-nhap"]');
+    if (!a || location.pathname === '/' || location.pathname === '/dang-nhap') return;
+    a.href = '/dang-nhap?next=' + encodeURIComponent(location.pathname + location.search);
+  }, true);
+}
+
+// lỗi gọi API mà trang không tự bắt (mất mạng khi xoá việc, sửa khoản chi, đổi link mời…): báo cho người dùng thay vì im lặng
+window.addEventListener('unhandledrejection', function (e) {
+  var r = e.reason;
+  if (r && (r.network || r.timeout || r.status) && r.status !== 401 && window.toast) { toast(r.message, true); e.preventDefault(); }
+});

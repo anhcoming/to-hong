@@ -213,13 +213,35 @@
   // ----- album ảnh -----
   var lb = $('#lightbox');
   try { if (window.top !== window) document.documentElement.classList.add('in-frame'); } catch (e) {} // nằm trong khung xem mẫu: tránh nút ✕ của khung
+  // xem ảnh to: ‹ › (và phím ← →, vuốt ngang) chuyển ảnh, Esc / bấm nền / ✕ để đóng
+  var lbI = 0, lbList = (C.photos || []).filter(Boolean);
+  function lbShow(i) { if (!lbList.length) return; lbI = (i + lbList.length) % lbList.length; $('img', lb).src = lbList[lbI]; lb.hidden = false; }
+  if (lb && lbList.length > 1) {
+    lb.insertAdjacentHTML('beforeend', '<button class="lb-nav lb-p" aria-label="Ảnh trước">‹</button><button class="lb-nav lb-n" aria-label="Ảnh sau">›</button>');
+  }
   $$('.ph').forEach(function (b) {
     b.addEventListener('click', function () {
-      $('img', lb).src = C.photos[+b.getAttribute('data-i')];
-      lb.hidden = false;
+      var u = C.photos[+b.getAttribute('data-i')], k = lbList.indexOf(u);
+      lbShow(k >= 0 ? k : 0);
     });
   });
-  if (lb) lb.addEventListener('click', function () { lb.hidden = true; });
+  if (lb) {
+    lb.addEventListener('click', function (e) {
+      if (e.target.closest('.lb-p')) return lbShow(lbI - 1);
+      if (e.target.closest('.lb-n')) return lbShow(lbI + 1);
+      if (e.target.tagName === 'IMG' && lbList.length > 1) return lbShow(lbI + 1); // chạm ảnh: ảnh sau
+      lb.hidden = true;
+    });
+    document.addEventListener('keydown', function (e) {
+      if (lb.hidden) return;
+      if (e.key === 'Escape') lb.hidden = true;
+      else if (e.key === 'ArrowLeft') lbShow(lbI - 1);
+      else if (e.key === 'ArrowRight') lbShow(lbI + 1);
+    });
+    var sx = null;
+    lb.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', function (e) { if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) { e.preventDefault(); lbShow(lbI + (dx < 0 ? 1 : -1)); } });
+  }
 
   // ----- mừng cưới: bấm mã QR → bảng mã to, Lưu mã QR, chuyển khoản bằng app ngân hàng (link VietQR, như Zalo) -----
   var QR_APPS = [['mb', 'MB Bank'], ['vcb', 'Vietcombank'], ['tcb', 'Techcombank'], ['bidv', 'BIDV'], ['icb', 'VietinBank'], ['vba', 'Agribank'], ['vpb', 'VPBank'], ['acb', 'ACB']];
@@ -321,6 +343,15 @@
 
   var rf = $('#rsvpForm');
   if (rf) reopenOnEdit(rf);
+  // chọn "không đến": ẩn ô số người (máy chủ cũng không tính số người)
+  if (rf) {
+    var syncCount = function () {
+      var no = rf.querySelector('input[name="attending"][value="no"]:checked') || (rf.querySelector('select[name="attending"]') || {}).value === 'no';
+      var sel = rf.querySelector('select[name="count"]'); if (!sel) return;
+      var box = sel.closest('label') || sel; box.style.display = no ? 'none' : '';
+    };
+    rf.addEventListener('change', syncCount); syncCount();
+  }
   if (rf) rf.addEventListener('submit', function (e) {
     e.preventDefault();
     var msg = $('.form-msg', rf);

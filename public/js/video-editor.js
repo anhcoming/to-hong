@@ -558,7 +558,7 @@ function renderHeader() {
   // đã chốt hẳn (trả tiền là chốt): ẩn mọi chỗ chỉnh — cột Mẫu / Nhạc, bảng bên, thanh cảnh; chỉ còn xem, chia sẻ, tải MP4
   const lay = $('#layout'); if (lay) lay.classList.toggle('final', vFinal());
   $('#ttl').textContent = video.event.kind + ' · ' + ([card.data.groom.name, card.data.bride.name].filter(Boolean).join(' & ') || card.title);
-  backTo($('#back'), '/sua/' + CARD_ID);
+  backTo($('#back'), card.guest ? '/slide-cuoi' : '/thiep-cua-toi'); // như màn LED: không có trang trước thì về Đám cưới của tôi
   if (!s || !s.created) return;
   // tình trạng: dòng chữ nhỏ cạnh "Đã lưu" (không chiếm chỗ trên thanh)
   const chip = $('#chip');
@@ -1075,7 +1075,7 @@ function start() {
       return start();
     } catch (e) { toast(e.message, true); }
   }
-  backTo($('#back'), '/sua/' + CARD_ID);
+  backTo($('#back'), card.guest ? '/slide-cuoi' : '/thiep-cua-toi'); // như màn LED: không có trang trước thì về Đám cưới của tôi
   $('#introBox').innerHTML = `<div class="intro panel">
     <p style="font-size:44px;margin:0">🎬</p>
     <h2 style="font-family:var(--serif);margin:8px 0">Slide cưới · màn hình dạm ngõ chiếu TV</h2>

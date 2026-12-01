@@ -514,7 +514,8 @@ window.newCard = function () {
     const { card } = await api('/api/cards', { method: 'POST', body: { template: 'dodam' } });
     return (location.href = `/${want}/${card.id}${mau}`);
   }
-  load().catch(e => toast(e.message, true));
+  const boot = () => load().catch((e) => { const el = $('#list'); if (el) { el.innerHTML = '<div class="pageload bad" style="padding:28px;text-align:center"><p>' + (e.network || e.timeout ? 'Mạng chập chờn, chưa tải được danh sách.' : esc(e.message)) + '</p><button class="btn" id="reLoad">Thử lại</button></div>'; $('#reLoad').onclick = () => { el.innerHTML = '<div class="skeleton" style="height:150px"></div>'; boot(); }; } else toast(e.message, true); }); // trước: lỗi mạng để khung xám treo mãi
+  boot();
 })();
 </script>
 </body>

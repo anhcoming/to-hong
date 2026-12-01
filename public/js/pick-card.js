@@ -14,7 +14,11 @@
     + '.pk-o:hover{box-shadow:0 0 0 2px #d6455d;background:#fff7f8}'
     + '.pk-o i{flex:none;width:42px;height:56px;border-radius:8px;background:#f3e6e8 center top/cover;display:grid;place-items:center;font-style:normal;font-weight:800;color:#d6455d;font-size:20px}'
     + '.pk-o b{display:block;font-size:14px}.pk-o small{display:block;color:#7a6e70;font-size:12px;margin-top:2px;line-height:1.4}'
-    + '.pk-o .ok{color:#1f8a5b;font-weight:700}';
+    + '.pk-o .ok{color:#1f8a5b;font-weight:700}'
+    // nền tối (trang đang ở chế độ tối): bảng không trắng chói
+    + '[data-theme="dark"] .pk{background:#1f191b;color:#f5ece6}[data-theme="dark"] .pk p,[data-theme="dark"] .pk-o small{color:#b3a5a0}'
+    + '[data-theme="dark"] .pk-x{background:#342a2d;color:#b3a5a0}[data-theme="dark"] .pk-o{background:#1f191b;box-shadow:0 0 0 1px #342a2d}'
+    + '[data-theme="dark"] .pk-o:hover{background:#3a1f26}[data-theme="dark"] .pk-o i{background-color:#342a2d}[data-theme="dark"] .pk-o .ok{color:#5fd39a}';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function post(body) {
     return fetch('/api/cards', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body) })
