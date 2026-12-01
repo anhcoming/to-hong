@@ -183,6 +183,8 @@
     nodes.forEach(function (n) {
       var p = n.parentElement;
       if (!p || p.closest('[data-ce-key]')) return;
+      // mẫu nhập: chỉ ô có chữ của thiệp (mh-bd) mới sửa được; chữ viết cứng trùng chữ (vd "10:00", "Lễ Thành Hôn" của timeline mẫu) thì không
+      var mt = p.closest('.mh-t'); if (mt && !mt.classList.contains('mh-bd')) return;
       var text = n.nodeValue, rs = rangesIn(text);
       if (rs.length) {
         // cả đoạn chữ của thẻ chính là một giá trị → đánh dấu luôn thẻ đó (viền đẹp hơn)
@@ -329,6 +331,7 @@
         return mm ? +mm[1] !== i || (k.textContent || '').indexOf('+ Thêm lễ') >= 0 : k.dataset.ceKey !== 'time';
       }) || !!p.querySelector(STOP);
     };
+    var allRuns = [];
     Object.keys(byEv).forEach(function (k) {
       var i = +k, runs = [];
       byEv[k].forEach(function (el) {
@@ -349,20 +352,35 @@
       });
       // bỏ khối nằm trong khối lớn hơn của cùng lễ
       runs = runs.filter(function (r) { return !runs.some(function (o) { return o !== r && o.els.some(function (x) { return x !== r.C && x.contains(r.C) || x === r.C; }); }); });
-      var f = FIELDS.filter(function (x) { return x[0] === 'events.' + i + '.name' && x[2] !== 1; })[0];
-      runs.forEach(function (r) {
-        var host = r.els.length === 1 ? r.els[0] : r.C;
-        if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
-        var o = document.createElement('button');
-        o.type = 'button'; o.className = 'ce-ev'; o.dataset.ceKey = 'events.' + i + '.time';
-        o.title = 'Sửa ' + (f ? f[1] : 'lễ');
-        o.innerHTML = '<b>✎ Sửa ' + (f ? String(f[1]).replace(/[<>&]/g, '') : 'ngày giờ') + '</b>';
-        host.appendChild(o);
-        r.els.forEach(function (x) { x.classList.add('ce-evbox'); x._ceEv = o; });
-        evBoxes.push({ o: o, host: host, els: r.els });
+      runs.forEach(function (r) { allRuns.push({ i: i, C: r.C, els: r.els }); });
+    });
+    // Nhiều lễ nằm chung một khối cha (timeline của mẫu nhập: mọi ô đặt rời trong cùng một khối) → các khung từng lễ chồng
+    // lên nhau, nhãn "✎ Sửa <lễ>" đè nhau. Gộp thành một khung "✎ Sửa lịch trình" mở bảng sửa cả lịch trình.
+    var byC = [];
+    allRuns.forEach(function (r) { var g = byC.filter(function (x) { return x.C === r.C; })[0]; if (!g) byC.push(g = { C: r.C, runs: [] }); g.runs.push(r); });
+    byC.forEach(function (g) {
+      var evs = {}; g.runs.forEach(function (r) { evs[r.i] = 1; });
+      if (Object.keys(evs).length >= 2) {
+        var els = []; g.runs.forEach(function (r) { r.els.forEach(function (x) { if (els.indexOf(x) < 0) els.push(x); }); });
+        addEvBox(g.C, els, 'events.all', 'Sửa lịch trình');
+        return;
+      }
+      g.runs.forEach(function (r) {
+        var f = FIELDS.filter(function (x) { return x[0] === 'events.' + r.i + '.name' && x[2] !== 1; })[0];
+        addEvBox(r.els.length === 1 ? r.els[0] : r.C, r.els, 'events.' + r.i + '.time', 'Sửa ' + (f ? f[1] : 'lễ'), f ? null : 'Sửa ngày giờ');
       });
     });
     layoutEvents();
+  }
+  function addEvBox(host, els, key, title, label) {
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    var o = document.createElement('button');
+    o.type = 'button'; o.className = 'ce-ev'; o.dataset.ceKey = key;
+    o.title = title;
+    o.innerHTML = '<b>✎ ' + String(label || title).replace(/[<>&]/g, '') + '</b>';
+    host.appendChild(o);
+    els.forEach(function (x) { x.classList.add('ce-evbox'); x._ceEv = o; });
+    evBoxes.push({ o: o, host: host, els: els });
   }
   // khung phủ đúng vùng các phần tử của khối (tính lại khi chữ / ảnh / cỡ màn hình đổi)
   function layoutEvents() {

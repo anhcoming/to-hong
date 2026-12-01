@@ -257,9 +257,9 @@ async function call(who, method, url, body, extra = {}) {
   assert.equal(r.status, 200, 'kích hoạt xong: link chiếu mở được');
   assert.ok(!r.text.includes('Tuấn <script>'), 'tên trong video phải được escape');
   assert.match(r.text, /"trial":false/);
+  // đã chiếu thật (đã chốt): "Khôi phục mặc định" bị chặn như mọi lần sửa khác (trước đây vẫn ghi đè chữ của slide đã chốt)
   r = await call('u', 'POST', `/api/cards/${id}/video/reset`);
-  assert.equal(r.json.card.videoConfig.scenes[0].lines[0].text, '{le}');
-  assert.equal(r.json.card.videoConfig.template, 'dao', 'khôi phục chữ giữ nguyên mẫu');
+  assert.equal(r.status, 409, 'slide đã chốt: không khôi phục mặc định được');
 
   // xuất MP4 thật (cần ffmpeg)
   const { execFileSync } = require('child_process');

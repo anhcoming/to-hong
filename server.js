@@ -525,14 +525,17 @@ route('POST', '/api/cards', async (req, res, ctx) => {
 // Bấm "Tạo màn LED" / "Dùng mẫu" video: chuyển thẳng tới trình sửa (máy chủ chọn thiệp gần nhất, chưa có thì tạo),
 // không ghé trang "Thiệp của tôi" rồi mới nhảy tiếp. Chưa đăng nhập thì đăng nhập xong quay lại đúng link này.
 // /tao-led?palette=&effect=  → /sua-led/<thiệp>?palette=&effect=      /tao-video?mau=<mẫu> → /sua-video/<thiệp>?mau=<mẫu>
-const nameQ = (ctx) => ({ groom: ctx.query.get('groom') || '', bride: ctx.query.get('bride') || '', date: ctx.query.get('date') || '' });
+// tên + ngày trên link chỉ nhận khi bấm từ chính trang web (hoặc gõ thẳng link); link từ trang khác (Sec-Fetch-Site: cross-site /
+// same-site) bỏ qua tên, vẫn mở trình sửa — kẻo một link độc đổi được tên thiệp của người đang đăng nhập
+const ownNav = (req) => { const s = req.headers['sec-fetch-site']; return !s || s === 'same-origin' || s === 'none'; };
+const nameQ = (ctx, req) => (req && !ownNav(req) ? { groom: '', bride: '', date: '' } : { groom: ctx.query.get('groom') || '', bride: ctx.query.get('bride') || '', date: ctx.query.get('date') || '' });
 for (const [path, to, keep] of [['/tao-led', 'sua-led', ['palette', 'effect']], ['/tao-video', 'sua-video', ['mau']]]) {
   route('GET', path, async (req, res, ctx) => {
     const q = new URLSearchParams();
     keep.forEach((k) => { const v = String(ctx.query.get(k) || '').slice(0, 40); if (/^[\w-]+$/.test(v)) q.set(k, v); });
     const qs = q.toString() ? '?' + q : '';
     if (!ctx.user && to === 'sua-led') { // màn LED: khách chưa đăng nhập sửa + xem trước trên bản nháp; lấy link chiếu mới cần đăng nhập
-      const card = ensureGuestCard(res, ctx, { keepTemplate: true, ...nameQ(ctx) });
+      const card = ensureGuestCard(res, ctx, { keepTemplate: true, ...nameQ(ctx, req) });
       q.set('tao', '1');
       return redirect(res, `/${to}/${card.id}?${q}`, res.getHeader('Set-Cookie'));
     }
@@ -540,7 +543,7 @@ for (const [path, to, keep] of [['/tao-led', 'sua-led', ['palette', 'effect']], 
     const user = ctx.user, w = Wd.ensure(user);
     const card = db.cards.filter((c) => c.userId === user.id || c.weddingId === w.id).sort((a, b) => b.updatedAt - a.updatedAt)[0]
       || newCard(user, { template: 'dodam' });
-    fillNames(card, nameQ(ctx)); // tên đôi + ngày khách gõ lúc xem mẫu → ghi vào thiệp (thay tên cũ nếu chưa chốt)
+    fillNames(card, nameQ(ctx, req)); // tên đôi + ngày khách gõ lúc xem mẫu → ghi vào thiệp (thay tên cũ nếu chưa chốt)
     if (to === 'sua-led') q.set('tao', '1'); // trình sửa LED tự bật màn LED, khỏi bấm thêm nút "Tạo màn LED từ thiệp này"
     redirect(res, `/${to}/${card.id}?${q}`);
   });
@@ -1111,6 +1114,10 @@ route('POST', '/api/pay/sepay', async (req, res, ctx) => {
   else if (o.status === 'paid' || productPaid(o)) {
     result = 'already-paid';
     o.bankNote = `Nhận thêm ${money(amount)} khi đơn đã thanh toán — cần hoàn tiền`;
+  } else if (o.status === 'cancelled') {
+    // đơn quản trị đã huỷ (giá / món có thể đã khác): không tự kích hoạt; quản trị xem rồi xác nhận tay hoặc hoàn tiền
+    result = 'cancelled';
+    o.bankNote = `Nhận ${money(amount)} vào đơn đã huỷ — cần xem: kích hoạt tay hoặc hoàn tiền`;
   } else {
     // khách chuyển thiếu rồi chuyển bù: cộng các lần chuyển trước của cùng đơn, đủ tiền thì kích hoạt
     const before = db.bankTxns.filter((x) => x.order === o.code && x.result === 'underpaid').reduce((n, x) => n + x.amount, 0);
@@ -1127,7 +1134,12 @@ route('POST', '/api/pay/sepay', async (req, res, ctx) => {
     }
   }
   db.bankTxns.push({ id: txnId, amount, content: str(t.content || '', 300), at: Date.now(), order: o ? o.code : null, result });
-  if (db.bankTxns.length > 2000) db.bankTxns.splice(0, db.bankTxns.length - 2000);
+  if (db.bankTxns.length > 2000) {
+    const open = new Set(db.orders.filter((x) => x.status === 'pending').map((x) => x.code));
+    const keep = (x) => x.result === 'underpaid' && open.has(x.order); // lần chuyển thiếu của đơn còn chờ: cần để cộng lần chuyển bù
+    const cut = db.bankTxns.length - 2000; let n = 0;
+    db.bankTxns = db.bankTxns.filter((x) => (n < cut && !keep(x) ? (n++, false) : true));
+  }
   save();
   json(res, 200, { success: true, result });
 });
@@ -1534,6 +1546,7 @@ route('GET', '/video/:slug', async (req, res, ctx) => {
 route('POST', '/api/cards/:id/video/reset', async (req, res, ctx) => {
   const card = ownedCard(ctx, ctx.params.id);
   if (!card.video) throw httpError(400, 'Hãy tạo video trước');
+  if (isFinal(card.video)) throw httpError(409, LOCKED.video); // đã chốt: như mọi lần sửa khác
   card.video.scenes = videoLib.defaultScenes();
   card.updatedAt = Date.now();
   save();

@@ -484,7 +484,7 @@ async function deleteCards(list) {
       + '<br><br>Khách mời trong sổ tay cưới được giữ lại.',
     run: async () => {
       const r = await api('/api/admin/cards/delete', { method: 'POST', body: list ? { ids: list.map((c) => c.id) } : { all: true, confirm: 'XOÁ' } });
-      toast(`Đã xoá ${r.deleted} thiệp` + (r.orders ? ` và ${r.orders} đơn chưa thanh toán` : ''));
+      toast(`Đã xoá ${r.deleted} thiệp` + (r.orders ? ` và ${r.orders} đơn chưa thanh toán` : '') + (r.skipped ? ` · giữ lại ${r.skipped} thiệp đã thanh toán (huỷ kích hoạt trước nếu thật sự muốn xoá)` : ''));
       closeDrawer(); refresh();
     },
   });
