@@ -2039,6 +2039,13 @@ function outline(list) {
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || !e.data.ce) return;
   const m = e.data;
+  // khung xem trước rơi vào máy chủ không giữ bản nháp (Vercel nhiều máy): gửi lại bản nháp, nhận trang đã dựng, ghi thẳng vào khung
+  if (m.type === 'draft-miss') {
+    const fr = e.source;
+    api(`/api/cards/${CARD_ID}/draft`, { method: 'POST', body: { data: card.data, title: card.title, template: card.template, palette: card.palette, render: true, edit: /[?&]edit=1/.test(fr.location.search) }, quiet: true })
+      .then((r) => { if (r && r.html) { const doc = fr.document; doc.open(); doc.write(r.html); doc.close(); } }).catch(() => {});
+    return;
+  }
   if (m.type === 'ready') {
     Object.keys(localPhotos).forEach((k) => showLocalPhoto(e.source, k)); // thiệp vẽ lại khi ảnh còn đang tải → giữ ảnh tạm
     if (stWant && ST_SEL[stWant]) { const sel = ST_SEL[stWant]; setTimeout(() => { try { e.source.postMessage({ ceSel: sel }, location.origin); } catch (er) { /* bỏ qua */ } }, 300); }

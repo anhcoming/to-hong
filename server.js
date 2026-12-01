@@ -768,7 +768,14 @@ route('POST', '/api/cards/:id/draft', async (req, res, ctx) => {
   const d = { data: b.data ? cd.normalize(b.data) : card.data, template, palette, title: b.title !== undefined ? str(b.title, 60) || card.title : card.title, at: Date.now() };
   DRAFTS.set(card.id, d);
   if (DRAFTS.size > 500) { const old = Date.now() - 6 * 36e5; for (const [k, v] of DRAFTS) if (v.at < old) DRAFTS.delete(k); }
-  json(res, 200, { card: { ...cardFull(card), template: d.template, palette: d.palette, title: d.title } });
+  // b.render: trả luôn trang thiệp dựng theo bản nháp (khung xem trước rơi vào máy chủ không có bản nháp — trình sửa ghi thẳng vào khung)
+  let page;
+  if (b.render) {
+    const view = { ...card, data: d.data, template: d.template, palette: d.palette, title: d.title };
+    const wishes = db.wishes.filter((w) => w.cardId === card.id && !w.hidden).sort((a, c) => c.createdAt - a.createdAt).slice(0, 200);
+    page = renderCard(view, { guest: null, wishes, preview: true, edit: !!b.edit, trial: !cardState(card).paid, baseUrl: BASE_URL });
+  }
+  json(res, 200, { card: { ...cardFull(card), template: d.template, palette: d.palette, title: d.title }, html: page });
 });
 
 route('POST', '/api/cards/:id/publish', async (req, res, ctx) => {
@@ -1083,7 +1090,8 @@ const firstOrderPct = (userId) => (config.firstOrderPercent > 0 && userId && !db
 // (khách tạo nhiều đơn chờ cùng giữ một mã 1 lượt hay cùng hưởng 10% đơn đầu thì chỉ đơn trả trước được giảm)
 function dueNow(o) {
   let due = o.amount;
-  if (o.coupon && o.discount) { try { discounts.check(o.coupon, o.product, o.id); } catch (e) { due += o.discount; } }
+  // mã đã kiểm lúc đặt đơn: hết hạn trong lúc khách đang chuyển khoản vẫn giữ giá đã báo; chỉ thu lại khi mã bị tắt / hết lượt (dùng ở đơn khác)
+  if (o.coupon && o.discount) { try { discounts.check(o.coupon, o.product, o.id); } catch (e) { if (!/hết hạn/.test(e.message || '')) due += o.discount; } }
   if (o.firstOff && !firstOrderPct(o.userId)) due += o.firstOff;
   return due;
 }
@@ -1171,7 +1179,7 @@ route('POST', '/api/pay/sepay', async (req, res, ctx) => {
       o.bankNote = `Nhận ${money(total)}${before ? ` (${money(before)} + ${money(amount)})` : ''}, thiếu ${money(due - total)}${due > o.amount ? ' (ưu đãi / mã giảm giá đã dùng ở đơn khác)' : ''}`;
     } else {
       result = 'paid';
-      o.bankNote = total > o.amount ? `Nhận ${money(total)}, thừa ${money(total - o.amount)}` : before ? `Nhận đủ sau nhiều lần chuyển (${money(total)})` : o.bankNote;
+      o.bankNote = total > due ? `Nhận ${money(total)}, thừa ${money(total - due)}` : before ? `Nhận đủ sau nhiều lần chuyển (${money(total)})` : o.bankNote;
       if (!o.bankNote) delete o.bankNote;
       markPaid(o, 'sepay');
     }
@@ -1336,7 +1344,10 @@ async function showCard(req, res, ctx) {
   const edit = preview && ctx.query.get('edit') === '1'; // khung sửa trực tiếp trong trang sửa thiệp (chỉ chủ thiệp)
   const dr = preview && ctx.query.get('draft') === '1' && DRAFTS.get(card.id);
   const view = dr ? { ...card, data: dr.data, template: dr.template, palette: dr.palette, title: dr.title } : card;
-  html(res, 200, renderCard(view, { guest, wishes, preview, edit, trial: !st.paid, baseUrl: BASE_URL }));
+  let out = renderCard(view, { guest, wishes, preview, edit, trial: !st.paid, baseUrl: BASE_URL });
+  // máy chủ này không giữ bản nháp (Vercel: bản nháp nằm ở máy khác) → báo trình sửa gửi lại bản nháp để dựng (POST …/draft render)
+  if (preview && ctx.query.get('draft') === '1' && !dr) out = out.replace(/<head[^>]*>/i, (m) => m + '<script>try{if(parent!==window)parent.postMessage({ce:1,type:"draft-miss"},location.origin)}catch(e){}</script>');
+  html(res, 200, out);
 }
 route('GET', '/t/:slug', showCard);
 route('GET', '/t/:slug/:code', showCard);

@@ -92,6 +92,24 @@ async function account(who, email) {
   for (let i = 0; i < 2005; i++) db.bankTxns.push({ id: 'x' + i, amount: 1, at: Date.now(), order: null, result: 'unmatched' });
   assert.equal((await pay(o16, o16.amount - 10000)).json.result, 'paid', '#16 lần chuyển bù vẫn cộng với lần chuyển thiếu cũ');
 
+  // #31 mã giảm giá hết hạn trong lúc khách đang chuyển khoản: vẫn giữ giá đã báo; ghi chú thừa tiền so với số phải trả
+  db.discounts = (db.discounts || []).concat([{ code: 'HETHAN', type: 'amount', value: 20000, products: [], expiresAt: '2099-12-31', limit: 0, active: true, createdAt: Date.now() }]);
+  let c31 = await account('e', 'e@test.vn');
+  let o31 = (await call('e', 'POST', `/api/cards/${c31.id}/order`, { product: 'card', coupon: 'HETHAN' })).json.order;
+  assert.ok(o31 && o31.coupon === 'HETHAN', '#31 đơn nhận mã ' + JSON.stringify(o31));
+  db.discounts.find((x) => x.code === 'HETHAN').expiresAt = '2020-01-01'; // mã hết hạn sau khi đặt
+  r = await pay(o31, o31.amount + 5000);
+  assert.equal(r.json.result, 'paid', '#31 mã hết hạn giữa chừng: vẫn đủ tiền');
+  assert.match(db.orders.find((x) => x.code === o31.code).bankNote || '', /thừa 5\.000/, '#31 ghi chú thừa đúng số');
+
+  // #32 xem trước bản nháp trên máy chủ không giữ bản nháp: khung báo "draft-miss", trình sửa gửi lại và nhận trang đã dựng
+  r = await call('e', 'GET', `/t/${c31.slug}?preview=1&draft=1`);
+  assert.ok(/draft-miss/.test(r.text), '#32 máy chủ không có bản nháp: trang báo trình sửa');
+  r = await call('e', 'POST', `/api/cards/${c31.id}/draft`, { data: { ...c31.data, story: 'Bản nháp chưa lưu XYZ' }, render: true });
+  assert.ok(r.json.html && r.json.html.includes('Bản nháp chưa lưu XYZ'), '#32 gửi lại bản nháp: nhận trang dựng theo bản nháp');
+  r = await call('e', 'GET', `/t/${c31.slug}?preview=1&draft=1`);
+  assert.ok(!/draft-miss/.test(r.text) && r.text.includes('Bản nháp chưa lưu XYZ'), '#32 cùng máy chủ: dựng theo bản nháp như cũ');
+
   // #12 thành viên sổ tay: sửa được thiệp của chủ, không xoá / đổi link / tạm ẩn
   let c12 = await account('chu', 'chu@test.vn');
   const inv = (await call('chu', 'GET', '/api/wedding/invite')).json;
