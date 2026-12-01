@@ -186,6 +186,16 @@ Android Chrome, iPhone Safari, trình duyệt trong Zalo, trong Facebook: bàn p
 
 ---
 
+### Tình trạng Mức 1 (cập nhật 01/12/2026)
+| # | Kết quả |
+|---|---|
+| 1, 2, 4, 10, 16 | **Đã sửa** (v1.52) — phép thử `test/muc1.js` trong `npm test` |
+| 5, 6, 9, 15 | **Đã sửa** (v1.53) — thử trên máy chủ thử riêng |
+| 3 | **Không phải lỗi**: chỉ màn đã thanh toán mới chốt tên khi mở thẳng link, và đó đúng là lần chiếu thật; màn chưa thanh toán trả 403, không chốt gì |
+| 11 | **Giữ nguyên có chủ ý**: bản sao lưu cần mật khẩu băm để khôi phục được đăng nhập email; chỉ quản trị tải được |
+| 14 | **Không xảy ra với cấu hình hiện tại** (ưu đãi khách mới 10%, không thể ra đơn 0đ); ghi lại để kiểm khi đổi cấu hình |
+| 7, 8, 12, 13 | **Chờ anh quyết** (Phần 5) |
+
 ## Phần 4 — Thứ tự thực hiện
 
 | Giai đoạn | Nội dung | Kết quả bàn giao |
