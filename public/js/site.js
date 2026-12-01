@@ -22,7 +22,8 @@
   }
   // logo giống trang chủ: chữ viết tay tô gradient, tim nhỏ cuối chữ (CSS .logo .lw / .lh)
   var LOGO = '<span class="lw" data-brand>Cưới Nha</span><svg class="lh" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 28C6.5 21 3 16 3 11.5 3 7.9 5.8 5 9.4 5c2.6 0 4.6 1.4 6.6 3.9C18 6.4 20 5 22.6 5 26.2 5 29 7.9 29 11.5 29 16 25.5 21 16 28z"/></svg>';
-  var MENU = [['/mau-thiep', 'Thiệp cưới', 'tpl'], ['/slide-cuoi', 'Slide cưới', 'slide'], ['/man-hinh-led-dam-cuoi', 'Màn hình LED', 'led'], ['/video-dam-ngo', 'Màn hình dạm ngõ', 'damngo'], ['/so-tay-cuoi', 'Sổ tay cưới', 'planner'], ['/video', 'Video báo hỷ', 'baohy']]; // các chức năng chính
+  // menu máy tính nhóm giống thanh dưới điện thoại (bnav.js): Thiệp · Video cưới (slide, dạm ngõ, báo hỷ — một trang có bộ lọc) · Màn LED · Sổ tay
+  var MENU = [['/mau-thiep', 'Thiệp cưới', ['tpl', 'cards', 'goiy']], ['/slide-cuoi', 'Video cưới', ['slide', 'damngo', 'baohy', 'videos']], ['/man-hinh-led-dam-cuoi', 'Màn hình LED', ['led']], ['/so-tay-cuoi', 'Sổ tay cưới', ['planner']]]; // các chức năng chính
   var page = document.body.getAttribute('data-page') || '';
 
   // Bảng menu điện thoại (trang chủ và các trang giới thiệu): danh sách chức năng + hàng tài khoản.
@@ -81,7 +82,7 @@
   if (nav) {
     nav.className = 'nav' + (document.body.hasAttribute('data-solid') ? ' always' : '');
     nav.innerHTML = '<div class="wrap"><a class="logo" href="/" aria-label="Về trang chủ">' + (page === 'home' ? '' : '<span class="lhome" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19.5z"/></svg></span>') + LOGO + '</a>' +
-      '<nav class="menu">' + MENU.map(function (m) { return '<a href="' + m[0] + '"' + (m[2] === page ? ' class="on"' : '') + '>' + m[1] + '</a>'; }).join('') + '</nav>' +
+      '<nav class="menu">' + MENU.map(function (m) { return '<a href="' + m[0] + '"' + (m[2].indexOf(page) >= 0 ? ' class="on"' : '') + '>' + m[1] + '</a>'; }).join('') + '</nav>' +
       (window.themeBtn ? themeBtn() : '') + '<div class="acts" id="navActs"><a class="btn btn-ghost btn-sm login" href="/dang-nhap">Đăng nhập</a><a class="btn btn-main btn-sm" href="/mau-thiep">Tạo thiệp</a></div>' +
       '<button class="burger" id="burger" type="button" aria-label="Mở menu" aria-expanded="false"><i></i></button></div>' +
       // bảng menu điện thoại: nội dung do renderMPanel() bên dưới dựng
