@@ -36,28 +36,66 @@
         if (!((el.style.width && el.scrollWidth > el.clientWidth + 1) || r.left < L - 1 || r.right > R + 1)) break;
         fs *= 0.94; el.style.fontSize = fs.toFixed(1) + 'px';
       }
+      // tên rất dài (thu tới 45% vẫn tràn): cho xuống dòng ở cỡ 60%, phần bên dưới tự đẩy xuống (relayout)
+      rg.selectNodeContents(el); var r2 = rg.getBoundingClientRect();
+      var still = (el.style.width && el.scrollWidth > el.clientWidth + 1) || r2.left < L - 1 || r2.right > R + 1;
+      el.style.whiteSpace = still ? 'normal' : '';
+      if (el.dataset.l0 === undefined) { el.dataset.l0 = el.style.left; el.dataset.w0 = el.style.width; }
+      el.style.left = el.dataset.l0; el.style.width = el.dataset.w0;
+      if (still) {
+        el.style.fontSize = (fs0 * 0.6).toFixed(1) + 'px';
+        // ô của bản gốc thò ra ngoài khung (left âm…) → kéo ô về trong khung để dòng xuống không bị xén mép
+        var W = c.offsetWidth, x = num(el.style.left), w = el.offsetWidth;
+        if (x < 0) { w += x; x = 0; } if (x + w > W) w = W - x;
+        el.style.left = x + 'px'; el.style.width = Math.max(60, w) + 'px';
+      }
     });
   }
-  // form xác nhận / lời chúc của thiệp cao hơn form của bản gốc → đẩy các phần bên dưới xuống, khối dài ra (không đè nút)
-  function grow(el) {
-    var par = el.parentElement; if (!par || !(par.classList.contains('mh-s') || par.classList.contains('mh-box'))) return;
-    var top = el.offsetTop, bottom = top + el.offsetHeight, kids = [].slice.call(par.children), min = Infinity;
-    kids.forEach(function (k) {
-      if (k === el) return;
-      if (k.dataset.t0 === undefined) { k.dataset.t0 = num(k.style.top); k.dataset.h0 = num(k.style.height); }
-      if (+k.dataset.t0 > top + 20) min = Math.min(min, +k.dataset.t0);
-    });
-    var d = min === Infinity ? 0 : Math.max(0, Math.ceil(bottom + 12 - min));
-    kids.forEach(function (k) {
-      if (k === el) return;
-      var t0 = +k.dataset.t0, h0 = +k.dataset.h0;
-      if (t0 > top + 20) k.style.top = (t0 + d) + 'px';
-      else if (h0 && t0 + h0 > top) k.style.height = (h0 + d) + 'px'; // nền / khung bao cả form
-    });
+  // Phần tử "nở" (form xác nhận / lời chúc, ô chữ địa chỉ… của thiệp) cao hơn bản thiết kế → đẩy phần bên dưới xuống,
+  // khối dài ra. Tính lại từ toạ độ gốc mỗi lần (đổi cỡ màn hình, nạp font, trình sửa đổi chữ) nên chạy lại không cộng dồn.
+  var isForm = function (k) { return k.classList.contains('mh-form'); };
+  var grower = function (k) { return isForm(k) || k.classList.contains('mh-bd') || k.dataset.gr === '1'; };
+  var trigger = function (k) { return /(^|\s)mh-(btn|t|icon|form|box|cd|cal|map)(\s|$)/.test(k.className) || k.tagName === 'A' || k.tagName === 'BUTTON' || k.tagName === 'FORM'; };
+  function heightOf(el) {
+    if (el.classList.contains('mh-box') && !num(el.style.height)) { var m = 0; [].forEach.call(el.children, function (k) { m = Math.max(m, k.offsetTop + k.offsetHeight); }); return m; }
+    return el.offsetHeight;
+  }
+  // k nằm dưới g: bắt đầu thấp hơn đầu g quá 20px; hai form đặt gần chồng lên nhau (bản gốc để form xác nhận và lời chúc cùng chỗ) thì form sau tính là ở dưới
+  var below = function (k, g) { var a = +k.dataset.t0, b = +g.dataset.t0; return a > b + 20 || (isForm(k) && isForm(g) && a > b); };
+  function relayout(par) {
+    if (!par || !(par.classList.contains('mh-s') || par.classList.contains('mh-box'))) return;
+    var kids = [].slice.call(par.children);
+    kids.forEach(function (k) { if (k.dataset.t0 === undefined) { k.dataset.t0 = num(k.style.top); k.dataset.h0 = num(k.style.height); } });
     if (par.dataset.h0 === undefined) par.dataset.h0 = num(par.style.height);
-    // khối cha cũng phải chứa hết form (form dài quá đáy khối thì đè lên khối kế tiếp)
-    if (+par.dataset.h0) par.style.height = Math.max(+par.dataset.h0 + d, Math.ceil(bottom + 12)) + 'px';
-    if (par.classList.contains('mh-box')) grow(par);
+    var sh = kids.map(function () { return 0; }), total = 0, maxBot = 0;
+    var gs = kids.filter(grower).sort(function (x, y) { return x.dataset.t0 - y.dataset.t0; });
+    gs.forEach(function (g) {
+      var gi = kids.indexOf(g), t0g = +g.dataset.t0, gap = isForm(g) || g.dataset.gr === '1' ? 12 : 4;
+      var bot = t0g + sh[gi] + heightOf(g), L = g.offsetLeft, R = L + g.offsetWidth, need = 0;
+      maxBot = Math.max(maxBot, bot + gap);
+      kids.forEach(function (k, i) {
+        var t0 = +k.dataset.t0; if (k === g || !below(k, g)) return;
+        if (k.offsetLeft >= R || k.offsetLeft + k.offsetWidth <= L) return; // không cùng cột
+        if (!isForm(g) && !trigger(k)) return; // chữ dài: chỉ tránh đè nút / chữ / biểu tượng (ảnh trang trí nằm dưới chữ là cố ý)
+        need = Math.max(need, bot + gap - (t0 + sh[i]));
+      });
+      if (need > 0) { need = Math.ceil(need); total += need; kids.forEach(function (k, i) { if (k !== g && below(k, g)) sh[i] += need; }); }
+    });
+    kids.forEach(function (k, i) {
+      var t0 = +k.dataset.t0, h0 = +k.dataset.h0;
+      k.style.top = (t0 + sh[i]) + 'px';
+      if (!grower(k) && h0 && !sh[i] && gs.length && t0 <= +gs[0].dataset.t0 && t0 + h0 > +gs[0].dataset.t0) k.style.height = (h0 + total) + 'px'; // nền / khung bao các phần nở
+    });
+    var h0p = +par.dataset.h0, grew = false;
+    if (h0p) { var nh = Math.max(h0p + total, Math.ceil(maxBot)); par.style.height = nh + 'px'; grew = nh > h0p; }
+    else grew = total > 0 || maxBot > 0;
+    if (par.classList.contains('mh-box') && grew) { par.dataset.gr = '1'; relayout(par.parentElement); }
+  }
+  function relayoutAll() {
+    var pars = [];
+    document.querySelectorAll('.mh-form,.mh-bd').forEach(function (el) { var p = el.parentElement; if (p && pars.indexOf(p) < 0) pars.push(p); });
+    var depth = function (e) { var n = 0; while (e) { n++; e = e.parentElement; } return n; };
+    pars.sort(function (x, y) { return depth(y) - depth(x); }).forEach(relayout);
   }
   // popup (hộp mừng cưới…) rộng hơn màn điện thoại → thu nhỏ cả popup, không xén mất mã QR bên phải
   function fitPops() {
@@ -68,7 +106,7 @@
       c.style.zoom = k < 1 ? String(k) : ''; d.style.width = Math.floor(w * k) + 'px';
     });
   }
-  function fixAll() { try { fitPops(); document.querySelectorAll('.mh-form').forEach(grow); fitNames(); } catch (e) { /* bỏ qua */ } }
+  function fixAll() { try { fitPops(); fitNames(); relayoutAll(); } catch (e) { /* bỏ qua */ } }
   var later = function () { setTimeout(fixAll, 30); };
   later();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
