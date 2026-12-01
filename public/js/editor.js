@@ -597,11 +597,10 @@ async function makeShareImage() {
     const url = await uploadFile(new File([blob], 'share.jpg', { type: 'image/jpeg' }), { quiet: true, resized: true });
     const old = d.shareImg;
     card.data.shareImg = url; card.data.shareKey = key;
-    const base = savedData ? JSON.parse(savedData) : JSON.parse(JSON.stringify(card.data));
-    base.shareImg = url; base.shareKey = key;
-    await api(`/api/cards/${CARD_ID}`, { method: 'PUT', body: { data: base }, quiet: true });
-    savedData = JSON.stringify(base);
-    if (old && old !== url) discardUpload(old);
+    // lưu qua commit (cùng khoá "đang lưu" với tự lưu): không PUT riêng bản đã lưu cũ — bản đó có thể cũ hơn lần lưu đang chạy
+    setDirty(true, { auto: false });
+    await commit({ auto: true });
+    if (old && old !== url && card.data.shareImg === url) discardUpload(old);
   } catch (e) {
     console.info('[ảnh chia sẻ] bỏ qua:', e && e.message); // ảnh không cho đọc (CORS) / mạng lỗi: dùng ảnh mặc định
   } finally { shareBusy = false; }
@@ -1425,7 +1424,7 @@ function bind() {
   $('#sheetX').onclick = () => showTab(null);
   $('#scrim').onclick = () => showTab(null);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && curTab && !document.querySelector('.modal')) showTab(null); });
-  window.addEventListener('beforeunload', (e) => { if (dirty || saving) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', (e) => { if (dirty || saving || pendingSlots.size) { e.preventDefault(); e.returnValue = ''; } }); // ảnh đang tải lên cũng giữ lại
   document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (card && card.guest) { if (!document.querySelector('.modal')) askLogin('save'); } else if (dirty) commit(); } });
 }
 
@@ -1631,6 +1630,7 @@ async function finishUpload(key, up, blob, local, x, y, z) {
   const shown = withFocus(local, x, y, z);
   localPhotos[key] = shown;
   showLocalPhoto($('#frame').contentWindow, key);
+  pendingSlots.add(key); // lưu thật (commit) chờ ảnh này xong; rời trang lúc đang tải thì trình duyệt hỏi lại
   status('Đang tải ảnh lên…');
   try {
     // tải trước đó hỏng (vd. mạng chập chờn lúc đang căn) → thử lại một lần
@@ -1648,7 +1648,9 @@ async function finishUpload(key, up, blob, local, x, y, z) {
     refreshPreview(); // bỏ ảnh tạm, trả lại ảnh cũ
   } finally {
     if (localPhotos[key] === shown) delete localPhotos[key];
+    if (!Object.prototype.hasOwnProperty.call(localPhotos, key)) pendingSlots.delete(key); // đã chọn ảnh khác cho ô này: ảnh sau còn giữ chỗ
     setTimeout(() => URL.revokeObjectURL(local), 60000);
+    upStatus();
   }
 }
 // bấm vào ảnh đã có (không qua nút trên khung): vào thẳng hộp căn ảnh — trong đó có sẵn "Đổi ảnh khác" / "Xoá ảnh"
@@ -1984,7 +1986,7 @@ async function adoptSuggested() {
   let p;
   try { p = await goiYStore('readonly', (s) => s.get('pending')); } catch (e) { return; }
   if (!p || p.cardId !== CARD_ID || !Array.isArray(p.items)) return;
-  const items = p.items.filter((it) => it && it.blob && (it.key === 'cover' || /^photos\.\d{1,2}$/.test(it.key)));
+  const items = p.items.filter((it) => it && it.blob && (it.key === 'cover' || /^photos\.\d{1,2}$/.test(it.key) || /^gifts\.(groom|bride)\.qr$/.test(it.key)));
   if (!items.length) return;
   const locals = items.map((it) => {
     const u = URL.createObjectURL(it.blob);
@@ -2002,7 +2004,7 @@ async function adoptSuggested() {
   const worker = async () => {
     while (next < items.length) {
       const it = items[next++];
-      try { photoSet(it.key, withFocus(await uploadFile(it.blob, { quiet: true, resized: true }), it.x, it.y, it.z || 1)); } catch (e) { failed++; }
+      try { photoSet(it.key, withFocus(await uploadFile(it.blob, { quiet: true, resized: true }), it.x, it.y, it.z || 1)); guestForget(it.key); } catch (e) { failed++; }
     }
   };
   await Promise.all([worker(), worker(), worker()]);

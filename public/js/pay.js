@@ -312,8 +312,8 @@ window.openPayModal = async function (cardId, onDone, product = 'card', opts = {
       try {
         const [o2] = await Promise.all([post(sel, data.order.coupon ? { coupon: data.order.coupon } : {}), new Promise((r) => setTimeout(r, 900))]);
         orders[o2.order.product] = o2.order; sel = o2.order.product;
-      } catch (err) { toast(err.message, true); }
-      qrUntil = Date.now() + QR_LIFE;
+        qrUntil = Date.now() + QR_LIFE; // chỉ tính lại 5 phút khi đã có mã mới
+      } catch (err) { toast(err.message, true); } // lỗi mạng: giữ trạng thái "hết hạn" để bấm thử lại, không hiện mã cũ như còn hạn
       render();
     };
   };
