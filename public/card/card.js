@@ -454,7 +454,7 @@
 // Không hiện khi trang nằm trong khung xem trước (thẻ rê chuột, trình sửa).
 (function () {
   var C = window.__CARD || {};
-  var OFF = true; // tạm tắt nút "Thử ngay" trên trang /demo/… — đổi thành false để bật lại
+  var OFF = false; // true = tạm tắt nút "Thử ngay" trên trang /demo/…
   if (OFF || !C.demo || C.preview || !C.tpl || window.top !== window) return;
   var css = document.createElement('style');
   // một nút duy nhất "Thử ngay →" (giống khung xem mẫu ở trang Mẫu thiệp), không tên mẫu / nút khác

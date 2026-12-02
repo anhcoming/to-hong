@@ -453,13 +453,7 @@ window.cnMenuHtml = window.cnMenuHtml || function (page, soTay) {
     }
   } catch (e) { /* thống kê không được làm hỏng trang */ }
 
-  // "Dùng mẫu" / tạo thiệp, slide, LED, video → mở trình sửa ở TAB MỚI: trang chọn mẫu vẫn còn ở tab cũ,
-  // lỡ bấm Quay lại trong trình sửa cũng không mất chỗ đang xem
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href*="/thiep-cua-toi?tao"],a[href^="/tao-led"],a[href^="/tao-video"],a[href^="/sua/"],a[href^="/sua-led/"],a[href^="/sua-video/"]');
-    if (!a || e.defaultPrevented) return;
-    a.target = '_blank'; a.rel = 'noopener';
-  });
+  // (02/12) bỏ mở trình sửa ở tab mới: "Dùng mẫu" / tạo / sửa thiệp, slide, LED, video mở ngay tại tab đang xem
   window.SITE = { LOGO: LOGO, money: money };
   // trang chủ: thanh giá trên cùng cuộn đi thì viên menu lên sát mép trên
   var hn = document.getElementById('hnav');

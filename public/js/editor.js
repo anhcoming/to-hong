@@ -668,7 +668,7 @@ function renderHeader() {
   // dòng nhỏ dưới tên (giống trình sửa video): mẫu · trạng thái lưu · hồ sơ cưới dùng chung
   pl.innerHTML = ''; // gọn: bỏ chip "hồ sơ cưới dùng chung" (sửa tên / các lễ ở mục Thông tin)
   // nút: Xem trước (nhẹ) · Lưu (viền, chỉ khi có thay đổi) · một nút đỏ duy nhất: Phát hành / Kích hoạt (đã phát hành thì Chia sẻ thành nút chính khi đã kích hoạt)
-  const pv = `<a class="btn sm ghost" href="/t/${esc(card.slug)}?preview=1" target="_blank" rel="noopener" title="Xem thiệp như khách mời"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>&nbsp;Xem</span><span class="xl">&nbsp;trước</span></a>`; // icon mắt + chữ "Xem" (▷ dễ nhầm là phát nhạc)
+  const pv = `<a class="btn sm ghost" href="/t/${esc(card.slug)}?preview=1" title="Xem thiệp như khách mời"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>&nbsp;Xem</span><span class="xl">&nbsp;trước</span></a>`; // icon mắt + chữ "Xem" (▷ dễ nhầm là phát nhạc)
   const sv = ''; // tự lưu: không còn nút Lưu, trạng thái lưu là dòng chữ nhỏ dưới tên
   // luồng gửi (27/11): một nút chính "Gửi thiệp" → bảng chọn Gửi xem thử (miễn phí) / Gửi khách mời (99k → thanh toán → tab Khách).
   // Chưa phát hành thì bấm là phát hành trước rồi mở bảng chọn.

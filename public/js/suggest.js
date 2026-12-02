@@ -241,7 +241,7 @@
     var c = picks[i];
     if (!c || btn.disabled) return;
     btn.disabled = true; btn.textContent = 'Đang tạo thiệp…';
-    var tab = null; try { tab = window.open('', '_blank'); if (tab) tab.document.write('<title>Đang mở thiệp…</title><p style="font:16px system-ui;padding:40px;color:#888">Đang tạo thiệp…</p>'); } catch (e) { tab = null; }
+    var tab = null; // (02/12) không mở tab mới: tạo xong mở trình sửa ngay tại đây
     // đã có thiệp đã kích hoạt / nhiều thiệp: bảng chọn đổi mẫu thiệp nào hay làm thêm thiệp (public/js/pick-card.js)
     window.useTemplate(c.t.id, c.pal.id, c.t.name, function () { if (tab && !tab.closed) tab.close(); tab = null; }, ten()).then(function (card) {
       if (!card) { btn.disabled = false; btn.textContent = 'Dùng thiệp này'; return; }
