@@ -1377,6 +1377,10 @@ function demoNames(ctx, d) {
   if (bride) Object.assign(d.bride, { name: bride, fullName: bride });
   const date = /^\d{4}-\d{2}-\d{2}$/.test(q.get('date') || '') ? q.get('date') : '';
   if (date) { d.date = date; (d.events || []).forEach((e) => { e.date = date; }); }
+  // ?anh=fan: dựng thiệp bằng bộ ảnh của quạt thiệp trang chủ (public/demo/fan-1..4.jpg — cùng cặp đôi với ảnh polaroid bay vào khung),
+  // dùng khi chụp ảnh bìa fan-<mẫu>.jpg (tools/fan-covers.js)
+  // &bia=2..4: ảnh bìa là ảnh thứ mấy của bộ (mỗi thiệp trong quạt một ảnh bìa khác nhau)
+  if (q.get('anh') === 'fan') { const b = Math.min(4, Math.max(1, +q.get('bia') || 1)); const ph = [b, 1, 2, 3, 4].filter((i, k) => k === 0 || i !== b).concat([2, 3, 1, 4]).map((i) => `/demo/fan-${i}.jpg`); d.cover = ph[0]; d.photos = ph; }
   return d;
 }
 route('GET', '/demo/:tpl', async (req, res, ctx) => {
