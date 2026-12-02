@@ -454,7 +454,8 @@
 // Không hiện khi trang nằm trong khung xem trước (thẻ rê chuột, trình sửa).
 (function () {
   var C = window.__CARD || {};
-  if (!C.demo || C.preview || !C.tpl || window.top !== window) return;
+  var OFF = true; // tạm tắt nút "Thử ngay" trên trang /demo/… — đổi thành false để bật lại
+  if (OFF || !C.demo || C.preview || !C.tpl || window.top !== window) return;
   var css = document.createElement('style');
   // một nút duy nhất "Thử ngay →" (giống khung xem mẫu ở trang Mẫu thiệp), không tên mẫu / nút khác
   css.textContent = '.demobar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:8px;height:52px;padding:0 34px;border-radius:999px;background:linear-gradient(135deg,#d6455d,#ef7d8d);color:#fff;font:700 16px/1 "Be Vietnam Pro",system-ui,sans-serif;white-space:nowrap;text-decoration:none;box-shadow:0 10px 26px rgba(214,69,93,.45)}'
