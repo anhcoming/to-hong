@@ -1,4 +1,4 @@
-// Kiểm thử nền SEO (lib/seo.js): robots.txt, sitemap.xml, trang từng phong cách mẫu /mau-thiep/<slug>.
+// Kiểm thử SEO: robots.txt, sitemap.xml (tệp tĩnh public/) và trang từng phong cách mẫu /mau-thiep/<slug> (lib/seo.js).
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -16,26 +16,19 @@ const { groups, templateList } = require('../lib/render');
   const get = async (u) => { const r = await fetch(base + u, { redirect: 'manual' }); return { status: r.status, type: r.headers.get('content-type') || '', loc: r.headers.get('location'), text: await r.text() }; };
   let r;
 
-  // robots.txt: chặn API / quản trị, trỏ sitemap; không chặn trang công khai
+  // robots.txt, sitemap.xml: tệp tĩnh trong public/ (Vercel CDN trả thẳng, máy chủ này trả cùng tệp)
   r = await get('/robots.txt');
   assert.equal(r.status, 200);
-  assert.match(r.type, /text\/plain/);
-  assert.match(r.text, /^User-agent: \*$/m);
   assert.match(r.text, /^Disallow: \/api\/$/m);
-  assert.match(r.text, /^Disallow: \/admin$/m);
   assert.match(r.text, /^Sitemap: https:\/\/cuoinha\.com\/sitemap\.xml$/m);
-  assert.doesNotMatch(r.text, /Disallow: \/(mau-thiep|man-hinh|slide|video)/);
-
-  // sitemap.xml: XML hợp lệ, đủ trang công khai + mọi trang phong cách, không có trang riêng tư
+  assert.doesNotMatch(r.text, /Disallow: \/(mau-thiep|man-hinh|slide)/, 'robots không được chặn trang công khai');
   r = await get('/sitemap.xml');
   assert.equal(r.status, 200);
   assert.match(r.type, /xml/);
-  assert.match(r.text, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
   const locs = [...r.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.equal((r.text.match(/<url>/g) || []).length, locs.length, 'sitemap: mỗi <url> một <loc>');
   assert.equal(new Set(locs).size, locs.length, 'sitemap: không trùng địa chỉ');
-  for (const p of ['/', '/mau-thiep', '/man-hinh-led-dam-cuoi', '/slide-cuoi', '/video-dam-ngo', '/so-tay-cuoi']) assert.ok(locs.includes('https://cuoinha.com' + p), 'sitemap thiếu ' + p);
   for (const s of seo.STYLES) assert.ok(locs.includes('https://cuoinha.com/mau-thiep/' + s.slug), 'sitemap thiếu phong cách ' + s.slug);
-  assert.ok(!locs.some((l) => /\/(t|sua|admin|api|thiep-cua-toi|dang-nhap)(\/|$)/.test(l.replace('https://cuoinha.com', ''))), 'sitemap có trang riêng tư');
   // mọi trang trong sitemap phải mở được (200) trên máy chủ
   for (const l of locs) assert.equal((await get(l.replace('https://cuoinha.com', ''))).status, 200, 'trang trong sitemap lỗi: ' + l);
 

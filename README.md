@@ -69,12 +69,11 @@ Link thiệp: `/t/:duong-dan` (link chung) và `/t/:duong-dan/:mã-khách` (link
 
 ## SEO
 
-`lib/seo.js` lo phần nền cho Google:
-- `/robots.txt` — chặn `/api/`, `/admin`, `/kiem-tra`; trỏ tới sitemap.
-- `/sitemap.xml` — các trang công khai + trang từng phong cách mẫu.
+Phần cho Google:
+- `public/robots.txt`, `public/sitemap.xml` — tệp tĩnh; thêm trang công khai mới thì thêm vào sitemap.
 - `/mau-thiep/<phong-cach>` (`truyen-thong`, `toi-gian`, `hoa-la`, `hoang-gia`, `chat-lieu`, `de-thuong`) — trang `/mau-thiep` lọc sẵn một nhóm, có tiêu đề, mô tả, H1 và đoạn giới thiệu riêng. Thêm nhóm mẫu mới thì thêm vào `STYLES` (lib/seo.js) và `SLUGS` (public/templates.html) — `test/seo.js` báo nếu thiếu.
 
-Sau khi đưa lên: vào [Google Search Console](https://search.google.com/search-console), xác minh `cuoinha.com`, gửi `https://cuoinha.com/sitemap.xml`.
+Search Console của `cuoinha.com` đã cài; đổi sitemap thì vào **Sơ đồ trang web** gửi lại `sitemap.xml`.
 
 ## Mẫu thiệp
 
