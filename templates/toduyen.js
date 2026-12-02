@@ -1,6 +1,7 @@
 // Mẫu "Tơ Duyên" — tối giản trên nền trắng: chữ xanh lá, hoa rum trắng và dải lụa xanh vắt ngang giữa các phần.
 // Kích thước lấy theo bản gốc (Tailwind): số đầu cho điện thoại, khối @media (min-width:768px) cho màn rộng.
 const { esc } = require('../lib/util');
+const { pickIcons } = require('./_icons');
 const { inviteWord } = require('../lib/carddata');
 
 const A = (n) => `/demo/toduyen-${n}.webp`; // ảnh trang trí của mẫu
@@ -232,7 +233,7 @@ module.exports = {
       const party = partyEvent(ctx.d);
       const cer = ceremony(ctx.d);
       const sched = evs.filter((e) => e !== cer || cer === party);
-      const icons = ['icon-cake', 'icon-home', 'icon-music'];
+      const icons = pickIcons(sched, ['icon-cake', 'icon-home', 'icon-music'], { welcome: 'icon-home', vow: 'icon-home', end: 'icon-home', cake: 'icon-cake', feast: 'icon-cake', music: 'icon-music', drink: 'icon-music' }); // hình theo tên mốc (templates/_icons.js)
       const where = party ? [party.place, party.address].filter(Boolean).join(', ') : '';
       const dir = party && (party.mapUrl || (where ? h.mapSearch(where) : ''));
       return `
@@ -257,7 +258,7 @@ module.exports = {
           ${sched.map((e, i) => {
             const p = h.parts(e.date);
             const other = p && e.date !== ctx.date;
-            const ic = icons[i - 1];
+            const ic = icons[i];
             return `<li><span class="t"><b>${ic ? `<span class="ic"><img src="${A(ic)}" alt=""></span>` : ''}${esc(e.time) || '—'}</b></span><span class="dot"></span><span class="l">${esc(e.name)}${other ? ` <small>${p.d}/${p.m}</small>` : ''}</span></li>`;
           }).join('')}
         </ol>

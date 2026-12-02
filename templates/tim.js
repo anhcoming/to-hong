@@ -1,7 +1,9 @@
 // Mẫu "Tím" (Minimalism Tím) — lãng mạn: nền giấy trắng, khối tím oải hương, phong bì hoa, nhà thờ mờ phía sau.
 // Kích thước lấy theo bản gốc (Tailwind): số đầu cho điện thoại, khối @media (min-width:768px) cho màn rộng.
 const { esc } = require('../lib/util');
+const { pickIcons } = require('./_icons');
 const { inviteWord } = require('../lib/carddata');
+const PB = require('./_phongbi'); // màn mở đầu phong bì dán kín (dùng chung)
 
 const A = (n) => `/demo/tim-${n}.webp`; // ảnh trang trí của mẫu
 
@@ -62,24 +64,11 @@ module.exports = {
     return `<h2 class="mn-h">${esc(text)}</h2>${sub ? `<p class="sec-sub">${esc(sub)}</p>` : ''}`;
   },
 
-  opener(ctx) {
-    const p = ctx.dparts;
-    return `
-<div class="opener mn-opener" id="opener">
-  <div class="mn-leaves" aria-hidden="true">${PETALS.map(([l, c, s, w, t, dl]) => `<i style="left:${l}%;font-size:${s}px;--sway:${w}px;animation-duration:${t}s;animation-delay:${dl}s;color:${PETAL_COLORS[c]}">${PETAL}</i>`).join('')}</div>
-  <div class="mn-ocard">
-    <span class="mn-heart" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M12 21s-7.5-4.6-10-9.3C.3 8.3 2.2 4 6.3 4c2.3 0 3.9 1.3 5.7 3.4C13.8 5.3 15.4 4 17.7 4 21.8 4 23.7 8.3 22 11.7 19.5 16.4 12 21 12 21z"/></svg></span>
-    <div class="mn-ofl"><img class="tl" src="${A('flower4-decoration')}" alt=""><img class="br" src="${A('flower4-decoration')}" alt=""></div>
-    <div class="mn-obody">
-      <h1 class="mn-onames"><span>${esc(ctx.g)}</span><i>&amp;</i><span>${esc(ctx.b)}</span></h1>
-      <p class="mn-rule" aria-hidden="true"><span></span><b>❦</b><span></span></p>
-      ${p ? `<p class="mn-odate">${+p.d} tháng ${+p.m}, ${p.y}</p>` : ''}
-      <p class="mn-oto">${ctx.guest ? `${esc(inviteWord(ctx.d, 'Thân mời'))} ${esc(ctx.guest.name)}` : esc(inviteWord(ctx.d, 'Thân Mời'))}</p>
-      <button class="mn-obtn" id="openBtn"><span>Mở thiệp</span><i></i></button>
-    </div>
-  </div>
-</div>`;
+  // màn đầu = chính trang bìa với phong bì dán kín (templates/_phongbi.js); lớp phủ chỉ có hoa rơi + bắt chạm
+  opener() {
+    return PB.opener(`<div class="mn-leaves" aria-hidden="true">${PETALS.map(([l, c, s, w, t, dl]) => `<i style="left:${l}%;font-size:${s}px;--sway:${w}px;animation-duration:${t}s;animation-delay:${dl}s;color:${PETAL_COLORS[c]}">${PETAL}</i>`).join('')}</div>`);
   },
+
 
   cover(ctx) {
     const photo = ctx.d.cover || ctx.d.photos[0] || '';
@@ -89,12 +78,14 @@ module.exports = {
   <img class="mn-cbg2" src="${A('house-background')}" alt="">
   <p class="mn-std">Save The Date</p>
   <div class="mn-env"><div>
+    ${PB.backing()}
     <img class="mn-env-back" src="${A('envelope-background')}" alt="">
     ${photo ? `<div class="mn-env-photo"><div><img src="${esc(photo)}" alt="Ảnh cưới"></div></div>` : ''}
     <span class="mn-env-fl"><img src="${A('flower3-decoration')}" alt=""></span>
     <img class="mn-env-front" src="${A('envelope-cover')}" alt="">
+    ${PB.flap(A('envelope-cover'))}
   </div></div>
-  <div class="mn-names"><p>${esc(ctx.g)}</p><span aria-hidden="true">&amp;</span><p>${esc(ctx.b)}</p></div>
+  <div class="mn-names"><p>${esc(ctx.g)}</p><span aria-hidden="true">&amp;</span><p>${esc(ctx.b)}</p>${PB.gate(ctx)}</div>
   <span class="mn-cfl f1"><img src="${A('flower1-decoration')}" alt=""></span>
   <span class="mn-cfl f2"><img src="${A('flower-decoration')}" alt=""></span>
 </header>`;
@@ -207,7 +198,7 @@ module.exports = {
       const evs = evList(ctx.d);
       if (!evs.length) return '';
       const party = partyEvent(ctx.d);
-      const icons = ['cake', 'music', 'church'];
+      const icons = pickIcons(evs, ['cake', 'music', 'church'], { vow: 'church', welcome: 'church', end: 'church', cake: 'cake', feast: 'cake', music: 'music', drink: 'music' }); // hình theo tên mốc (templates/_icons.js)
       const dir = party && (party.mapUrl || (party.address ? h.mapSearch(party.address) : ''));
       return `
   ${party && (party.place || party.address) ? `
@@ -226,7 +217,7 @@ module.exports = {
         ${evs.map((e, i) => {
           const p = h.parts(e.date);
           const other = p && e.date !== ctx.date;
-          const ic = icons[i - 1];
+          const ic = icons[i];
           return `<li><span class="t"><b>${ic ? `<img class="ic ic-${ic}" src="${A(ic)}" alt="">` : ''}${esc(e.time) || '—'}</b></span><span class="dot"></span><span class="l">${esc(e.name)}${other ? ` <small>${p.d}/${p.m}</small>` : ''}</span></li>`;
         }).join('')}
       </ol>
@@ -606,5 +597,16 @@ module.exports = {
   .tpl-tim .mn-ocard{width:600px}
   .tpl-tim .mn-oto{max-width:440px}
 }
+/* màn thấp (≤ 760px, điện thoại): bớt khoảng trống trên / dưới phong bì để phong bì + lời mời vừa một màn */
+@media (max-height:760px) and (max-width:767px){
+  .tpl-tim .mn-cover{padding-top:28px}
+  .tpl-tim .mn-env{margin-top:max(56px,calc(100svh - 610px))}
+  .tpl-tim .mn-names{margin-top:max(40px,calc(100svh - 680px))}
+}
+${PB.css({ id: 'tim', cover: '.mn-cover', box: '.mn-env>div', back: '.mn-env-back', names: '.mn-names',
+  hide: ['.mn-cbg1', '.mn-cbg2'], stay: ['.mn-env-fl'], photo: '.mn-env-photo div', photoRot: '-12.31deg',
+  backUrl: A('envelope-background'), frontUrl: A('envelope-cover'), hingeB: 41.31, frontTop: 42.73, z: 4, s: 1.03,
+  seal: [49.7, 52.5, 9.2, 16.2], lace: { y0: 11.4, x1: 3.8, ox: 27.7, ang: -43.4, lid: [3.5, 10.9], flbY: 97.8, tipX: 45.8 },
+  paper: ['#6f5f8d', '#5f4f7c'] })}
 `,
 };

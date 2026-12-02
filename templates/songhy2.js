@@ -3,6 +3,7 @@
 // Ảnh trang trí lấy từ bản gốc (hoa, mây, nhẫn, ly, bánh, phong bao) trong /demo/songhy2-*.webp;
 // khung giấy (songhy2-panel.svg) và đường cong đỏ vẽ lại, chữ 囍 dùng ký tự thay ảnh song hỷ.
 const { esc } = require('../lib/util');
+const { pickIcons } = require('./_icons');
 const { inviteWord } = require('../lib/carddata');
 const banks = require('../lib/banks');
 
@@ -251,8 +252,7 @@ module.exports = {
       const evs = evList(ctx.d);
       if (!evs.length) return '';
       const party = partyEvent(ctx.d);
-      const at = evs.indexOf(party);
-      const icons = { [at - 3]: 'ring', [at - 2]: 'toast', [at - 1]: 'cake' }; // ba mốc ngay trước khai tiệc
+      const icons = pickIcons(evs, ['ring', 'toast', 'cake'], { vow: 'ring', welcome: 'ring', end: 'ring', drink: 'toast', feast: 'toast', music: 'toast', cake: 'cake' }); // hình theo tên mốc (templates/_icons.js)
       const addr = party ? [party.place, party.address].filter(Boolean).join('\n') : '';
       const q = party ? [party.place, party.address].filter(Boolean).join(', ') : '';
       const dir = party && (party.mapUrl || (q ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}` : ''));

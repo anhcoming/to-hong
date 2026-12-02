@@ -1,6 +1,7 @@
 // Mẫu "Nâu" (Minimalism Nâu) — tối giản ấm áp: nền giấy kem, khung thông tin màu be, khung ảnh vintage, cành lá khô.
 // Kích thước lấy theo bản gốc (Tailwind): số đầu cho điện thoại, khối @media (min-width:768px) cho màn rộng.
 const { esc } = require('../lib/util');
+const { pickIcons } = require('./_icons');
 const { inviteWord } = require('../lib/carddata');
 
 const A = (n) => `/demo/nau-${n}.webp`; // ảnh trang trí của mẫu
@@ -209,7 +210,7 @@ module.exports = {
       const evs = evList(ctx.d);
       if (!evs.length) return '';
       const party = partyEvent(ctx.d);
-      const icons = ['gate', 'cake', 'water'];
+      const icons = pickIcons(evs, ['gate', 'cake', 'water'], { welcome: 'gate', vow: 'gate', end: 'gate', cake: 'cake', drink: 'water', feast: 'water' }); // hình theo tên mốc (templates/_icons.js)
       const dir = party && (party.mapUrl || (party.address ? h.mapSearch(party.address) : ''));
       return `
   ${party && (party.place || party.address) ? `
@@ -228,7 +229,7 @@ module.exports = {
         ${evs.map((e, i) => {
           const p = h.parts(e.date);
           const other = p && e.date !== ctx.date;
-          const ic = icons[i - 1];
+          const ic = icons[i];
           return `<li><span class="t"><b>${ic ? `<img class="ic" src="${A(ic)}" alt="">` : ''}${esc(e.time) || '—'}</b></span><span class="dot"></span><span class="l">${esc(e.name)}${other ? ` <small>${p.d}/${p.m}</small>` : ''}</span></li>`;
         }).join('')}
       </ol>
