@@ -288,7 +288,8 @@ window.cnMenuHtml = window.cnMenuHtml || function (page, soTay) {
     var el = document.createElement('div'); el.className = 'tv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Xem trước mẫu ' + (o.name || ''));
     // tên mẫu góc trên trái, ✕ góc trên phải, nút Dùng mẫu bo tròn nổi ở đáy (đều đè lên khung xem, có lớp tối mờ dần), không dải trắng
     var isCard = /^\/thiep-cua-toi\?tao=/.test(o.use || '');
-    el.innerHTML = '<div class="box"><span class="nm">' + esc(o.name) + '</span><button class="x" type="button" aria-label="Đóng">✕</button><div class="vw"><span class="ld">Đang mở mẫu…</span><iframe title="Xem trước mẫu"></iframe></div>'
+    // chỉ một nút "Thử ngay" (27/12: bỏ tên mẫu và ✕ — đóng bằng nút quay lại, Esc hoặc bấm ra ngoài khung)
+    el.innerHTML = '<div class="box"><div class="vw"><span class="ld">Đang mở mẫu…</span><iframe title="Xem trước mẫu"></iframe></div>'
       + '<div class="bt"><button type="button" class="tn" data-ten></button><div class="row">' + '<a class="go">Thử ngay<span aria-hidden="true">→</span></a></div></div></div>';
     document.body.appendChild(el);
     var box = el.querySelector('.box'), vw = el.querySelector('.vw'), fr = el.querySelector('iframe');
@@ -359,7 +360,6 @@ window.cnMenuHtml = window.cnMenuHtml || function (page, soTay) {
     };
     var onKey = function (e) { if (e.key === 'Escape') shut(); };
     try { history.pushState({ tv: 1 }, '', share()); } catch (e) { history.pushState({ tv: 1 }, ''); } addEventListener('popstate', onPop); addEventListener('keydown', onKey);
-    el.querySelector('.x').onclick = function () { shut(); };
     el.addEventListener('click', function (e) { if (e.target === el) shut(); });
     // nút ✕ bên trong khung xem (màn LED mẫu) báo lên: đóng lớp xem, ở lại trang này
     var onMsg = function (e) {
