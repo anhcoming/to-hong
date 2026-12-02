@@ -263,6 +263,7 @@ window.cnMenuHtml = window.cnMenuHtml || function (page, soTay) {
         + '.tv .box::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;z-index:2;pointer-events:none;background:linear-gradient(0deg,rgba(0,0,0,.45),transparent)}'
         + '.tv .go{position:absolute;left:16px;right:16px;bottom:16px;z-index:3;display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:999px;background:linear-gradient(135deg,#d6455d,#ef7d8d);color:#fff;font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 10px 26px rgba(214,69,93,.45)}'
         + '.tv .go:active{transform:scale(.98)}'
+        + '.tv.lbon .nm,.tv.lbon .x,.tv.lbon .bt,.tv.lbon .box::after,body:has(.tv.lbon) #appVer{display:none}' // thiệp bên trong đang xem ảnh to: chỉ còn ảnh và ✕ của ảnh
         + '.tv .x{position:absolute;top:10px;right:10px;z-index:3;width:40px;height:40px;border:0;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}'
         + '.tv .ld{position:absolute;inset:0;display:grid;place-items:center;color:#f3c9d0;font-size:13px}'
         + '.tv .bt{position:absolute;left:16px;right:16px;bottom:16px;z-index:3;display:flex;flex-direction:column;align-items:stretch;gap:10px}'
@@ -293,9 +294,12 @@ window.cnMenuHtml = window.cnMenuHtml || function (page, soTay) {
     var box = el.querySelector('.box'), vw = el.querySelector('.vw'), fr = el.querySelector('iframe');
     var go = el.querySelector('.go'), tnb = el.querySelector('[data-ten]');
     // vẽ lại theo tên đã gõ: khung xem, link Dùng mẫu, nút tên
+    // thanh địa chỉ = trang xem mẫu riêng (/demo/…): copy gửi người khác mở được đúng mẫu; quay lại thì đóng lớp xem
+    var share = function () { return o.wide ? location.href : addQS(o.src, tenQS(TEN())); };
     var draw = function (reload) {
       var t = TEN(), qs = tenQS(t);
       if (reload !== false) fr.src = addQS(o.src, qs);
+      if (history.state && history.state.tv) try { history.replaceState(history.state, '', share()); } catch (e) { /* bỏ qua */ }
       go.href = addQS(o.use, qs);
       tnb.innerHTML = t.groom || t.bride ? '✏️ <b>' + esc((t.groom || '…') + ' & ' + (t.bride || '…')) + '</b>' : '✏️ Thử tên của hai bạn';
     };
@@ -354,11 +358,15 @@ window.cnMenuHtml = window.cnMenuHtml || function (page, soTay) {
       if (!fromPop && history.state && history.state.tv) history.back();
     };
     var onKey = function (e) { if (e.key === 'Escape') shut(); };
-    history.pushState({ tv: 1 }, ''); addEventListener('popstate', onPop); addEventListener('keydown', onKey);
+    try { history.pushState({ tv: 1 }, '', share()); } catch (e) { history.pushState({ tv: 1 }, ''); } addEventListener('popstate', onPop); addEventListener('keydown', onKey);
     el.querySelector('.x').onclick = function () { shut(); };
     el.addEventListener('click', function (e) { if (e.target === el) shut(); });
     // nút ✕ bên trong khung xem (màn LED mẫu) báo lên: đóng lớp xem, ở lại trang này
-    var onMsg = function (e) { if (e.origin === location.origin && e.source === fr.contentWindow && e.data && e.data.type === 'led-close') shut(); };
+    var onMsg = function (e) {
+      if (e.origin !== location.origin || e.source !== fr.contentWindow || !e.data) return;
+      if (e.data.type === 'led-close') shut();
+      else if (e.data.type === 'lb') el.classList.toggle('lbon', !!e.data.open);
+    };
     addEventListener('message', onMsg);
     var shut0 = shut; shut = function (p) { removeEventListener('message', onMsg); shut0(p); };
   };

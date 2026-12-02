@@ -220,10 +220,17 @@ module.exports = {
       const evs = evList(ctx.d);
       if (!evs.length) return '';
       const party = partyEvent(ctx.d);
-      // ba biểu tượng (ly rượu, bánh cưới, chim) gắn từ mốc đón khách trở đi như bản gốc
-      const icons = ['alcohol', 'cake', 'bird'];
-      const k = evs.findIndex((e) => /đón khách/i.test(e.name));
-      const from = k >= 0 ? k : 1;
+      // mỗi mốc một hình (ly rượu, bánh cưới, chim, hộp quà) chọn theo tên mốc; mốc không khớp thì lấy lần lượt,
+      // hai mốc liền nhau không trùng hình
+      const ICONS = ['alcohol', 'cake', 'bird', 'giftbox'];
+      const RULES = [[/bánh/i, 'cake'], [/rượu|giao bôi|nâng ly|khai tiệc|chúc mừng|từng bàn/i, 'alcohol'], [/đón khách|quà|mừng cưới|chụp ảnh/i, 'giftbox'], [/thành hôn|vu quy|lễ|kết thúc|tiễn|cảm ơn/i, 'bird']];
+      let prev = '', nxt = 0;
+      const icons = evs.map((e) => {
+        const r = RULES.find(([re]) => re.test(e.name || ''));
+        let ic = r ? r[1] : ICONS[nxt++ % ICONS.length];
+        if (ic === prev) ic = ICONS[(ICONS.indexOf(ic) + 1) % ICONS.length];
+        prev = ic; return ic;
+      });
       const dir = party && (party.mapUrl || (party.address ? h.mapSearch(party.address) : ''));
       return `
   ${party && (party.place || party.address) ? `
@@ -241,7 +248,7 @@ module.exports = {
         ${evs.map((e, i) => {
           const p = h.parts(e.date);
           const other = p && e.date !== ctx.date;
-          const ic = icons[i - from];
+          const ic = icons[i];
           return `<li><span class="t"><b>${ic ? `<img class="ic ic-${ic}" src="${A(ic)}" alt="">` : ''}${esc(e.time) || '—'}</b></span><span class="dot"></span><span class="l">${esc(e.name)}${other ? ` <small>${p.d}/${p.m}</small>` : ''}</span></li>`;
         }).join('')}
       </ol>
@@ -525,6 +532,7 @@ body:has(#opener.opening) .mn-env .f3{transition:opacity .5s ease 1.8s,transform
 .tpl-naudam .mn-tl .ic{position:absolute;right:100%;top:50%;max-width:none;width:46px;height:46px;margin-right:30px;transform:translateY(-50%);object-fit:contain}
 .tpl-naudam .mn-tl .ic-cake{width:48px;height:48px}
 .tpl-naudam .mn-tl .ic-bird{width:40px;height:40px}
+.tpl-naudam .mn-tl .ic-giftbox{width:42px;height:42px}
 .tpl-naudam .mn-tl .dot{position:relative;align-self:stretch;display:flex;align-items:center;justify-content:center}
 .tpl-naudam .mn-tl .dot::before{content:"";position:absolute;left:50%;width:1px;top:calc(-1 * var(--gy));bottom:calc(-1 * var(--gy));transform:translateX(-50%);background:color-mix(in srgb,var(--mn-cream) 40%,transparent)}
 .tpl-naudam .mn-tl li:first-child .dot::before{top:50%}
