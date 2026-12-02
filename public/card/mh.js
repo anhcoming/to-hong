@@ -65,7 +65,7 @@
   // Phần tử "nở" (form xác nhận / lời chúc, ô chữ địa chỉ… của thiệp) cao hơn bản thiết kế → đẩy phần bên dưới xuống,
   // khối dài ra. Tính lại từ toạ độ gốc mỗi lần (đổi cỡ màn hình, nạp font, trình sửa đổi chữ) nên chạy lại không cộng dồn.
   var isForm = function (k) { return k.classList.contains('mh-form'); };
-  var grower = function (k) { return isForm(k) || k.classList.contains('mh-bd') || k.dataset.gr === '1'; };
+  var grower = function (k) { return isForm(k) || k.classList.contains('mh-bd') || k.classList.contains('mh-cal') || k.dataset.gr === '1'; };
   var trigger = function (k) { return /(^|\s)mh-(btn|t|icon|form|box|cd|cal|map)(\s|$)/.test(k.className) || k.tagName === 'A' || k.tagName === 'BUTTON' || k.tagName === 'FORM'; };
   function heightOf(el) {
     // khối nhóm: bản gốc hay đặt phần con tràn ra ngoài khung nhóm (thẻ lễ cao 300 mà nội dung tới 418) → đo tới đáy phần con thấp nhất,
@@ -127,7 +127,7 @@
   }
   function relayoutAll() {
     var pars = [];
-    document.querySelectorAll('.mh-form,.mh-bd').forEach(function (el) { var p = el.parentElement; if (p && pars.indexOf(p) < 0) pars.push(p); });
+    document.querySelectorAll('.mh-form,.mh-bd,.mh-cal').forEach(function (el) { var p = el.parentElement; if (p && pars.indexOf(p) < 0) pars.push(p); });
     var depth = function (e) { var n = 0; while (e) { n++; e = e.parentElement; } return n; };
     pars.sort(function (x, y) { return depth(y) - depth(x); }).forEach(relayout);
   }
@@ -195,7 +195,17 @@
       });
     });
   }
-  function fixAll() { try { minFont(); fitPops(); padEdges(); fitNames(); relayoutAll(); fixHangers(); } catch (e) { /* bỏ qua */ } }
+  // lịch tháng: ô của bản gốc cao vừa 5 hàng → tháng 6 hàng (vd. 8/2026) bị cắt mất hàng cuối. Cho ô cao theo nội dung
+  // (không thấp hơn ô gốc); relayout đẩy phần bên dưới xuống như ô chữ dài.
+  function growCals() {
+    document.querySelectorAll('.mh-cal').forEach(function (c) {
+      if (!c.dataset.ch) c.dataset.ch = num(c.style.height) || c.offsetHeight;
+      if (c.dataset.h0 === undefined) c.dataset.h0 = c.dataset.ch; // relayout so với ô gốc (phần bên dưới không bị tính là đặt đè lên lịch)
+      c.style.height = c.dataset.ch + 'px';
+      if (c.scrollHeight > c.clientHeight + 1) c.style.height = Math.ceil(+c.dataset.ch + c.scrollHeight - c.clientHeight) + 'px';
+    });
+  }
+  function fixAll() { try { minFont(); fitPops(); padEdges(); fitNames(); growCals(); relayoutAll(); fixHangers(); } catch (e) { /* bỏ qua */ } }
   var later = function () { setTimeout(fixAll, 30); };
   later();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
