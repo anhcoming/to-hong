@@ -1396,6 +1396,16 @@ route('GET', '/demo/:tpl', async (req, res, ctx) => {
   html(res, 200, renderCard(card, { guest, wishes, demo: true, preview, lite, trial: false, baseUrl: BASE_URL }));
 });
 
+// ---------------- SEO (lib/seo.js): robots.txt, sitemap.xml, trang từng phong cách mẫu thiệp ----------------
+const seo = require('./lib/seo');
+route('GET', '/robots.txt', async (req, res) => send(res, 200, seo.robotsTxt(), { 'Content-Type': MIME['.txt'], 'Cache-Control': 'public, max-age=3600' }), { noDb: true });
+route('GET', '/sitemap.xml', async (req, res) => send(res, 200, seo.sitemapXml(), { 'Content-Type': MIME['.xml'], 'Cache-Control': 'public, max-age=3600' }), { noDb: true });
+route('GET', '/mau-thiep/:style', async (req, res, ctx) => {
+  const out = seo.stylePage(ctx.params.style);
+  if (!out) return redirect(res, '/mau-thiep'); // slug lạ / cũ → trang tất cả mẫu
+  send(res, 200, out, { 'Content-Type': MIME['.html'], 'Cache-Control': 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400' });
+}, { noDb: true });
+
 // ---------------- Lỗi JavaScript trên máy khách (public/js/loi.js gửi về) ----------------
 // Gom theo nội dung + tệp + dòng: mỗi nhóm đếm số lần, giữ vài trang và trình duyệt gặp lỗi. Giữ 200 nhóm mới nhất.
 // Trang quản trị → "Lỗi trên web" đọc ở /api/admin/loi.

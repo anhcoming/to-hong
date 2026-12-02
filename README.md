@@ -67,6 +67,15 @@ data/                dữ liệu + ảnh tải lên (không đưa lên git — n
 
 Link thiệp: `/t/:duong-dan` (link chung) và `/t/:duong-dan/:mã-khách` (link có tên khách). Xem mẫu: `/demo/dodam`.
 
+## SEO
+
+`lib/seo.js` lo phần nền cho Google:
+- `/robots.txt` — chặn `/api/`, `/admin`, `/kiem-tra`; trỏ tới sitemap.
+- `/sitemap.xml` — các trang công khai + trang từng phong cách mẫu.
+- `/mau-thiep/<phong-cach>` (`truyen-thong`, `toi-gian`, `hoa-la`, `hoang-gia`, `chat-lieu`, `de-thuong`) — trang `/mau-thiep` lọc sẵn một nhóm, có tiêu đề, mô tả, H1 và đoạn giới thiệu riêng. Thêm nhóm mẫu mới thì thêm vào `STYLES` (lib/seo.js) và `SLUGS` (public/templates.html) — `test/seo.js` báo nếu thiếu.
+
+Sau khi đưa lên: vào [Google Search Console](https://search.google.com/search-console), xác minh `cuoinha.com`, gửi `https://cuoinha.com/sitemap.xml`.
+
 ## Mẫu thiệp
 
 Nhóm phong cách khai báo ở `groups` trong `lib/render.js` (hiện ở bộ lọc trang chủ và trình chỉnh sửa).
