@@ -102,7 +102,7 @@ module.exports = {
     <span class="amp">&amp;</span>
     <p>${esc(ctx.b)}</p>
     <div class="mn-cgate">
-      <p class="mn-oto">${ctx.guest ? `<small>${esc(inviteWord(ctx.d, 'Thân mời'))}</small><b>${esc(ctx.guest.name)}</b>` : '<small>Trân trọng kính mời</small>'}</p>
+      <p class="mn-oto">${ctx.guest ? `<small>${esc(inviteWord(ctx.d, 'Thân mời'))}</small><b style="--n:${(Math.max(8, [...ctx.guest.name].length) * 0.47).toFixed(2)}">${esc(ctx.guest.name)}</b>` : '<small>Trân trọng kính mời</small>'}</p>
     </div>
   </div>
 </header>`;
@@ -329,10 +329,14 @@ body:not(.is-preview):has(#opener:not(.gone)) .mn-cgate{display:flex}
 body:has(#opener.opening) .mn-cgate{opacity:0}
 .tpl-naudam .mn-oto{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0;color:var(--ink)}
 .tpl-naudam .mn-oto small{font-family:'Playfair Display',serif;font-weight:600;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.tpl-naudam .mn-oto b{font-family:var(--font-title);font-weight:400;font-size:clamp(26px,8vw,34px);line-height:1.15}
+/* tên khách: cỡ chữ theo độ dài tên để nằm một dòng (34px → 20px); dài hơn nữa thì xuống dòng chia đều */
+.tpl-naudam .mn-oto b{max-width:100%;font-family:var(--font-title);font-weight:400;font-size:max(20px,min(34px,calc(min(100vw - 26px,352px) / var(--n,10))));line-height:1.15;text-wrap:balance}
 /* màn mở đầu chỉ có trang bìa: phần thiệp bên dưới hiện sau khi phong bì mở */
 body:not(.is-preview):has(#opener:not(.opening):not(.gone)) .card>:not(.mn-cover){opacity:0}
 body:has(#opener.opening) .card>:not(.mn-cover){transition:opacity .8s ease 1.6s}
+/* màn đầu nền kem trơn: lâu đài mờ phía sau hiện dần sau khi phong bì mở */
+body:not(.is-preview):has(#opener:not(.opening):not(.gone)) .mn-castle{opacity:0}
+body:has(#opener.opening) .mn-castle{transition:opacity 1s ease 1.4s}
 /* tên đôi hiện sau khi phong bì mở */
 body:not(.is-preview):has(#opener:not(.opening):not(.gone)) .mn-names>:not(.mn-cgate){opacity:0}
 body:has(#opener.opening) .mn-names>:not(.mn-cgate){transition:opacity .8s ease 1.5s}
