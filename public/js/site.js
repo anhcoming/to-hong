@@ -172,6 +172,18 @@ window.cnMenuHtml = window.cnMenuHtml || function (page, soTay) {
     }
     set('[data-led-price]', money(m.ledPrice));
     set('[data-video-price]', money(m.videoPrice));
+    // đang giảm giá: chèn giá gốc gạch ngang ngay trước mỗi chỗ hiện giá (thiệp, màn LED, slide)
+    var strike = function (sel, list, fmt) {
+      if (!list) return;
+      document.querySelectorAll(sel).forEach(function (e) {
+        if (e.previousElementSibling && e.previousElementSibling.classList.contains('was-price')) return;
+        var w = document.createElement('s'); w.className = 'was-price'; w.textContent = fmt(list);
+        w.style.cssText = 'opacity:.55;font-weight:500;margin-right:4px;font-size:.85em';
+        e.parentNode.insertBefore(w, e);
+      });
+    };
+    strike('[data-price-k]', m.listPrice, k); strike('[data-led-k]', m.ledListPrice, k); strike('[data-video-k]', m.videoListPrice, k);
+    strike('[data-led-price]', m.ledListPrice, money); strike('[data-video-price]', m.videoListPrice, money);
     set('[data-trial-days]', m.trialDays);
     set('[data-guest-limit]', m.trialGuestLimit);
     set('[data-tpl-count]', (m.templates || []).length || 49);

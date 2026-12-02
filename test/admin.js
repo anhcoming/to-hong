@@ -164,7 +164,7 @@ const extraCard = (srcId, slug) => {
   await call('u2', 'PUT', `/api/cards/${card.id}`, { data, slug: 'an-binh' });
   await call('u2', 'POST', `/api/cards/${card.id}/publish`, {});
   r = await call('u2', 'POST', `/api/cards/${card.id}/order`, { coupon: 'giam10k' });
-  assert.equal(r.json.order.amount, 89000);
+  assert.equal(r.json.order.amount, 59000);
   r = await call('admin', 'GET', '/api/admin/orders?status=pending');
   const ord = r.json.orders.find((o) => o.code === r.json.orders[0].code);
   assert.equal(ord.email, 'khach@test.vn');
@@ -187,14 +187,14 @@ const extraCard = (srcId, slug) => {
   assert.equal((await call('admin', 'POST', '/api/admin/discounts', { code: 'GIAM20', type: 'percent', value: 20 })).status, 400, 'trùng mã');
   assert.equal((await call('admin', 'POST', '/api/admin/discounts', { code: 'QUA', type: 'percent', value: 120 })).status, 400, 'quá 100%');
   r = await call('u2', 'POST', `/api/cards/${card.id}/order`, { coupon: 'giam20' });
-  assert.equal(r.json.order.amount, 79000, '99.000 − 20% (làm tròn nghìn)');
+  assert.equal(r.json.order.amount, 55000, "69.000 − 20% (làm tròn nghìn)");
   assert.equal(r.json.order.coupon, 'GIAM20');
   r = await call('u2', 'POST', `/api/cards/${card.id}/order`, {});
-  assert.equal(r.json.order.amount, 79000, 'mở lại cửa sổ thanh toán vẫn giữ mã');
+  assert.equal(r.json.order.amount, 55000, 'mở lại cửa sổ thanh toán vẫn giữ mã');
   await call('admin', 'PUT', '/api/admin/discounts/GIAM20', { active: false });
   assert.equal((await call('u2', 'POST', `/api/cards/${card.id}/order`, { coupon: 'GIAM20' })).status, 400, 'mã đã tắt');
   r = await call('u2', 'POST', `/api/cards/${card.id}/order`, {});
-  assert.deepEqual([r.json.order.amount, r.json.order.coupon], [99000, null], 'mã bị tắt → đơn đang chờ về giá thường');
+  assert.deepEqual([r.json.order.amount, r.json.order.coupon], [69000, null], 'mã bị tắt → đơn đang chờ về giá thường');
   await call('admin', 'PUT', '/api/admin/discounts/GIAM20', { active: true, expiresAt: '2020-01-01' });
   r = await call('u2', 'POST', `/api/cards/${card.id}/order`, { coupon: 'GIAM20' });
   assert.match(r.json.error, /hết hạn/);

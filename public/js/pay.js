@@ -122,6 +122,8 @@ window.openPayModal = async function (cardId, onDone, product = 'card', opts = {
   const KEYS = ['card', 'led', 'video'];
   const HAVE = { card: !!cardInfo.paid, led: !!(cardInfo.led.paid || cardInfo.led.prepaid), video: !!(cardInfo.video.paid || cardInfo.video.prepaid) };
   const PRICE = { card: M.price, led: M.ledPrice, video: M.videoPrice };
+  const WAS = { card: M.listPrice, led: M.ledListPrice, video: M.videoListPrice }; // giá gốc gạch ngang khi đang giảm giá
+  const pr = (k) => `${WAS[k] > PRICE[k] ? `<s style="opacity:.5;font-weight:400;margin-right:4px">${money(WAS[k])}</s>` : ''}${money(PRICE[k])}`;
   const TITLE = { card: ['Thiệp cưới online', 'Mời khách không giới hạn, đổi mẫu thoải mái'], led: ['Màn hình LED', 'Link chiếu ở tiệc + tải MP4'], video: ['Slide ảnh cưới', 'Dựng video từ ảnh, tải MP4 Full HD'] };
   // món tick sẵn = đúng thứ khách vừa bấm mua: "Gửi khách · 99k" → chỉ thiệp; màn LED / slide → món đó;
   // 'all' ("Lấy cả bộ") → cả 3; mảng (mở lại đơn ở trang Đơn hàng) → đúng các món của đơn. Khách vẫn tự tick thêm được.
@@ -219,9 +221,9 @@ window.openPayModal = async function (cardId, onDone, product = 'card', opts = {
     const th = (k) => `<i class="shp-th"${THUMB[k] ? ` style="background-image:url('${esc(THUMB[k])}')"` : ''}></i>`;
     return `<div class="shp-hd">Kích hoạt<button type="button" class="shp-close" data-x aria-label="Đóng">✕</button></div>
       <div class="shp-box">
-        ${KEYS.filter((k) => ticks.includes(k) && !HAVE[k]).map((k) => `<div class="shp-it">${th(k)}<span class="shp-tx"><b>${TITLE[k][0]}</b><small>${wed || SUB[k]}</small></span><span class="shp-pr">${money(PRICE[k])}</span>${ticks.length > 1 ? `<button type="button" class="shp-rm" data-tick="${k}" aria-label="Bỏ ${esc(lcFirst(TITLE[k][0]))}">✕</button>` : ''}</div>`).join('')}
+        ${KEYS.filter((k) => ticks.includes(k) && !HAVE[k]).map((k) => `<div class="shp-it">${th(k)}<span class="shp-tx"><b>${TITLE[k][0]}</b><small>${wed || SUB[k]}</small></span><span class="shp-pr">${pr(k)}</span>${ticks.length > 1 ? `<button type="button" class="shp-rm" data-tick="${k}" aria-label="Bỏ ${esc(lcFirst(TITLE[k][0]))}">✕</button>` : ''}</div>`).join('')}
       </div>
-      ${extra.length ? `<div class="shp-box shp-more"><h4>Mua kèm</h4>${extra.map((k) => `<button type="button" class="shp-it" data-tick="${k}">${th(k)}<span class="shp-tx"><b>${TITLE[k][0]} · ${money(PRICE[k])}</b><small>${SUB[k]}</small></span><span class="shp-add">＋ Thêm</span></button>`).join('')}</div>` : ''}
+      ${extra.length ? `<div class="shp-box shp-more"><h4>Mua kèm</h4>${extra.map((k) => `<button type="button" class="shp-it" data-tick="${k}">${th(k)}<span class="shp-tx"><b>${TITLE[k][0]} · ${pr(k)}</b><small>${SUB[k]}</small></span><span class="shp-add">＋ Thêm</span></button>`).join('')}</div>` : ''}
       ${p === 'multi' ? '' : `<details class="shp-box"${o.coupon ? ' open' : ''}><summary>Có mã giảm giá?</summary><form class="shp-cp" id="cp"><input name="c" placeholder="Nhập mã" value="${esc(o.coupon || '')}" autocomplete="off" aria-label="Mã giảm giá" aria-describedby="cpErr"><button class="btn sm plain">Áp dụng</button><p class="cp-err" id="cpErr" role="alert" hidden></p></form></details>`}
       <div class="shp-box"><h4>Chi tiết thanh toán</h4>
         <div class="shp-ln"><span>Tổng tiền hàng</span><span>${money(retail)}</span></div>

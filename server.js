@@ -34,15 +34,15 @@ store.onLoad(() => { Wd.migrate(); db.cards.forEach((c) => fixNames(c, false)); 
 // đều gắn với một thiệp. Khách tick món ở màn thanh toán: một món = đơn món đó, nhiều món = một đơn gộp (multi), một mã QR.
 // prepaid: màn LED / slide đã trả tiền khi chưa tạo — tạo ra là tự kích hoạt (unlockPrepaid)
 const prepaid = (c, k) => !!(c.prepaid && c.prepaid[k]);
-const PARTS = [['card', (c) => c.paid, () => cardPrice()], ['led', (c) => (c.led && c.led.paid) || prepaid(c, 'led'), () => config.ledPrice], ['video', (c) => (c.video && c.video.paid) || prepaid(c, 'video'), () => config.videoPrice]];
+const PARTS = [['card', (c) => c.paid, () => cardPrice()], ['led', (c) => (c.led && c.led.paid) || prepaid(c, 'led'), () => ledPrice()], ['video', (c) => (c.video && c.video.paid) || prepaid(c, 'video'), () => config.videoPrice]];
 const PART_KEYS = PARTS.map(([k]) => k);
 const partPaid = (c, k) => PARTS.find(([x]) => x === k)[1](c);
 const partPrice = (k) => PARTS.find(([x]) => x === k)[2]();
 const PART_NAME = { card: 'thiệp', led: 'màn LED', video: 'slide' };
 const PRODUCTS = {
   card: { name: 'Thiệp cưới online', price: () => cardPrice(), coupons: true, prefix: 'TH', sub: (c) => c },
-  led: { name: 'Màn hình LED tiệc cưới', price: () => config.ledPrice, coupons: false, prefix: 'LD', sub: (c) => c.led },
-  video: { name: 'Slide / màn hình dạm ngõ', price: () => config.videoPrice, coupons: false, prefix: 'VD', sub: (c) => c.video },
+  led: { name: 'Màn hình LED tiệc cưới', price: () => ledPrice(), coupons: false, prefix: 'LD', sub: (c) => c.led },
+  video: { name: 'Slide / màn hình dạm ngõ', price: () => videoPrice(), coupons: false, prefix: 'VD', sub: (c) => c.video },
   // đơn "Trọn bộ" cũ (đã bỏ, không bán nữa): chỉ để đọc / hiển thị đơn cũ trong kho — trả rồi thì như mua đủ 3 món
   combo: { name: 'Trọn bộ (cũ)', legacy: true, coupons: false, prefix: 'CB', price: () => 0, sub: (c) => ({ paid: PART_KEYS.every((k) => partPaid(c, k)) }) },
   // nhiều món một đơn (vd. thiệp + màn LED) → một mã QR (order.items), giá = cộng giá lẻ
@@ -76,9 +76,14 @@ function payCard(card, at) {
 // Giá thiệp: `price` là giá mở bán đang thu, `listPrice` là giá gốc (hiện gạch ngang) tới hết ngày `promoEndsAt`
 // (giờ Việt Nam). Qua ngày đó web tự thu theo giá gốc — không phải sửa gì.
 const promoEnd = () => (/^\d{4}-\d{2}-\d{2}$/.test(config.promoEndsAt || '') ? Date.parse(`${config.promoEndsAt}T23:59:59.999+07:00`) : 0);
-const promoActive = () => config.listPrice > config.price && Date.now() <= promoEnd();
+// màn LED / slide cũng có giá gốc gạch ngang (ledListPrice / videoListPrice), cùng hạn promoEndsAt
+const LIST = { card: ['listPrice', 'price'], led: ['ledListPrice', 'ledPrice'], video: ['videoListPrice', 'videoPrice'] };
+const promoActive = (k = 'card') => config[LIST[k][0]] > config[LIST[k][1]] && Date.now() <= promoEnd();
 const promoOver = () => !!promoEnd() && Date.now() > promoEnd();
-const cardPrice = () => (config.listPrice > config.price && promoOver() ? config.listPrice : config.price);
+const priceOf = (k) => (config[LIST[k][0]] > config[LIST[k][1]] && promoOver() ? config[LIST[k][0]] : config[LIST[k][1]]);
+const cardPrice = () => priceOf('card');
+const ledPrice = () => priceOf('led');
+const videoPrice = () => priceOf('video');
 const promoInfo = () => (promoActive() ? { listPrice: config.listPrice, promoEndsAt: promoEnd() } : { listPrice: null, promoEndsAt: null });
 
 const PORT = +process.env.PORT || config.port;
@@ -461,8 +466,8 @@ route('GET', '/api/meta', async (req, res) => {
   json(res, 200, {
     brand: config.brand, tagline: config.tagline, price: cardPrice(), ...promoInfo(), trialDays: config.trialDays,
     trialGuestLimit: config.trialGuestLimit, banks, templates: templateList(), templateGroups, baseUrl: BASE_URL, support: config.support,
-    ledPrice: config.ledPrice, led: ledLib.options(), firstOrderPercent: config.firstOrderPercent || 0,
-    videoPrice: config.videoPrice, video: { ...videoLib.options(), samples: Object.fromEntries(videoLib.options().templates.filter((t) => t.photos).map((t) => [t.id, videoSamples(t)])) }, music: musicLib.options(),
+    ledPrice: ledPrice(), ledListPrice: promoActive('led') ? config.ledListPrice : null, led: ledLib.options(), firstOrderPercent: config.firstOrderPercent || 0,
+    videoPrice: videoPrice(), videoListPrice: promoActive('video') ? config.videoListPrice : null, video: { ...videoLib.options(), samples: Object.fromEntries(videoLib.options().templates.filter((t) => t.photos).map((t) => [t.id, videoSamples(t)])) }, music: musicLib.options(),
     promoEndsAt: promoActive() ? promoEnd() : null, blobUpload: !!process.env.BLOB_READ_WRITE_TOKEN,
     googleLogin: google.enabled(), facebookLogin: facebook.enabled(), emailSignup: emailSignup(),
   });
