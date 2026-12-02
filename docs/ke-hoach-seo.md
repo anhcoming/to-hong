@@ -2,7 +2,7 @@
 
 Lập ngày 02/12/2026. Tệp này vừa là kế hoạch, vừa là **đề bài cho phiên làm việc tiếp theo**: mở phiên mới trên máy không bị chặn mạng, bảo Claude "đọc `docs/ke-hoach-seo.md` và làm phần *Việc cần làm*".
 
-Nhánh đang làm: `claude/ecstatic-faraday-67ljcq` (bản v1.86). Chưa gộp vào `main`, chưa lên Vercel.
+Đã gộp về nhánh `claude/great-einstein-5ihy9d` (bản v1.87) ngày 02/12/2026. Cả 14 bài đã viết xong, có ảnh; chưa push, chưa lên Vercel.
 
 ---
 
@@ -25,24 +25,24 @@ Cách viết bài, chèn ảnh, hẹn ngày: xem mục **Blog** trong `README.md
 |---|---|---|---|---|
 | 02/12 | `cach-gui-thiep-cuoi-qua-zalo` | Cách gửi thiệp cưới qua Zalo | `/mau-thiep` | ✅ đã viết |
 | 05/12 | `loi-moi-dam-cuoi-hay` | 25 mẫu lời mời đám cưới | `/mau-thiep` | ✅ đã viết |
-| 07/12 | `ngay-cuoi-dep-thang-1-2027` | Ngày cưới đẹp tháng 1/2027 | `/mau-thiep` | ⬜ |
+| 02/12 (dời từ 07/12) | `ngay-cuoi-dep-thang-1-2027` | Ngày cưới đẹp tháng 1/2027 | `/mau-thiep` | ✅ đã viết |
 | 09/12 | `man-hinh-led-dam-cuoi` | Màn hình LED đám cưới | `/man-hinh-led-dam-cuoi` | ✅ đã viết |
-| 11/12 | `trap-an-hoi-gom-nhung-gi` | Tráp ăn hỏi gồm những gì? Số tráp Bắc, Trung, Nam | `/so-tay-cuoi` | ⬜ |
-| 14/12 | `le-den-la-gi-bao-nhieu-tien` | Lễ đen là gì, bao nhiêu tiền, chia mấy phong bì | `/so-tay-cuoi` | ⬜ |
-| 16/12 | `ngay-cuoi-dep-thang-2-2027` | Ngày cưới đẹp tháng 2/2027 (quanh Tết Đinh Mùi) | `/mau-thiep` | ⬜ |
-| 18/12 | `le-dam-ngo-chuan-bi-gi` | Lễ dạm ngõ: chuẩn bị gì, nói gì | `/video-dam-ngo` | ⬜ |
-| 21/12 | `di-dam-cuoi-bao-nhieu-tien` | Đi đám cưới mừng bao nhiêu tiền là hợp lý | `/mau-thiep` | ⬜ |
-| 23/12 | `checklist-chuan-bi-dam-cuoi` | Checklist chuẩn bị đám cưới 6 tháng, 3 tháng, 1 tháng | `/so-tay-cuoi` | ⬜ |
-| 25/12 | `ngay-cuoi-dep-thang-3-2027` | Ngày cưới đẹp tháng 3/2027 | `/mau-thiep` | ⬜ |
-| 28/12 | `thu-tuc-cuoi-hoi-tu-a-den-z` | Thủ tục cưới hỏi đầy đủ từ A–Z | `/so-tay-cuoi` | ⬜ |
-| 30/12 | `du-tru-chi-phi-dam-cuoi` | Dự trù chi phí đám cưới: các khoản cần tính | `/so-tay-cuoi` | ⬜ |
-| 01/01 | `slide-anh-cuoi-chieu-tiec` | Slide ảnh cưới chiếu tiệc: chọn ảnh, độ dài, nhạc | `/slide-cuoi` | ⬜ |
+| 11/12 | `trap-an-hoi-gom-nhung-gi` | Tráp ăn hỏi gồm những gì? Số tráp Bắc, Trung, Nam | `/so-tay-cuoi` | ✅ đã viết |
+| 14/12 | `le-den-la-gi-bao-nhieu-tien` | Lễ đen là gì, bao nhiêu tiền, chia mấy phong bì | `/so-tay-cuoi` | ✅ đã viết |
+| 16/12 | `ngay-cuoi-dep-thang-2-2027` | Ngày cưới đẹp tháng 2/2027 (quanh Tết Đinh Mùi) | `/mau-thiep` | ✅ đã viết |
+| 18/12 | `le-dam-ngo-chuan-bi-gi` | Lễ dạm ngõ: chuẩn bị gì, nói gì | `/video-dam-ngo` | ✅ đã viết |
+| 21/12 | `di-dam-cuoi-bao-nhieu-tien` | Đi đám cưới mừng bao nhiêu tiền là hợp lý | `/mau-thiep` | ✅ đã viết |
+| 23/12 | `checklist-chuan-bi-dam-cuoi` | Checklist chuẩn bị đám cưới 6 tháng, 3 tháng, 1 tháng | `/so-tay-cuoi` | ✅ đã viết |
+| 25/12 | `ngay-cuoi-dep-thang-3-2027` | Ngày cưới đẹp tháng 3/2027 | `/mau-thiep` | ✅ đã viết |
+| 28/12 | `thu-tuc-cuoi-hoi-tu-a-den-z` | Thủ tục cưới hỏi đầy đủ từ A–Z | `/so-tay-cuoi` | ✅ đã viết |
+| 30/12 | `du-tru-chi-phi-dam-cuoi` | Dự trù chi phí đám cưới: các khoản cần tính | `/so-tay-cuoi` | ✅ đã viết |
+| 01/01 | `slide-anh-cuoi-chieu-tiec` | Slide ảnh cưới chiếu tiệc: chọn ảnh, độ dài, nhạc | `/slide-cuoi` | ✅ đã viết |
 
 Sau tháng đầu: giảm về 1–2 bài mỗi tuần, chọn chủ đề theo số liệu Search Console.
 
 ## 3. Việc cần làm (phiên tiếp theo)
 
-### 3.1 Viết 11 bài còn lại (các dòng ⬜)
+### 3.1 Viết 11 bài còn lại — đã xong 02/12/2026 (giữ lại làm quy ước cho bài sau)
 
 Yêu cầu mỗi bài:
 - 800–1.500 chữ, trả lời trọn vẹn câu hỏi người đọc đang tìm, giọng thân thiện như 3 bài đã có.
@@ -77,31 +77,17 @@ Ghi chú nội dung từng nhóm:
 Thứ tự ưu tiên:
 1. **Ảnh chụp từ sản phẩm**: thêm dòng vào `SHOTS` trong `tools/blog-images.js`, chạy `node server.js` rồi `node tools/blog-images.js` → `public/blog/`.
 2. **Ảnh có sẵn**: `public/demo/lposter-*.jpg` (màn LED), `vposter-*.jpg` (slide, dạm ngõ), `cover-*.jpg` (bìa thiệp).
-3. **Ảnh thật có giấy phép tự do** từ Wikimedia Commons (cho tráp, lễ vật, tiệc cưới).
+3. **Ảnh cưới đẹp từ kho ảnh miễn phí bản quyền** (Unsplash, Pexels; lọc "Free"): áo dài đỏ, bê tráp, rót trà, phong bao, sảnh tiệc.
 
-**Không lấy ảnh trực tiếp từ kết quả Google Hình ảnh**: phần lớn thuộc bản quyền studio, báo, cửa hàng tráp; đăng lên web bán hàng có thể bị khiếu nại. Chỉ dùng ảnh ghi rõ giấy phép tự do (Public domain, CC0, CC BY, CC BY-SA) hoặc ảnh tự chụp / được chủ ảnh cho phép.
+**Không lấy ảnh trực tiếp từ kết quả Google Hình ảnh**: phần lớn thuộc bản quyền studio, báo, cửa hàng tráp; đăng lên web bán hàng có thể bị khiếu nại.
 
-Ảnh đã tìm thấy trên Commons (02/12/2026), **chưa tải về và chưa xem kỹ nội dung** — phiên sau cần mở từng ảnh xem có hợp không:
+Ngày 02/12/2026 đã đổi toàn bộ ảnh minh hoạ sang ảnh Unsplash (17 ảnh trong `public/blog/`; ảnh Wikimedia Commons thử trước đó bị chê xấu nên đã bỏ). Tên tệp, link gốc, tài khoản tác giả ghi ở `public/blog/NGUON-ANH.md`.
 
-| Tệp trên Commons | Giấy phép | Tác giả | Dùng cho |
-|---|---|---|---|
-| `File:Do le an hoi.JPG` | Public domain | Viethavvh | Tráp ăn hỏi |
-| `File:Trap che an hoi (Vietnam).JPG` | Public domain | Khương Việt Hà | Tráp ăn hỏi |
-| `File:Banh com (Vietnam).JPG` | Public domain | Khương Việt Hà | Tráp ăn hỏi |
-| `File:Phu The Cake.jpg` | Public domain | Khương Việt Hà | Tráp ăn hỏi |
-| `File:Sính lễ đám hỏi năm 2012.JPG` | Public domain | Phương Huy | Tráp, lễ đen |
-| `File:Bàn tiệc đám cưới năm 2014.jpg` | CC BY-SA 4.0 | Phương Huy | Chi phí, tiền mừng |
-| `File:Đám cưới trên đường quê.JPG` | CC BY-SA 3.0 | Lê Tấn Lộc | Thủ tục, rước dâu |
-| `File:Le Vu Quy wedding decoration.JPG` | CC BY-SA 3.0 | Dragfyre | Thủ tục cưới hỏi |
-| `File:Vietnamese wedding reception.jpg` | CC BY-SA 3.0 | Dragfyre | Tiệc cưới |
-
-Cách tải (rộng 1200px): `https://commons.wikimedia.org/wiki/Special:FilePath/<tên tệp>?width=1200`. Tìm thêm bằng API: `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=<từ khoá>&gsrnamespace=6&prop=imageinfo&iiprop=url|size|extmetadata&format=json` (gọi thưa, cách nhau vài giây, kẻo bị giới hạn).
-
-Quy tắc khi dùng ảnh Commons:
-- Lưu vào `public/blog/`, nén JPEG, cạnh dài ≤ 1200px.
-- **Ghi nguồn trong chú thích ảnh**: `Ảnh: <tác giả> / Wikimedia Commons, <giấy phép>` — bắt buộc với CC BY và CC BY-SA, nên ghi cả với Public domain.
-- Ghi lại trong `public/blog/NGUON-ANH.md`: tên tệp, link trang ảnh trên Commons, tác giả, giấy phép.
-- Nếu bạn có ảnh tráp, lễ ăn hỏi tự chụp hoặc của người quen cho phép dùng thì tốt hơn ảnh Commons — đặt vào `public/blog/` là dùng được.
+Quy tắc khi dùng ảnh ngoài:
+- Lưu vào `public/blog/`, nén JPEG, rộng 1200px.
+- Cuối chú thích ghi `Ảnh: <tài khoản> / Unsplash` và thêm một dòng vào `NGUON-ANH.md`.
+- Ảnh chụp người thật: chỉ dùng ảnh toàn cảnh hoặc cận chi tiết (tay, lễ vật); không dùng ảnh cận mặt, không để lộ tên cô dâu chú rể trên phông.
+- Ảnh tự chụp hoặc được chủ ảnh cho phép thì đặt vào `public/blog/` là dùng được.
 
 ### 3.3 Sau khi viết xong
 
