@@ -67,6 +67,34 @@ data/                dữ liệu + ảnh tải lên (không đưa lên git — n
 
 Link thiệp: `/t/:duong-dan` (link chung) và `/t/:duong-dan/:mã-khách` (link có tên khách). Xem mẫu: `/demo/dodam`.
 
+## SEO
+
+Phần cho Google:
+- `public/robots.txt`, `public/sitemap.xml` — tệp tĩnh; thêm trang công khai mới thì thêm vào sitemap.
+- `/mau-thiep/<phong-cach>` (`truyen-thong`, `toi-gian`, `hoa-la`, `hoang-gia`, `chat-lieu`, `de-thuong`) — trang `/mau-thiep` lọc sẵn một nhóm, có tiêu đề, mô tả, H1 và đoạn giới thiệu riêng. Thêm nhóm mẫu mới thì thêm vào `STYLES` (lib/seo.js) và `SLUGS` (public/templates.html) — `test/seo.js` báo nếu thiếu.
+
+Search Console của `cuoinha.com` đã cài; đổi sitemap thì vào **Sơ đồ trang web** gửi lại `sitemap.xml`.
+
+## Blog — `/blog`
+
+Mỗi bài là một tệp `content/blog/<duong-dan>.md` (tên tệp = đường dẫn: chữ thường không dấu, số, gạch nối). Đầu tệp:
+
+```
+---
+title: Tiêu đề bài (≤ 70 ký tự)
+description: Mô tả hiện dưới tiêu đề trên Google (60–170 ký tự)
+date: 2026-12-16
+image: /demo/cover-dodam-do-ruou.jpg
+cta: /man-hinh-led-dam-cuoi | Xem mẫu màn hình LED
+---
+```
+
+Sau đó viết nội dung: `##` / `###` tiêu đề, đoạn văn, danh sách `-` hoặc `1.`, `>` trích dẫn, `**đậm**`, `[chữ](/link)`. `image`, `cta` có thể bỏ.
+
+**Ảnh:** một dòng riêng `![mô tả ảnh](/blog/anh.jpg "chú thích")`; vài dòng ảnh liền nhau thành một hàng. `image` ở đầu tệp là ảnh thu nhỏ ở trang `/blog` và ảnh chia sẻ. Ảnh chụp từ thiệp mẫu: thêm vào `SHOTS` trong `tools/blog-images.js`, chạy `node server.js` rồi `node tools/blog-images.js` → `public/blog/`. Ảnh màn LED có sẵn: `public/demo/lposter-*.jpg`.
+
+**Hẹn ngày đăng:** bài có `date` sau hôm nay chưa hiện ở đâu cả; tới ngày đó tự lên `/blog` và `/sitemap-blog.xml` (trễ tối đa ~1 giờ vì bộ nhớ đệm). Viết sẵn nhiều bài, đặt ngày giãn đều là blog tự ra bài đều đặn. `node test/blog.js` kiểm tra độ dài tiêu đề / mô tả và link hỏng trong mọi bài, kể cả bài chưa tới ngày.
+
 ## Mẫu thiệp
 
 Nhóm phong cách khai báo ở `groups` trong `lib/render.js` (hiện ở bộ lọc trang chủ và trình chỉnh sửa).

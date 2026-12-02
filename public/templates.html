@@ -128,6 +128,13 @@ main.wrap{padding-top:104px}
 .tc .pic::after{display:none}
 .tc .nm{margin:8px 2px 0;font-size:14.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:760px){.tc .nm{margin-top:6px;font-size:13.5px}}
+/* đoạn giới thiệu cho Google + link các trang phong cách (/mau-thiep/<phong-cach>, lib/seo.js) — nằm dưới lưới, chữ nhỏ */
+.seo{margin:28px 0 36px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-size:14.5px;line-height:1.65}
+.seo h2{margin:0 0 8px;font:700 17px var(--sans);color:var(--ink)}
+.seo p{margin:0 0 10px;max-width:860px}
+.seo-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.seo-links a{padding:7px 14px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:13.5px}
+.seo-links a:hover,.seo-links a[aria-current="page"]{border-color:var(--red);color:var(--red)}
 </style>
 </head>
 <body data-page="tpl">
@@ -142,6 +149,10 @@ main.wrap{padding-top:104px}
   </div>
   <div class="meta"><span id="shown"></span><div class="crumbs" id="crumbs"><span id="crumbList"></span><button class="clear" id="clear" hidden>Xoá bộ lọc</button></div></div>
   <div class="grid" id="grid" aria-busy="true"><div class="skeleton" style="aspect-ratio:3/4.6"></div><div class="skeleton" style="aspect-ratio:3/4.6"></div><div class="skeleton" style="aspect-ratio:3/4.6"></div><div class="skeleton" style="aspect-ratio:3/4.6"></div><div class="skeleton" style="aspect-ratio:3/4.6"></div><div class="skeleton" style="aspect-ratio:3/4.6"></div><div class="skeleton" style="aspect-ratio:3/4.6"></div><div class="skeleton" style="aspect-ratio:3/4.6"></div></div>
+  <section class="seo">
+    <div class="seo-txt" id="seoTxt"><h2>Thiệp cưới online có tên từng khách mời</h2><p>Chọn một mẫu thiệp cưới online, thay ảnh cưới, tên cô dâu chú rể, ngày giờ và địa điểm — thiệp tự có ngày âm lịch, nhạc nền, bản đồ đường đi, xác nhận tham dự và mã QR mừng cưới. Mỗi khách mời nhận một link có tên riêng, gửi qua Zalo hoặc Messenger chỉ trong 5 phút.</p><p>Các mẫu được chia theo phong cách: truyền thống chữ Hỷ, tối giản hiện đại, hoa lá thiên nhiên, sang trọng hoàng gia, chất liệu giấy và dễ thương. Bạn có thể xem thử miễn phí trước khi dùng.</p><!-- /seo-txt --></div>
+    <nav class="seo-links" aria-label="Phong cách thiệp"><a href="/mau-thiep/truyen-thong">Thiệp cưới truyền thống</a><a href="/mau-thiep/toi-gian">Thiệp cưới tối giản</a><a href="/mau-thiep/hoa-la">Thiệp cưới hoa lá</a><a href="/mau-thiep/hoang-gia">Thiệp cưới sang trọng</a><a href="/mau-thiep/chat-lieu">Thiệp cưới chất liệu giấy</a><a href="/mau-thiep/de-thuong">Thiệp cưới dễ thương</a></nav>
+  </section>
 </main>
 
 <footer id="foot"></footer>
@@ -152,7 +163,10 @@ main.wrap{padding-top:104px}
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const cover = (id, pal) => `/demo/cover-${id}-${pal}.jpg`;
   const qs = new URLSearchParams(location.search);
-  const F = { q: qs.get('q') || '', style: qs.get('phong-cach') || '' };
+  // trang phong cách /mau-thiep/<slug> (lib/seo.js): máy chủ gắn window.CN_STYLE; đổi bộ lọc thì đổi luôn đường dẫn. Sửa slug thì sửa cả lib/seo.js
+  const SLUGS = { truyenthong: 'truyen-thong', toigian: 'toi-gian', hoa: 'hoa-la', hoanggia: 'hoang-gia', chatlieu: 'chat-lieu', minhhoa: 'de-thuong' };
+  const F = { q: qs.get('q') || '', style: qs.get('phong-cach') || window.CN_STYLE || '' };
+  const startStyle = F.style;
   if (qs.has('chon')) $('#chon').classList.add('show');
   let T = [], G = [];
 
@@ -160,8 +174,16 @@ main.wrap{padding-top:104px}
     const u = new URLSearchParams();
     if (qs.has('chon')) u.set('chon', '1');
     if (F.q) u.set('q', F.q);
-    if (F.style) u.set('phong-cach', F.style);
-    history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : ''));
+    const slug = SLUGS[F.style];
+    if (F.style && !slug) u.set('phong-cach', F.style);
+    history.replaceState(null, '', (slug ? '/mau-thiep/' + slug : '/mau-thiep') + (u.toString() ? '?' + u : ''));
+    // rời trang phong cách ban đầu → bỏ đoạn giới thiệu riêng của nhóm đó (khỏi lệch nội dung)
+    if (startStyle && F.style !== startStyle) {
+      const st = document.getElementById('seoTxt'); if (st) st.hidden = true;
+      const g = G.find((x) => x.id === F.style), h = document.querySelector('.thead h1');
+      if (h) h.textContent = g ? 'Mẫu thiệp cưới ' + g.name.toLowerCase() : 'Mẫu thiệp cưới online';
+    }
+    document.querySelectorAll('.seo-links a').forEach((a) => { if (a.pathname === '/mau-thiep/' + slug) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   }
   // thanh lọc: chip phong cách kèm số mẫu (tính trên ô tìm hiện tại)
   function bar(base) {
