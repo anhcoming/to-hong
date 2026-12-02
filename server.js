@@ -1404,6 +1404,17 @@ route('GET', '/mau-thiep/:style', async (req, res, ctx) => {
   send(res, 200, out, { 'Content-Type': MIME['.html'], 'Cache-Control': 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400' });
 }, { noDb: true });
 
+// ---------------- Blog (lib/blog.js, bài trong content/blog/*.md — bài hẹn ngày tự lên khi tới ngày) ----------------
+const blog = require('./lib/blog');
+const BLOG_CACHE = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400'; // CDN giữ 1 giờ: bài hẹn ngày lên trễ tối đa ~1 giờ
+route('GET', '/blog', async (req, res) => send(res, 200, blog.indexPage(), { 'Content-Type': MIME['.html'], 'Cache-Control': BLOG_CACHE }), { noDb: true });
+route('GET', '/blog/:slug', async (req, res, ctx) => {
+  const p = blog.find(ctx.params.slug);
+  if (!p) return html(res, 404, renderNotice('Không tìm thấy bài viết', 'Bài viết có thể đã được đổi tên hoặc chưa đăng.', { href: '/blog', text: 'Xem các bài khác' }));
+  send(res, 200, blog.postPage(p), { 'Content-Type': MIME['.html'], 'Cache-Control': BLOG_CACHE });
+}, { noDb: true });
+route('GET', '/sitemap-blog.xml', async (req, res) => send(res, 200, blog.sitemap(), { 'Content-Type': MIME['.xml'], 'Cache-Control': BLOG_CACHE }), { noDb: true });
+
 // ---------------- Lỗi JavaScript trên máy khách (public/js/loi.js gửi về) ----------------
 // Gom theo nội dung + tệp + dòng: mỗi nhóm đếm số lần, giữ vài trang và trình duyệt gặp lỗi. Giữ 200 nhóm mới nhất.
 // Trang quản trị → "Lỗi trên web" đọc ở /api/admin/loi.

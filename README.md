@@ -75,6 +75,24 @@ Phần cho Google:
 
 Search Console của `cuoinha.com` đã cài; đổi sitemap thì vào **Sơ đồ trang web** gửi lại `sitemap.xml`.
 
+## Blog — `/blog`
+
+Mỗi bài là một tệp `content/blog/<duong-dan>.md` (tên tệp = đường dẫn: chữ thường không dấu, số, gạch nối). Đầu tệp:
+
+```
+---
+title: Tiêu đề bài (≤ 70 ký tự)
+description: Mô tả hiện dưới tiêu đề trên Google (60–170 ký tự)
+date: 2026-12-16
+image: /demo/cover-dodam-do-ruou.jpg
+cta: /man-hinh-led-dam-cuoi | Xem mẫu màn hình LED
+---
+```
+
+Sau đó viết nội dung: `##` / `###` tiêu đề, đoạn văn, danh sách `-` hoặc `1.`, `>` trích dẫn, `**đậm**`, `[chữ](/link)`. `image`, `cta` có thể bỏ.
+
+**Hẹn ngày đăng:** bài có `date` sau hôm nay chưa hiện ở đâu cả; tới ngày đó tự lên `/blog` và `/sitemap-blog.xml` (trễ tối đa ~1 giờ vì bộ nhớ đệm). Viết sẵn nhiều bài, đặt ngày giãn đều là blog tự ra bài đều đặn. `node test/blog.js` kiểm tra độ dài tiêu đề / mô tả và link hỏng trong mọi bài, kể cả bài chưa tới ngày.
+
 ## Mẫu thiệp
 
 Nhóm phong cách khai báo ở `groups` trong `lib/render.js` (hiện ở bộ lọc trang chủ và trình chỉnh sửa).

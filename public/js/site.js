@@ -143,7 +143,7 @@ window.cnMenuHtml = window.cnMenuHtml || function (page, soTay) {
     foot.innerHTML = '<div class="wrap"><div class="cols">' +
       '<div><a class="logo" href="/" style="margin-bottom:10px">' + LOGO + '</a><p style="margin:0;max-width:340px">Thiệp cưới online, màn hình LED, slide cưới, màn hình dạm ngõ chiếu TV và sổ tay chuẩn bị đám cưới — báo tin vui bằng một đường link.</p><div class="fct">' + SOC + '</div></div>' +
       '<div><h4>Sản phẩm</h4><a href="/mau-thiep">Thiệp cưới online</a><a href="/slide-cuoi">Slide ảnh cưới</a><a href="/man-hinh-led-dam-cuoi">Màn hình LED đám cưới</a><a href="/video-dam-ngo">Màn hình dạm ngõ chiếu TV</a><a href="/so-tay-cuoi">Sổ tay cưới miễn phí</a><a href="/goi-y">Gợi ý thiệp từ ảnh cưới</a></div>' +
-      '<div><h4>Hỗ trợ</h4><a href="/#hoi-dap">Câu hỏi thường gặp</a><a href="/dieu-khoan">Điều khoản sử dụng</a><a href="/chinh-sach-bao-mat">Chính sách bảo mật</a><a href="/hoan-tien">Thanh toán &amp; hoàn tiền</a>' + SOC + '<span data-contact hidden><span data-email></span></span></div>' +
+      '<div><h4>Hỗ trợ</h4><a href="/#hoi-dap">Câu hỏi thường gặp</a><a href="/blog">Blog cưới</a><a href="/dieu-khoan">Điều khoản sử dụng</a><a href="/chinh-sach-bao-mat">Chính sách bảo mật</a><a href="/hoan-tien">Thanh toán &amp; hoàn tiền</a>' + SOC + '<span data-contact hidden><span data-email></span></span></div>' +
       '</div><div class="fmini"><span>© ' + new Date().getFullYear() + ' Cưới Nha</span><a href="/dieu-khoan">Điều khoản</a><a href="/chinh-sach-bao-mat">Bảo mật</a><a href="/hoan-tien">Hoàn tiền</a></div><div class="copy"><span>© ' + new Date().getFullYear() + ' <span data-brand>Cưới Nha</span></span><span>Làm bằng ♥ tại Việt Nam</span></div></div>';
   }
 

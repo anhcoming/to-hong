@@ -4,7 +4,7 @@
   ],
   "functions": {
     "api/index.js": {
-      "includeFiles": "{lib/**,templates/**,public/*.html}",
+      "includeFiles": "{lib/**,templates/**,public/*.html,content/**}",
       "maxDuration": 30
     }
   },

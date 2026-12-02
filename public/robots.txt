@@ -13,3 +13,4 @@ Disallow: /sua-video/
 Disallow: /tham-gia/
 
 Sitemap: https://cuoinha.com/sitemap.xml
+Sitemap: https://cuoinha.com/sitemap-blog.xml
