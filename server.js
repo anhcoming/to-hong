@@ -583,8 +583,14 @@ for (const [path, to, keep] of [['/tao-led', 'sua-led', ['palette', 'effect']], 
     }
     if (!ctx.user) return redirect(res, '/dang-nhap?next=' + encodeURIComponent(path + qs));
     const user = ctx.user, w = Wd.ensure(user);
-    const card = db.cards.filter((c) => c.userId === user.id || c.weddingId === w.id).sort((a, b) => b.updatedAt - a.updatedAt)[0]
-      || newCard(user, { template: 'dodam' });
+    const mine = db.cards.filter((c) => c.userId === user.id || c.weddingId === w.id).sort((a, b) => b.updatedAt - a.updatedAt);
+    let card = mine[0] || newCard(user, { template: 'dodam' });
+    // "Thử ngay" một mẫu LED khác khi màn LED đã mua (đã chốt mẫu) = mua thêm một màn LED: dùng thiệp có màn LED chưa mua,
+    // không có thì tạo thiệp mới (tên, ngày lấy từ hồ sơ cưới) — kích hoạt riêng như mua món mới
+    const lc = card.ledConfig;
+    if (to === 'sua-led' && card.led && card.led.paid && q.get('palette') && lc && (lc.palette !== q.get('palette') || lc.effect !== q.get('effect'))) {
+      card = mine.find((c) => c.userId === user.id && !(c.led && c.led.paid)) || newCard(user, { new: true, template: card.template, palette: card.palette, title: 'Màn LED ' + (mine.filter((c) => c.ledConfig).length + 1) });
+    }
     fillNames(card, nameQ(ctx, req)); // tên đôi + ngày khách gõ lúc xem mẫu → ghi vào thiệp (thay tên cũ nếu chưa chốt)
     if (to === 'sua-led') q.set('tao', '1'); // trình sửa LED tự bật màn LED, khỏi bấm thêm nút "Tạo màn LED từ thiệp này"
     redirect(res, `/${to}/${card.id}?${q}`);
@@ -625,9 +631,14 @@ function newCard(user, b = {}) {
       fillNames(t, b); save();
       return t;
     }
-    // đã có thiệp mà chưa chọn: hỏi trước (pick-card.js hiện bảng "Dùng mẫu … cho thiệp nào / Tạo thiệp mới"),
-    // không lặng lẽ đổi mẫu thiệp đang có
-    throw Object.assign(httpError(409, 'Bạn đã có thiệp — chọn thiệp để đổi mẫu hoặc tạo thiệp mới'), { choose: true });
+    // "Thử ngay" khi đã có thiệp: còn thiệp chưa kích hoạt → đổi mẫu thiệp đó (đang sửa dở, chữ / ảnh giữ nguyên);
+    // thiệp nào cũng đã kích hoạt → coi như mua thêm: tạo thiệp mới bên dưới (tài khoản có 2 thiệp)
+    const draft = mine.find((c) => !c.paid);
+    if (draft) {
+      if (b.template && templates[b.template]) setTemplate(draft, tpl, b.palette);
+      fillNames(draft, b); save();
+      return draft;
+    }
   }
   if (mine.length >= 10) throw httpError(400, 'Mỗi tài khoản tối đa 10 thiệp');
   const now = Date.now();

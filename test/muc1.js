@@ -123,9 +123,9 @@ async function account(who, email) {
   assert.equal((await call('tv', 'POST', `/api/cards/${c12.id}/publish`, { publish: false })).status, 403, '#12 thành viên không tạm ẩn thiệp');
   assert.equal((await call('chu', 'PUT', `/api/cards/${c12.id}`, { slug: 'link-moi-cua-chu' })).status, 200, '#12 chủ đổi link được');
 
-  // #8 "Dùng mẫu" khi đã có thiệp: hỏi trước (409 choose), chọn thiệp thì đổi mẫu, chữ + ảnh giữ nguyên
+  // #8 "Dùng mẫu" khi đã có thiệp: không hỏi — thiệp chưa kích hoạt thì đổi mẫu luôn (thiệp nào cũng kích hoạt rồi thì tạo thiệp mới)
   r = await call('chu', 'POST', '/api/cards', { template: 'songhy' });
-  assert.deepEqual([r.status, r.json.choose], [409, true], '#8 hỏi trước khi đổi mẫu');
+  assert.equal(r.status, 200, '#8 không hỏi');
   r = await call('chu', 'POST', '/api/cards', { template: 'songhy', target: c12.id });
   assert.deepEqual([r.json.card.id, r.json.card.template, r.json.card.data.groom.name], [c12.id, 'songhy', 'Hùng'], '#8 đổi mẫu đúng thiệp, giữ chữ');
 

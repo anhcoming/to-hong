@@ -337,7 +337,7 @@ window.cnMenuHtml = window.cnMenuHtml || function (page, soTay) {
       Array.prototype.forEach.call(pn.querySelectorAll('.im iframe'), function (f) { f.style.transform = 'scale(' + (f.parentNode.offsetWidth / 1280) + ')'; });
     };
     var fit = function () {
-      var mob = innerWidth <= 600, barH = 0;
+      var mob = innerWidth <= 600 || !!o.wide, barH = 0; // màn LED / video: luôn phủ kín màn hình (máy tính cũng vậy)
       if (o.wide) { // video / màn LED: trang 1280×720, thu nhỏ vừa khung
         var W = mob ? innerWidth : Math.min(980, innerWidth - 80), H = Math.round(W * 9 / 16);
         if (mob) { box.style.width = '100%'; box.style.height = '100%'; vw.style.flex = '1'; vw.style.height = ''; } else { box.style.width = W + 'px'; box.style.height = ''; vw.style.height = H + 'px'; vw.style.flex = ''; }
@@ -351,10 +351,14 @@ window.cnMenuHtml = window.cnMenuHtml || function (page, soTay) {
       }
     };
     fit(); addEventListener('resize', fit);
+    // màn LED / video: bật toàn màn hình thật (bấm thẻ mẫu là cử chỉ của người dùng); thoát toàn màn hình (Esc) thì đóng lớp xem
+    var onFs = function () { if (!document.fullscreenElement) shut(); };
+    if (o.wide && el.requestFullscreen) el.requestFullscreen().then(function () { document.addEventListener('fullscreenchange', onFs); }).catch(function () {});
     var ov = document.body.style.overflow; document.body.style.overflow = 'hidden';
     var onPop = function () { shut(true); };
     var shut = function (fromPop) {
       if (!el.parentNode) return;
+      document.removeEventListener('fullscreenchange', onFs); if (document.fullscreenElement === el && document.exitFullscreen) document.exitFullscreen().catch(function () {});
       el.remove(); document.body.style.overflow = ov; removeEventListener('resize', fit); removeEventListener('popstate', onPop); removeEventListener('keydown', onKey);
       if (!fromPop && history.state && history.state.tv) history.back();
     };

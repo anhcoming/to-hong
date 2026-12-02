@@ -454,7 +454,10 @@ async function call(who, method, url, body, extra = {}) {
   const tpl0 = (await call('u', 'GET', `/api/cards/${id}`)).json.card.template, tpl1 = tpl0 === 'songhy' ? 'dodam' : 'songhy';
   assert.ok((await call('u', 'GET', `/api/cards/${id}`)).json.card.paid, 'thiệp này đã kích hoạt');
   r = await call('u', 'POST', '/api/cards', { template: tpl1 });
-  assert.deepEqual([r.status, r.json.choose], [409, true], 'đã có thiệp: "Dùng mẫu" hỏi trước, không lặng lẽ đổi mẫu');
+  // "Thử ngay" khi thiệp nào cũng đã kích hoạt → coi như mua thêm: tạo thiệp mới, thiệp đã kích hoạt giữ nguyên mẫu
+  assert.deepEqual([r.status, r.json.card.id !== id, r.json.card.paid, r.json.card.template], [200, true, false, tpl1], 'thiệp đã kích hoạt: "Dùng mẫu" tạo thiệp mới');
+  assert.equal((await call('u', 'GET', `/api/cards/${id}`)).json.card.template, tpl0, 'thiệp đã kích hoạt không bị đổi mẫu');
+  assert.equal((await call('u', 'DELETE', `/api/cards/${r.json.card.id}`)).status, 200, 'xoá thiệp vừa tạo để thử tiếp');
   r = await call('u', 'POST', '/api/cards', { template: tpl1, target: id });
   assert.deepEqual([r.status, r.json.card.id, r.json.card.template, r.json.card.paid], [200, id, tpl1, true], 'chọn thiệp: đổi mẫu thiệp đã kích hoạt, không tạo thiệp thứ hai');
   assert.equal((await call('u', 'PUT', `/api/cards/${id}`, { template: tpl0 })).status, 200, 'trình sửa: thiệp đã kích hoạt lưu mẫu khác được');
@@ -466,7 +469,7 @@ async function call(who, method, url, body, extra = {}) {
   assert.deepEqual([r.status, n2.paid, n2.template, n2.title], [200, false, tpl1, 'Thiệp 2'], 'tạo thiệp mới: thiệp riêng, chưa kích hoạt');
   assert.ok(n2.trialEndsAt <= (await call('u', 'GET', `/api/cards/${id}`)).json.card.createdAt + 8 * 864e5, 'không được thêm hạn dùng thử');
   r = await call('u', 'POST', '/api/cards', { template: tpl0 });
-  assert.deepEqual([r.status, r.json.choose], [409, true], 'có hai thiệp → hỏi thiệp nào');
+  assert.deepEqual([r.status, r.json.card.id, r.json.card.template], [200, n2.id, tpl0], 'còn thiệp chưa kích hoạt → "Dùng mẫu" đổi mẫu thiệp đó, không hỏi');
   r = await call('u', 'POST', '/api/cards', { template: tpl0, target: n2.id });
   assert.deepEqual([r.json.card.id, r.json.card.template], [n2.id, tpl0], 'đổi mẫu đúng thiệp đã chọn');
   assert.equal((await call('u', 'GET', `/api/cards/${id}`)).json.card.paid, true, 'thiệp đầu vẫn đã kích hoạt');
