@@ -68,22 +68,14 @@ module.exports = {
     return `<h2 class="mn-h">${esc(text)}</h2>${sub ? `<p class="sec-sub">${esc(sub)}</p>` : ''}`;
   },
 
-  opener(ctx) {
-    const p = ctx.dparts;
+  // Màn mở thiệp = chính trang bìa với phong bì đang dán kín: lớp #opener trong suốt phủ màn hình (hoa rơi + bắt chạm),
+  // trang bìa bên dưới ở trạng thái "đóng" (CSS body:has(#opener…)). Chạm → dấu sáp mờ đi, nắp lật lên, ảnh trượt ra,
+  // rồi card.js gỡ lớp phủ (data-open-ms). Trình duyệt cũ không có :has thì phong bì mở sẵn như trước.
+  opener() {
     return `
-<div class="opener mn-opener" id="opener">
+<div class="opener mn-opener" id="opener" data-open-ms="2300">
+  <button class="mn-otap" id="openBtn" aria-label="Mở thiệp"></button>
   <div class="mn-leaves" aria-hidden="true">${PETALS.map(([l, c, s, w, t, dl]) => `<i style="left:${l}%;font-size:${s}px;--sway:${w}px;animation-duration:${t}s;animation-delay:${dl}s;color:${PETAL_COLORS[c]}">${PETAL}</i>`).join('')}</div>
-  <div class="mn-ocard">
-    <span class="mn-heart" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M12 21s-7.5-4.6-10-9.3C.3 8.3 2.2 4 6.3 4c2.3 0 3.9 1.3 5.7 3.4C13.8 5.3 15.4 4 17.7 4 21.8 4 23.7 8.3 22 11.7 19.5 16.4 12 21 12 21z"/></svg></span>
-    <div class="mn-ofl"><img class="tl" src="${A('flower2-decoration')}" alt=""><img class="br" src="${A('flower2-decoration')}" alt=""></div>
-    <div class="mn-obody">
-      <h1 class="mn-onames"><span>${esc(ctx.g)}</span><i>&amp;</i><span>${esc(ctx.b)}</span></h1>
-      <p class="mn-rule" aria-hidden="true"><span></span><b>❦</b><span></span></p>
-      ${p ? `<p class="mn-odate">${+p.d} tháng ${+p.m}, ${p.y}</p>` : ''}
-      <p class="mn-oto">${ctx.guest ? `${esc(inviteWord(ctx.d, 'Thân mời'))} ${esc(ctx.guest.name)}` : esc(inviteWord(ctx.d, 'Thân Mời'))}</p>
-      <button class="mn-obtn" id="openBtn"><span>Mở thiệp</span><i></i></button>
-    </div>
-  </div>
 </div>`;
   },
 
@@ -95,9 +87,12 @@ module.exports = {
   <p class="mn-std">Save The Date</p>
   <img class="mn-gl2" src="${A('goldenline2-decoration')}" alt="">
   <div class="mn-env"><div>
+    <span class="mn-env-lb" aria-hidden="true"></span>
     <img class="mn-env-back" src="${A('envelope-background')}" alt="">
     ${photo ? `<div class="mn-env-photo"><div><img src="${esc(photo)}" alt="Ảnh cưới"></div></div>` : ''}
     <img class="mn-env-front" src="${A('envelope-cover')}" alt="">
+    <span class="mn-env-flap" aria-hidden="true"><i class="mn-flb"></i><i class="mn-env-in"></i><i class="mn-laces"><i class="mn-lace l"></i><i class="mn-lace r"></i></i><i class="mn-env-lid"><i></i></i></span>
+    <img class="mn-env-seal" src="${A('envelope-cover')}" alt="">
     ${orn('f1', 'flower-decoration', 5.9, -0.4, -9)}
     ${orn('f2', 'flower8-decoration', 6.7, -3.1, -7)}
     ${orn('f3', 'string-decoration', 7.3, -1.9, -7)}
@@ -106,6 +101,9 @@ module.exports = {
     <div class="mn-n1"><span class="gl"><img src="${A('goldenline-decoration')}" alt=""><img src="${A('goldenline-decoration')}" alt=""></span><p>${esc(ctx.g)}</p></div>
     <span class="amp">&amp;</span>
     <p>${esc(ctx.b)}</p>
+    <div class="mn-cgate">
+      <p class="mn-oto">${ctx.guest ? `<small>${esc(inviteWord(ctx.d, 'Thân mời'))}</small><b>${esc(ctx.guest.name)}</b>` : '<small>Trân trọng kính mời</small>'}</p>
+    </div>
   </div>
 </header>`;
   },
@@ -321,32 +319,65 @@ module.exports = {
 .tpl-naudam .mn-orn>span{display:block;animation:mnFloat 6s ease-in-out infinite}
 .tpl-naudam .mn-orn img{display:block;width:100%;max-width:none;filter:drop-shadow(4px 4px 2px rgba(0,0,0,.25))}
 @keyframes mnFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(var(--fy,-8px))}}
-@media (prefers-reduced-motion:reduce){.tpl-naudam .mn-orn>span,.tpl-naudam .mn-env-photo,.tpl-naudam .mn-leaves i{animation:none}}
+@media (prefers-reduced-motion:reduce){.tpl-naudam .mn-env>div,.tpl-naudam .mn-orn>span,.tpl-naudam .mn-env-photo,.tpl-naudam .mn-leaves i{animation:none}}
 
-/* ---- màn mở thiệp ---- */
-.tpl-naudam .mn-opener{background:linear-gradient(to bottom right,var(--mn-op1),var(--mn-op2),var(--mn-op3));padding:20px;overflow:hidden}
+/* ---- màn mở thiệp: lớp phủ trong suốt trên trang bìa (phong bì dán kín), hoa rơi + nút chạm ---- */
+.tpl-naudam .mn-opener{display:block;background:none;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .6s ease,visibility .6s}
+.tpl-naudam .mn-otap{position:absolute;inset:0;z-index:2;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent} /* chạm đâu trên màn cũng mở */
+.tpl-naudam .mn-cgate{position:absolute;left:-12px;right:-12px;top:0;display:none;flex-direction:column;align-items:center;gap:18px;transition:opacity .4s ease}
+body:not(.is-preview):has(#opener:not(.gone)) .mn-cgate{display:flex}
+body:has(#opener.opening) .mn-cgate{opacity:0}
+.tpl-naudam .mn-oto{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0;color:var(--ink)}
+.tpl-naudam .mn-oto small{font-family:'Playfair Display',serif;font-weight:600;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.tpl-naudam .mn-oto b{font-family:var(--font-title);font-weight:400;font-size:clamp(26px,8vw,34px);line-height:1.15}
+/* màn mở đầu chỉ có trang bìa: phần thiệp bên dưới hiện sau khi phong bì mở */
+body:not(.is-preview):has(#opener:not(.opening):not(.gone)) .card>:not(.mn-cover){opacity:0}
+body:has(#opener.opening) .card>:not(.mn-cover){transition:opacity .8s ease 1.6s}
+/* tên đôi hiện sau khi phong bì mở */
+body:not(.is-preview):has(#opener:not(.opening):not(.gone)) .mn-names>:not(.mn-cgate){opacity:0}
+body:has(#opener.opening) .mn-names>:not(.mn-cgate){transition:opacity .8s ease 1.5s}
+/* phong bì dán kín: nắp (phần trên ảnh nền phong bì) lật úp xuống, dấu sáp đè lên nắp, ảnh nằm trong phong bì */
+.tpl-naudam .mn-env>div{perspective:900px}
+.tpl-naudam .mn-env-flap{position:absolute;left:0;top:0;z-index:3;width:100%;height:43.35%;transform-origin:50% 100%;transform:rotateX(0);opacity:0;pointer-events:none;filter:drop-shadow(0 -2px 1.5px rgba(0,0,0,.35)) drop-shadow(0 -7px 8px rgba(0,0,0,.28))}
+/* mặt ngoài của nắp (giấy, sáng hơn thân) đè lên lớp ren; ren chỉ ló ra dọc mép chữ V */
+.tpl-naudam .mn-env-in,.tpl-naudam .mn-lace{position:absolute;inset:0;display:block;background:url('${A('envelope-background')}') center top/100% auto no-repeat}
+/* ren lật ngược theo đường giữa dải ren (mép lượn sóng quay ra ngoài, xuống thân phong bì); chỉ dùng khi phong bì dán kín */
+.tpl-naudam .mn-flb{position:absolute;inset:0;display:block;background:linear-gradient(#5a3f2f,#4f3628);clip-path:polygon(48% 4.2%,52% 4.2%,100% 93.7%,100% 100%,0 100%,0 93.7%)} /* lót nâu sau ren của nắp đang lật */
+.tpl-naudam .mn-laces{position:absolute;inset:0;display:block;overflow:hidden} /* ren lật không thò ra ngoài nắp */
+.tpl-naudam .mn-lace{opacity:0}
+.tpl-naudam .mn-lace.l{clip-path:polygon(0 0,50% 0,50% 10.5%,1.1% 100%,0 100%);transform-origin:26.44% 46.5%;transform:rotate(-43.6deg) scaleY(-1) rotate(43.6deg)}
+.tpl-naudam .mn-lace.r{clip-path:polygon(100% 0,50% 0,50% 10.5%,98.9% 100%,100% 100%);transform-origin:73.56% 46.5%;transform:rotate(43.6deg) scaleY(-1) rotate(-43.6deg)}
+body:not(.is-preview):has(#opener:not(.opening):not(.gone)) .mn-env-in,body:not(.is-preview):has(#opener:not(.opening):not(.gone)) .mn-flb{opacity:0}
+body:not(.is-preview):has(#opener:not(.opening):not(.gone)) .mn-lace{opacity:1}
+body:has(#opener.opening) .mn-env-in,body:has(#opener.opening) .mn-flb{opacity:1;transition:opacity .2s linear .5s}
+body:has(#opener.opening) .mn-lace{opacity:0;transition:opacity .2s linear .5s}
+.tpl-naudam .mn-env-lid{position:absolute;inset:0;display:block;filter:drop-shadow(0 -3px 2.5px rgba(0,0,0,.45))}
+.tpl-naudam .mn-env-lid>i{position:absolute;inset:0;display:block;clip-path:polygon(.8% 100%,99.2% 100%,50.6% 10%,49.4% 10%);background:linear-gradient(to top,rgba(255,236,214,.13),rgba(255,236,214,.03) 55%,rgba(0,0,0,.1)),url('${A('envelope-cover')}') 18% 70%/260% auto}
+.tpl-naudam .mn-env-seal{position:absolute;left:0;top:43.1%;z-index:3;width:100%;max-width:none;clip-path:ellipse(9.6% 15.6% at 50% 54.6%);opacity:0;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+body:not(.is-preview):has(#opener:not(.opening):not(.gone)) .mn-env-flap{opacity:1;transform:rotateX(180deg) scaleY(.9)}
+/* phong bì dán kín nhấp nhô nhẹ, mời chạm */
+body:not(.is-preview):has(#opener:not(.opening):not(.gone)) .mn-env>div{animation:mnBob 3.2s ease-in-out infinite}
+@keyframes mnBob{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-10px) rotate(-1deg)}70%{transform:translateY(-4px) rotate(.8deg)}}
+body:not(.is-preview):has(#opener:not(.opening):not(.gone)) .mn-env-back{clip-path:inset(43.4% 0 0 0)}
+body:not(.is-preview):has(#opener:not(.opening):not(.gone)) .mn-env-lb{visibility:hidden}
+body:has(#opener.opening) .mn-env-lb{visibility:visible;transition:visibility 0s linear 1.04s}
+body:has(#opener.opening) .mn-env-back{clip-path:inset(0 0 0 0);transition:clip-path 0s linear 1.04s}
+body:not(.is-preview):has(#opener:not(.opening):not(.gone)) .mn-env-seal{opacity:1;translate:0 5%;animation:mnSeal 2.2s ease-in-out infinite}
+body:not(.is-preview):has(#opener:not(.opening):not(.gone)) .mn-env-photo>div{transform:translateY(38%) scale(.9) rotate(0deg);opacity:0}
+body:not(.is-preview):has(#opener:not(.opening):not(.gone)) .mn-env .f3{opacity:0;transform:translateY(40%)}
+@keyframes mnSeal{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+/* mở: dấu sáp mờ đi (0–.35s) → nắp lật lên (.25–1.05s) → ảnh trượt ra (1.05–2s) → nơ ngọc rơi vào chỗ */
+/* mở: dấu sáp không biến mất, trượt về đúng chỗ dấu in sẵn trên thân phong bì rồi nhập vào (lớp phủ gỡ đi không thấy chỗ nối) */
+body:has(#opener.opening) .mn-env-seal{opacity:1;translate:0 0;transition:translate .5s ease-out}
+body:has(#opener.opening) .mn-env-lid{opacity:0;transition:opacity .2s linear .5s}
+body:has(#opener.opening) .mn-env-flap{opacity:1;transform:rotateX(0) scaleY(1);filter:none;transition:transform .8s cubic-bezier(.45,.05,.35,1) .25s,filter .8s ease .25s}
+body:has(#opener.opening) .mn-env-flap{animation:mnFlapOff .01s linear 1.05s forwards}
+@keyframes mnFlapOff{to{opacity:0}}
+body:has(#opener.opening) .mn-env-photo>div{transition:transform .95s cubic-bezier(.2,.8,.25,1.05) 1.05s,opacity .01s linear 1.05s}
+body:has(#opener.opening) .mn-env .f3{transition:opacity .5s ease 1.8s,transform .6s cubic-bezier(.2,.8,.3,1.2) 1.8s}
 .tpl-naudam .mn-leaves{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
 .tpl-naudam .mn-leaves i{position:absolute;top:-30px;display:block;line-height:1;animation:mnFall 24s ease-in-out infinite}
 @keyframes mnFall{0%{transform:translateY(-8vh) translateX(0) rotate(0);opacity:0}10%{opacity:.5}50%{transform:translateY(48vh) translateX(var(--sway,20px)) rotate(180deg);opacity:.6}92%{opacity:.45}100%{transform:translateY(105vh) translateX(0) rotate(360deg);opacity:0}}
-.tpl-naudam .mn-ocard{position:relative;z-index:10;width:310px;max-width:100%;text-align:center;border-radius:8px;box-shadow:0 25px 60px -12px rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.2),0 0 40px color-mix(in srgb,var(--ink) 15%,transparent)}
-.tpl-naudam .mn-ofl{position:absolute;inset:0;border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--bg) 96%,transparent);border:1px solid color-mix(in srgb,var(--ink) 15%,transparent);pointer-events:none}
-.tpl-naudam .mn-ofl img{position:absolute;height:144px;width:auto;max-width:none;opacity:.8}
-.tpl-naudam .mn-ofl .tl{top:-10%;left:-35px;transform:translateX(-6%) rotate(25deg)}
-.tpl-naudam .mn-ofl .br{bottom:-10%;right:-35px;transform:translateX(6%) rotate(-25deg) scaleX(-1)}
-.tpl-naudam .mn-heart{position:absolute;left:50%;top:50px;z-index:2;width:56px;height:56px;display:grid;place-items:center;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 30% 30%,var(--ink),var(--mn-hi));color:var(--mn-cream);box-shadow:0 4px 20px color-mix(in srgb,var(--ink) 50%,transparent)}
-.tpl-naudam .mn-obody{position:relative;z-index:1;padding:112px 24px 56px}
-.tpl-naudam .mn-onames{display:flex;flex-direction:column;align-items:center;margin:0 0 8px;font-family:var(--font-title);font-weight:400;font-size:30px;line-height:1.25;color:var(--ink)}
-.tpl-naudam .mn-onames span{display:block}
-.tpl-naudam .mn-onames i{display:block;font-family:var(--font-body);font-style:normal;font-size:18px;line-height:1}
-.tpl-naudam .mn-rule{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 8px;font-size:14px;line-height:20px}
-.tpl-naudam .mn-rule b{font-weight:400;color:var(--ink);opacity:.7}
-.tpl-naudam .mn-rule span{width:40px;height:1px;background:linear-gradient(to right,transparent,var(--ink))}
-.tpl-naudam .mn-rule span:last-child{background:linear-gradient(to left,transparent,var(--ink))}
-.tpl-naudam .mn-odate{margin:0 0 20px;font-family:'Lora',serif;font-size:18px;line-height:28px;color:color-mix(in srgb,var(--ink) 72%,transparent)}
-.tpl-naudam .mn-oto{margin:0 auto 24px;max-width:300px;padding-bottom:8px;font-family:'Lora',serif;font-weight:300;font-size:18px;line-height:28px;color:color-mix(in srgb,var(--ink) 72%,transparent)}
-.tpl-naudam .mn-obtn{position:relative;overflow:hidden;padding:10px 32px;border:0;border-radius:999px;background:var(--ink);color:var(--mn-cream);font-family:'Lora',serif;font-size:18px;line-height:28px;font-weight:600;box-shadow:0 4px 14px color-mix(in srgb,var(--ink) 35%,transparent)}
-.tpl-naudam .mn-obtn i{position:absolute;top:0;left:-100%;width:32px;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:mnShine 3s ease-in-out infinite}
-@keyframes mnShine{0%{left:-100%}50%,100%{left:100%}}
 
 /* ---- trang bìa: phong bì + ảnh + hoa khô, tên giữa hai đường chỉ vàng ---- */
 .tpl-naudam .mn-cover{position:relative;z-index:1;isolation:isolate;display:flex;flex-direction:column;align-items:center;padding:40px 24px 48px;text-align:center;overflow-x:clip}
@@ -356,6 +387,8 @@ module.exports = {
 .tpl-naudam .mn-env{position:relative;width:66%;max-width:300px;margin-top:32px}
 .tpl-naudam .mn-env>div{position:relative;aspect-ratio:292/341}
 .tpl-naudam .mn-env-back{position:absolute;inset:0;z-index:1;width:100%;max-width:none}
+/* lớp giấy nâu lót sau nắp mở: lỗ ren ra màu giấy, không lộ nền kem phía sau */
+.tpl-naudam .mn-env-lb{position:absolute;inset:0;z-index:1;background:linear-gradient(#5a3f2f,#4f3628);clip-path:polygon(48% 1.8%,52% 1.8%,100% 40.6%,100% 44.4%,0 44.4%,0 40.6%)}
 .tpl-naudam .mn-env-photo{position:absolute;left:12%;top:18%;z-index:2;width:79.5%;--fy:-7px;animation:mnFloat 7.3s ease-in-out -1.9s infinite}
 .tpl-naudam .mn-env-photo div{aspect-ratio:232/206;border:5px solid #fff;background:#fff;transform:rotate(3.92deg);box-shadow:2px 2px 4px rgba(0,0,0,.25)}
 .tpl-naudam .mn-env-photo img{width:100%;height:100%;object-fit:cover}
@@ -370,6 +403,15 @@ module.exports = {
 .tpl-naudam .mn-n1 .gl img{display:block;width:9%;max-width:40px}
 .tpl-naudam .mn-n1 .gl img+img{transform:scaleX(-1)}
 .tpl-naudam .mn-names .amp{display:block;font-family:'Ms Madi',cursive;font-size:clamp(38px,11.3vw,50px);line-height:1;color:var(--muted)}
+/* màn thấp (≤ 760px): phong bì + tên đôi + lời mời gọn trong một màn khi chưa mở thiệp */
+@media (max-height:760px){
+  .tpl-naudam .mn-cover{padding-top:26px}
+  .tpl-naudam .mn-gl2{margin-top:14px}
+  .tpl-naudam .mn-env{margin-top:16px;width:min(66%,calc((100svh - 400px) * .9))}
+  .tpl-naudam .mn-names{gap:4px;margin-top:max(14%,calc(100svh - 663px))}
+  .tpl-naudam .mn-names p{font-size:clamp(28px,5.6svh,42px)}
+  .tpl-naudam .mn-names .amp{font-size:clamp(32px,6svh,46px)}
+}
 
 /* ---- khung nâu: nền nâu + lớp giấy nhân màu 50%, hoa khô thò ra mép ---- */
 .tpl-naudam .mn-panel-wrap{position:relative;z-index:1;isolation:isolate;width:88%;max-width:420px;margin:0 auto}
@@ -594,11 +636,7 @@ module.exports = {
 .tpl-naudam .credit{position:relative;padding:0 0 12px;font-size:12px;opacity:.5;color:var(--ink)}
 
 @media (min-width:640px){
-  .tpl-naudam .mn-ocard{width:340px}
-  .tpl-naudam .mn-onames{font-size:36px;line-height:1.1}
-  .tpl-naudam .mn-onames i{font-size:20px}
-  .tpl-naudam .mn-obtn{font-weight:500}
-  .tpl-naudam .mn-giftdlg{width:min(576px,calc(100% - 32px))}
+    .tpl-naudam .mn-giftdlg{width:min(576px,calc(100% - 32px))}
   .tpl-naudam .mn-giftdlg .gifts{flex-direction:row;flex-wrap:wrap;align-items:flex-start;justify-content:center;padding:24px}
   .tpl-naudam .mn-giftdlg .gift img{width:192px;height:192px}
   .tpl-naudam .mn-giftdlg .gift{max-width:none}
