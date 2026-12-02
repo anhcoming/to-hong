@@ -65,7 +65,7 @@ ${CLOSED} .card>:not(${o.cover}){opacity:0}
 ${OPEN} .card>:not(${o.cover}){transition:opacity .8s ease 1.6s}
 body:not(.is-preview) ${o.cover}{min-height:100svh;justify-content:center}
 ${hide ? `${(o.hide || []).map((s) => `${CLOSED} ${s}`).join(',')}{opacity:0}\n${(o.hide || []).map((s) => `${OPEN} ${s}`).join(',')}{transition:opacity 1s ease 1.4s}` : ''}
-${stay ? `${stay}{opacity:0}\n${stayOpen}{transition:opacity .6s ease 1.7s}` : ''}
+${stay ? `${stay}{opacity:0}\n${stayOpen}{transition:opacity .7s ease 1.05s}` : ''} /* hoa trong phong bì hiện cùng lúc ảnh trượt ra */
 ${T} ${o.box}{perspective:900px}
 ${CLOSED} ${o.box}{animation:pbBob 3.2s ease-in-out infinite}
 @keyframes pbBob{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-10px) rotate(-1deg)}70%{transform:translateY(-4px) rotate(.8deg)}}

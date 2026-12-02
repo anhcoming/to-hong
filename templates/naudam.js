@@ -388,7 +388,7 @@ body:has(#opener.opening) .mn-env-flap{opacity:1;transform:rotateX(0) scaleY(1);
 body:has(#opener.opening) .mn-env-flap{animation:mnFlapOff .01s linear 1.05s forwards}
 @keyframes mnFlapOff{to{opacity:0}}
 body:has(#opener.opening) .mn-env-photo>div{transition:transform .95s cubic-bezier(.2,.8,.25,1.05) 1.05s,opacity .01s linear 1.05s}
-body:has(#opener.opening) .mn-env .f3{transition:opacity .5s ease 1.8s,transform .6s cubic-bezier(.2,.8,.3,1.2) 1.8s}
+body:has(#opener.opening) .mn-env .f3{transition:opacity .7s ease 1.05s,transform .95s cubic-bezier(.2,.8,.25,1.05) 1.05s} /* dây ngọc lên cùng ảnh */
 .tpl-naudam .mn-leaves{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
 .tpl-naudam .mn-leaves i{position:absolute;top:-30px;display:block;line-height:1;animation:mnFall 24s ease-in-out infinite}
 @keyframes mnFall{0%{transform:translateY(-8vh) translateX(0) rotate(0);opacity:0}10%{opacity:.5}50%{transform:translateY(48vh) translateX(var(--sway,20px)) rotate(180deg);opacity:.6}92%{opacity:.45}100%{transform:translateY(105vh) translateX(0) rotate(360deg);opacity:0}}
