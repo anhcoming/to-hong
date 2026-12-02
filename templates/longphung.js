@@ -464,7 +464,7 @@ module.exports = {
 .tpl-longphung .lp-marks div{display:flex;flex-direction:column;align-items:center}
 .tpl-longphung .lp-marks .k{font-size:11px;letter-spacing:.05em;text-transform:uppercase;opacity:.6}
 .tpl-longphung .lp-marks .t{margin-top:4px;font-size:18px;font-weight:600}
-.tpl-longphung .lp-calfr{position:relative;display:flex;align-items:center;justify-content:center;width:360px;max-width:calc(100vw - 15px);flex-shrink:0;margin-top:8px;aspect-ratio:2100/1608} /* như bản gốc: rộng hơn lề, tràn đều hai bên */
+.tpl-longphung .lp-calfr{position:relative;display:flex;align-items:center;justify-content:center;width:360px;max-width:calc(100vw - 15px);flex-shrink:0;margin-top:8px;padding:30px 0;min-height:calc(min(360px,100vw - 15px) * 1608 / 2100)} /* như bản gốc: rộng hơn lề, tràn đều hai bên; đệm = viền khung để tiêu đề / hàng cuối (tháng 6 hàng) không đè viền — khung tự cao thêm */
 .tpl-longphung .lp-calfr::before{content:"";position:absolute;inset:0;border:24px solid transparent;border-image:${CAL_FRAME} 40 stretch;pointer-events:none}
 .tpl-longphung .lp-cal{width:100%;max-width:280px;font-family:ui-sans-serif,system-ui,sans-serif;color:var(--ink)}
 .tpl-longphung .lp-cal .hd{padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 27%,transparent);font-size:13px;font-weight:600;letter-spacing:.025em}
@@ -652,7 +652,7 @@ ${[[-55, -130, 540, 0.05, 1], [46, -150, -460, 0.12, 1.1], [-12, -160, 620, 0.2,
   .tpl-longphung .lp-party{gap:24px;padding:16px 32px 32px}
   .tpl-longphung .lp-party .lp-date .wd{font-size:15px}
   .tpl-longphung .lp-ptime,.tpl-longphung .lp-marks .t{font-size:20px}
-  .tpl-longphung .lp-calfr{width:420px}
+  .tpl-longphung .lp-calfr{width:420px;min-height:calc(420px * 1608 / 2100)}
   .tpl-longphung .lp-cal{max-width:310px}
   .tpl-longphung .lp-cal .hd{font-size:14px}
   .tpl-longphung .lp-cal .wk span{font-size:11px}
