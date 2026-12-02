@@ -17,22 +17,14 @@ img{display:block;max-width:100%}
 .btn-sm{padding:9px 18px;font-size:14px}
 
 /* thanh trên: gọn 3 mục, "Sản phẩm" là menu thả; đã đăng nhập thì thấy ảnh đại diện (dựng ngay trong index.html) */
-/* thanh giá chạy ngang trên cùng: nằm trong luồng trang (cuộn xuống thì trôi đi); viên menu nằm ngay dưới, cuộn thì lên sát mép (.up, site.js) */
+/* thanh giá trên cùng (02/12, kiểu 4): một dòng đứng yên "Thiệp · Màn LED · Slide chỉ 99k 69k" — giá gốc gạch ngang do site.js chèn.
+   Nằm trong luồng trang (cuộn xuống thì trôi đi); viên menu nằm ngay dưới, cuộn thì lên sát mép (.up, site.js) */
 .pbar{position:absolute;top:0;left:0;right:0;z-index:49;display:block;height:40px;background:linear-gradient(90deg,#c93a55,#e2586f,#c93a55);color:#fff;text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}
-.pbar-m{display:flex;align-items:center;height:100%;overflow:hidden}
-/* hai mép: phủ dải cùng màu nền cho chữ chìm dần (không làm mờ cả ô giá trắng thành vệt nhoè) */
-.pbar::before,.pbar::after{content:"";position:absolute;top:0;bottom:0;z-index:1;width:56px;pointer-events:none}
-.pbar::before{left:0;background:linear-gradient(90deg,#c93a55,rgba(201,58,85,0))}
-.pbar::after{right:0;background:linear-gradient(270deg,#c93a55,rgba(201,58,85,0))}
-.pbar-in{display:inline-flex;align-items:center;animation:pbar 40s linear infinite}
-.pbar:hover .pbar-in{animation-play-state:paused}
-.pbar-in>span{padding:0 16px}
-.pbar b{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;background:#fff;color:#c93a55;font-weight:800;font-size:14.5px}
-.pbar em{font-style:normal}
-.pbar i{font-style:normal;opacity:.6}
-@keyframes pbar{to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){.pbar-in{animation:none}}
-@media (max-width:600px){.pbar{height:36px;font-size:13px}.pbar b{font-size:13.5px}}
+.pbar-m{display:flex;align-items:center;justify-content:center;height:100%;overflow:hidden}
+.pbar-one{display:flex;align-items:center;gap:6px}
+.pbar-one .was-price{margin:0!important;opacity:.65!important;font-size:12.5px!important;font-weight:500!important}
+.pbar b{font-weight:800;font-size:16px}
+@media (max-width:600px){.pbar{height:36px;font-size:13px}.pbar b{font-size:15px}.pbar-one .was-price{font-size:12px!important}}
 .hnav{position:fixed;top:40px;left:50%;transform:translateX(-50%);z-index:50;width:min(1240px,calc(100% - 8vw),calc(100% - 24px));border-radius:30px;transition:top .3s ease,width .3s ease,border-radius .3s ease,background-color .3s,box-shadow .3s;background:rgba(255,255,255,.6);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);border:1px solid rgba(255,255,255,.55);box-shadow:0 10px 30px rgba(120,40,50,.1),inset 0 1px 0 rgba(255,255,255,.7)}
 .hnav>.wrap{display:flex;align-items:center;gap:22px;height:58px;max-width:none;padding:0 10px 0 24px}
 .logo{display:flex;align-items:center;gap:0;text-decoration:none;white-space:nowrap;line-height:1}
