@@ -334,6 +334,9 @@ body:has(#opener.opening) .mn-cgate{opacity:0}
 /* màn mở đầu chỉ có trang bìa: phần thiệp bên dưới hiện sau khi phong bì mở */
 body:not(.is-preview):has(#opener:not(.opening):not(.gone)) .card>:not(.mn-cover){opacity:0}
 body:has(#opener.opening) .card>:not(.mn-cover){transition:opacity .8s ease 1.6s}
+/* trang bìa cao ít nhất một màn hình, nội dung căn giữa theo chiều dọc (màn dài khi thanh địa chỉ ẩn không bị trống dưới).
+   Không áp cho khung xem trước của trình sửa (khung đó cao theo nội dung) */
+body:not(.is-preview) .mn-cover{min-height:100svh;justify-content:center}
 /* màn đầu nền kem trơn: lâu đài mờ phía sau hiện dần sau khi phong bì mở */
 body:not(.is-preview):has(#opener:not(.opening):not(.gone)) .mn-castle{opacity:0}
 body:has(#opener.opening) .mn-castle{transition:opacity 1s ease 1.4s}
