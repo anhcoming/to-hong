@@ -23,6 +23,10 @@ const blog = require('../lib/blog');
   assert.match(h, /<blockquote><p>trích<\/p><\/blockquote>/);
   assert.doesNotMatch(h, /<script>/);
   assert.match(h, /<a href="https:\/\/example.com" rel="noopener" target="_blank">ngoài<\/a>/);
+  // ảnh: một dòng → figure; nhiều dòng liền nhau → một hàng ảnh
+  const hi = blog.md('![Mô tả một](/demo/lposter-bac-dembac.jpg "Chú thích")\n\n![a](/demo/lposter-bac-dembac.jpg)\n![b](/demo/lposter-sondo-satindo.jpg)');
+  assert.match(hi, /^<figure><img src="\/demo\/lposter-bac-dembac.jpg" alt="Mô tả một" loading="lazy" decoding="async" width="1280" height="720"><figcaption>Chú thích<\/figcaption><\/figure>/);
+  assert.match(hi, /<div class="figs"><figure>.*<\/figure><figure>.*<\/figure><\/div>$/);
 
   // mọi bài đọc được, đủ thông tin, tiêu đề / mô tả vừa độ dài Google hiển thị, không trùng tên
   const all = blog.all();
@@ -32,6 +36,13 @@ const blog = require('../lib/blog');
     assert.ok(p.description.length >= 60 && p.description.length <= 170, `${p.slug}: mô tả ${p.description.length} ký tự (nên 60–170)`);
     assert.ok(p.html.includes('<h2'), `${p.slug}: nên có ít nhất một tiêu đề ##`);
     assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', p.image)), `${p.slug}: ảnh ${p.image} không có`);
+    const imgs = [...p.html.matchAll(/<img src="([^"]+)" alt="([^"]*)"[^>]*>/g)];
+    assert.ok(imgs.length >= 1, `${p.slug}: bài nên có ít nhất một ảnh`);
+    for (const [tag, src, alt] of imgs) {
+      assert.ok(blog.imgSize(src), `${p.slug}: ảnh ${src} không có hoặc không đọc được`);
+      assert.ok(alt.length >= 10, `${p.slug}: ảnh ${src} thiếu mô tả (alt) cho Google`);
+      assert.match(tag, / width="\d+" height="\d+"/, `${p.slug}: ảnh ${src} thiếu kích thước`);
+    }
   }
   assert.equal(new Set(all.map((p) => p.title)).size, all.length, 'hai bài trùng tiêu đề');
 
@@ -65,6 +76,7 @@ const blog = require('../lib/blog');
     assert.ok(ld.some((x) => x['@type'] === 'BlogPosting' && x.datePublished === p.date), `${p.slug}: thiếu BlogPosting`);
     const links = [...new Set([...p.html.matchAll(/href="(\/[^"#]*)"/g)].map((m) => m[1]).concat(p.cta.href))];
     for (const l of links) assert.equal((await get(l)).status, 200, `${p.slug}: link hỏng ${l}`);
+    for (const [, src] of r.text.matchAll(/<img[^>]* src="(\/[^"]+)"/g)) assert.equal((await get(src)).status, 200, `${p.slug}: ảnh không tải được ${src}`);
   }
   assert.equal((await get('/blog/khong-co-bai-nay')).status, 404);
 

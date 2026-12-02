@@ -91,6 +91,8 @@ cta: /man-hinh-led-dam-cuoi | Xem mẫu màn hình LED
 
 Sau đó viết nội dung: `##` / `###` tiêu đề, đoạn văn, danh sách `-` hoặc `1.`, `>` trích dẫn, `**đậm**`, `[chữ](/link)`. `image`, `cta` có thể bỏ.
 
+**Ảnh:** một dòng riêng `![mô tả ảnh](/blog/anh.jpg "chú thích")`; vài dòng ảnh liền nhau thành một hàng. `image` ở đầu tệp là ảnh thu nhỏ ở trang `/blog` và ảnh chia sẻ. Ảnh chụp từ thiệp mẫu: thêm vào `SHOTS` trong `tools/blog-images.js`, chạy `node server.js` rồi `node tools/blog-images.js` → `public/blog/`. Ảnh màn LED có sẵn: `public/demo/lposter-*.jpg`.
+
 **Hẹn ngày đăng:** bài có `date` sau hôm nay chưa hiện ở đâu cả; tới ngày đó tự lên `/blog` và `/sitemap-blog.xml` (trễ tối đa ~1 giờ vì bộ nhớ đệm). Viết sẵn nhiều bài, đặt ngày giãn đều là blog tự ra bài đều đặn. `node test/blog.js` kiểm tra độ dài tiêu đề / mô tả và link hỏng trong mọi bài, kể cả bài chưa tới ngày.
 
 ## Mẫu thiệp

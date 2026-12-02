@@ -8,6 +8,8 @@ cta: /man-hinh-led-dam-cuoi | Xem mẫu màn hình LED
 
 Hầu hết sảnh tiệc cưới bây giờ đều có màn hình LED lớn sau sân khấu hoặc ở cửa đón khách. Đây là thứ khách nhìn thấy nhiều nhất trong suốt buổi tiệc, và cũng xuất hiện trong gần như mọi bức ảnh. Vậy nên chiếu gì lên đó, và chuẩn bị thế nào?
 
+![Màn hình LED đám cưới nền kim tuyến bạc với tên cô dâu chú rể](/demo/lposter-bac-dembac.jpg "Màn hình LED tên cô dâu chú rể trên nền kim tuyến bạc")
+
 ## Màn hình LED đám cưới thường chiếu gì
 
 Nội dung phổ biến nhất gồm:
@@ -17,6 +19,8 @@ Nội dung phổ biến nhất gồm:
 - **Tên bố mẹ hai bên**, thể hiện sự trân trọng với hai gia đình.
 - **Lời cảm ơn** quý khách đã đến chung vui.
 - Nền chuyển động nhẹ (kim tuyến, sao rơi, lụa…) để màn hình không bị đơn điệu.
+
+![Màn hình LED đám cưới nền dải ngân hà](/demo/lposter-tham-thienha.jpg "Nền chuyển động nhẹ như dải ngân hà giúp màn hình không đơn điệu")
 
 Ngoài màn hình tên, nhiều cặp đôi chiếu thêm **slide ảnh cưới** trong lúc khách vào chỗ ngồi hoặc trong giờ ăn.
 
@@ -36,6 +40,9 @@ Trước khi làm màn hình LED, bạn chuẩn bị sẵn:
 - **Tương phản rõ.** Chữ sáng trên nền tối thường dễ nhìn nhất, nhất là khi sảnh tắt bớt đèn.
 - **Hợp tông trang trí.** Sảnh trắng, ngà thì hợp nền bạc hoặc satin ngà. Sảnh đỏ truyền thống thì hợp nền đỏ, vàng.
 - **Chuyển động nhẹ nhàng.** Hiệu ứng quá nhanh dễ gây rối mắt khi chiếu liên tục vài tiếng.
+
+![Màn hình LED đám cưới nền lụa satin đỏ](/demo/lposter-sondo-satindo.jpg "Nền lụa đỏ hợp sảnh trang trí đỏ, vàng")
+![Màn hình LED đám cưới nền lụa satin ngà](/demo/lposter-ngabac-satinnga.jpg "Nền satin ngà hợp sảnh trắng, ngà")
 
 ## Gửi cho nhà hàng như thế nào
 

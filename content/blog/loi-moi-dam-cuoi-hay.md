@@ -2,10 +2,13 @@
 title: 25 mẫu lời mời đám cưới hay cho thiệp cưới và tin nhắn
 description: Tổng hợp lời mời đám cưới hay, trang trọng và dí dỏm: mẫu cho thiệp cưới, tin nhắn mời bạn bè, đồng nghiệp, thầy cô, họ hàng. Chọn câu hợp rồi sửa lại theo giọng của bạn.
 date: 2026-12-05
+image: /blog/thiep-loi-moi.jpg
 cta: /mau-thiep | Chọn mẫu thiệp và điền lời mời
 ---
 
 Lời mời là phần khách đọc đầu tiên khi mở thiệp. Một câu mời vừa vặn, đúng giọng của hai bạn, sẽ khiến tấm thiệp ấm áp hơn hẳn. Dưới đây là 25 mẫu lời mời chia theo từng hoàn cảnh. Bạn cứ chọn câu thấy hợp rồi sửa lại theo cách nói của mình.
+
+![Lời mời trang trọng trên thiệp cưới online](/blog/thiep-loi-moi.jpg "Lời mời trên thiệp: trang trọng, kèm tên bố mẹ hai bên")
 
 ## Lời mời trang trọng (in trên thiệp, gửi người lớn)
 
@@ -22,6 +25,9 @@ Lời mời là phần khách đọc đầu tiên khi mở thiệp. Một câu m
 8. Hành trình mới của tụi mình bắt đầu từ ngày này, và tụi mình muốn có bạn bên cạnh.
 9. Cảm ơn bạn đã là một phần trong câu chuyện của chúng mình. Hẹn bạn ở chương mới nhé.
 10. Một lời chúc của bạn là món quà quý nhất với chúng mình.
+
+![Mẫu thiệp cưới truyền thống chữ Song Hỷ](/blog/thiep-truyen-thong-bia.jpg "Thiệp truyền thống hợp với lời mời trang trọng")
+![Mẫu thiệp cưới tối giản có ảnh cưới](/blog/thiep-trang-bia.jpg "Thiệp tối giản hợp với lời mời nhẹ nhàng, tình cảm")
 
 ## Lời mời dí dỏm (bạn bè thân)
 
@@ -49,6 +55,8 @@ Lời mời là phần khách đọc đầu tiên khi mở thiệp. Một câu m
 23. Từ hôm nay, mình là "chúng ta".
 24. Cùng nhau, từ đây về sau.
 25. Một chương mới, xin mời bạn cùng đọc.
+
+![Sổ lưu bút trên thiệp cưới online: khách gửi lời chúc](/blog/thiep-loi-chuc.jpg "Khách mời cũng có thể gửi lại lời chúc ngay trên thiệp")
 
 ## Mẹo viết lời mời
 

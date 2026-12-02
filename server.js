@@ -1409,6 +1409,7 @@ const blog = require('./lib/blog');
 const BLOG_CACHE = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400'; // CDN giữ 1 giờ: bài hẹn ngày lên trễ tối đa ~1 giờ
 route('GET', '/blog', async (req, res) => send(res, 200, blog.indexPage(), { 'Content-Type': MIME['.html'], 'Cache-Control': BLOG_CACHE }), { noDb: true });
 route('GET', '/blog/:slug', async (req, res, ctx) => {
+  if (/\.\w+$/.test(ctx.params.slug)) return serveStatic(req, res, '/blog/' + ctx.params.slug); // ảnh minh hoạ public/blog/*.jpg
   const p = blog.find(ctx.params.slug);
   if (!p) return html(res, 404, renderNotice('Không tìm thấy bài viết', 'Bài viết có thể đã được đổi tên hoặc chưa đăng.', { href: '/blog', text: 'Xem các bài khác' }));
   send(res, 200, blog.postPage(p), { 'Content-Type': MIME['.html'], 'Cache-Control': BLOG_CACHE });

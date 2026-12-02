@@ -2,12 +2,16 @@
 title: Cách gửi thiệp cưới qua Zalo lịch sự, không bị coi là "spam"
 description: Gửi thiệp cưới qua Zalo thế nào cho khéo: gửi lúc nào, nhắn kèm câu gì, ai nên mời trực tiếp, cách nhắc lại trước ngày cưới. Kèm mẫu tin nhắn dùng ngay.
 date: 2026-12-02
+image: /blog/thiep-phong-bi-ten-khach.jpg
 cta: /mau-thiep | Xem mẫu thiệp cưới online
 ---
 
 Gửi thiệp cưới qua Zalo giờ đã rất quen thuộc: nhanh, không tốn tiền in, khách mở trên điện thoại là thấy ngay ngày giờ, địa điểm và bản đồ. Nhưng gửi sao cho khéo thì không phải ai cũng để ý. Một tấm thiệp gửi vội vào nhóm chat đông người rất dễ bị trôi, thậm chí làm người nhận thấy mình không được coi trọng.
 
 Dưới đây là những điều nên làm để lời mời qua Zalo vẫn ấm áp như khi trao tận tay.
+
+![Thiệp cưới online mở trên điện thoại: phong bì ghi tên khách mời](/blog/thiep-phong-bi-ten-khach.jpg "Khách mở link là thấy phong bì ghi đúng tên mình")
+![Trang bìa thiệp cưới online có ảnh cưới và tên cô dâu chú rể](/blog/thiep-trang-bia.jpg "Chạm vào phong bì, thiệp mở ra với ảnh cưới")
 
 ## 1. Gửi vào lúc nào là hợp lý
 
@@ -60,6 +64,8 @@ Sửa một tấm thiệp đã gửi cho 200 người là việc rất mệt. Tr
 5. Nếu có mã QR mừng cưới: **số tài khoản và tên chủ tài khoản** chính xác.
 
 Nhờ thêm một người nữa xem lại cũng là cách hay, vì mình tự đọc thường không thấy lỗi của mình.
+
+![Phần thông tin lễ cưới trên thiệp: tên bố mẹ hai bên, giờ, ngày dương lịch và âm lịch](/blog/thiep-loi-moi.jpg "Kiểm tra kỹ tên bố mẹ, giờ, ngày dương và âm lịch trước khi gửi")
 
 ## 6. Theo dõi ai đã xem, ai sẽ đến
 
