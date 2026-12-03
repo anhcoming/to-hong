@@ -125,6 +125,69 @@ Xem nhanh: `/demo/<id>?palette=<id bảng màu>`. Các mẫu đều dựng lại
 | `mhbustle` | Bustle (#71) | | `mhds01` | DS01 (#125) |
 | `mhnc11` | NC11 (#70) | | `mhna02` | NA02 (#89) |
 
+### Mẫu dựng theo zenlove.me
+
+| `id` | Bản gốc | Ghi chú |
+|---|---|---|
+| `honglien` | Song Hỷ - Hồng Liên | bố cục, chữ, màu, hiệu ứng (con dấu vỡ, bung 囍/tim, 囍 trôi) theo bản gốc; chữ Hỷ và biểu tượng lịch trình tự vẽ SVG, ảnh mẫu dùng `songhy-*` của mình |
+
+"Hồng Phong" của zenlove trùng thiết kế với Mẫu Đơn (`dodam`) nên không dựng lại.
+
+### Mẫu dựng bằng máy dựng zenlove (`lib/zl.js`)
+
+48 mẫu dạng "canvas" của zenlove (khung 375px, phần tử đặt toạ độ tuyệt đối). Quy trình: `tools/zl-snap-run.js` chụp bố cục từ DOM đã hiện của mẫu gốc (dữ liệu mẫu của zenlove được mã hoá, không giải mã) → `tools/zl-build.js` đổi thành `templates/zl/<id>.json` + `templates/<id>.js` → soát từng mẫu theo skill clone-website bằng `tools/zl-shot.js` (ảnh gốc / bản dựng cạnh nhau ở 375, 768, 1280) và sửa tay JSON. `lib/render.js` tự nạp mọi `templates/zl*.js`. Chỉ lấy bố cục, màu, kiểu chữ (font Google tương tự), hiệu ứng: ảnh cưới là ảnh mẫu của mình, ảnh trang trí thay bằng hoạ tiết tự vẽ (`lib/zl-orn.js`), lời văn của mình (mã `{own:…}`). Đừng chạy lại `zl-build` cho các mẫu này (ghi đè phần đã soát tay).
+
+| `id` | Tên | Bản gốc |
+|---|---|---|
+| `zlcrimsonelegance` | Vang Đỏ | Crimson Elegance |
+| `zldatiechoanggia` | Đêm Nhung | Dạ Tiệc Hoàng Gia |
+| `zlgreenlove` | Thảo Nguyên | Green Love |
+| `zlngaythanhdoi` | Sổ Tay Cưới | Ngày Thành Đôi |
+| `zloliveromance` | Lá Ô Liu | Olive Romance |
+| `zlorchidkeepsake` | Phong Lan Xanh | Orchid Keepsake |
+| `zlroselove` | Hồng Trà | Rosé Love |
+| `zlsonduyen` | Đỏ Son | Son Duyên |
+| `zltc10` | Nhà Có Hỷ | Thiệp Cưới 10 Pre |
+| `zltc101p` | Bạch Đàn Xanh | Thiệp Cưới 101 Premium |
+| `zltc103p` | Hỷ Sen Xanh | Thiệp Cưới 103 Premium |
+| `zltc11` | Sắc Mận | Thiệp Cưới 11 Pre |
+| `zltc110` | Ngôi Sao Nhỏ | Thiệp Cưới 110 Pre |
+| `zltc122` | Hỷ Nhung Đỏ | Thiệp Cưới 122 Pre |
+| `zltc126` | Tân Hôn | Thiệp Cưới 126 Pre |
+| `zltc127` | Thảm Đỏ | Thiệp Cưới 127 Pre |
+| `zltc128` | Đỏ Thắm | Thiệp Cưới 128 Pre |
+| `zltc129` | Lá Tulip | Thiệp Cưới 129 Pre |
+| `zltc131basic` | Phong Thư Rêu | Thiệp Cưới 131 Basic |
+| `zltc132p` | Phong Thư Đỏ | Thiệp Cưới 132 Premium |
+| `zltc14` | Biển Hẹn | Thiệp Cưới 14 Pre |
+| `zltc18` | Thư Mời Đỏ Đô | Thiệp Cưới 18 Pre |
+| `zltc20` | Phong Thư Xanh | Thiệp Cưới 20 Pre |
+| `zltc221` | Phong Thư Mận | Thiệp Cưới 221 Pre |
+| `zltc222` | Thư Ô Liu | Thiệp Cưới 222 Pre |
+| `zltc25` | Hỷ Đỏ Đô | Thiệp Cưới 25 Pre |
+| `zltc3` | Trang Nhật Ký | Template 3 |
+| `zltc35` | Én Báo Hỷ | Thiệp Cưới 35 Pre |
+| `zltc4` | Phong Thư Hồng | Template 4 |
+| `zltc47` | Vòm Kem Sữa | Thiệp Cưới 47 Pre |
+| `zltc48` | Bản Tin Ngọt | Thiệp Cưới 48 Pre |
+| `zltc57` | Thư Tình Nâu | Thiệp Cưới 57 Pre |
+| `zltc59` | Thư Tay Đỏ | Thiệp Cưới 59 Pre |
+| `zltc60` | Tim Son | Thiệp Cưới 60 Pre |
+| `zltc63` | Phượng Đỏ | Thiệp Cưới 63 Pre |
+| `zltc72` | Hai Họ | Thiệp Cưới 72 Pre |
+| `zltc82n` | Sen Báo Hỷ | Thiệp Cưới 82 New |
+| `zltc83` | Xám Ghi | Thiệp Cưới 83 Pre |
+| `zltc84` | Chữ Lồng Đỏ | Thiệp Cưới 84 Pre |
+| `zltc94p` | Cỏ May | Thiệp Cưới 94 Premium |
+| `zltcxanhtrend19` | Ô Cửa Xanh | Thiệp Cưới Xanh Trend 19 Pre |
+| `zltemplate06` | Hỷ Đỏ Trầm | Template 6 |
+| `zltemplatemintwhisper` | Bạc Hà Dịu | Mint Whisper Tiny |
+| `zlthanhlichlaolive` | Be Thanh Lịch | Thanh Lịch Lá Olive |
+| `zlthiepthutinhdoita` | Chuyện Đôi Ta | Thiệp Thư Tình Đôi Ta |
+| `zlvonglaplangman` | Ảnh Ghép Hồng | Vòng Lặp Lãng Mạn |
+| `zlvuicuoi` | Chữ Viết Tay | Vui Cưới |
+| `zlxanhreuthanhlich` | Rêu Cổ Điển | Xanh rêu thanh lịch |
+
 Ảnh (`public/demo/mh-<slug>-*`, ~230MB) và font (`public/demo/fonts/mh-*`, nhiều font thương mại Việt) là tài sản của bản gốc: **chỉ đưa lên công khai sau khi thay bằng ảnh và font của mình**. Những chỗ thiệp chưa có dữ liệu tương ứng giữ chữ gốc hoặc ẩn: mô tả riêng từng người (dùng `story`), ảnh chân dung riêng (lấy 2 ảnh cuối album), số điện thoại (nút gọi bị bỏ), video YouTube của bản gốc.
 
 ### Thêm / sửa mẫu

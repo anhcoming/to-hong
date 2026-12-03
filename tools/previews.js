@@ -52,7 +52,9 @@ const kb = (f) => Math.round(fs.statSync(f).size / 1024) + 'KB';
       await send('Page.navigate', { url: `${BASE}/demo/${t.id}?palette=${p.id}&preview=1` });
       await sleep(2200);
       // mở sẵn mọi khối hiện dần; cuộn qua cả trang để ảnh nạp lười cũng nạp, rồi quay về đầu
-      const h = await evaluate(`(async()=>{document.querySelectorAll('.reveal').forEach(e=>e.classList.add('in'));
+      // nút thoát xem trước (✕), nút nhạc, thông báo nổi: không đưa vào ảnh bìa
+      const h = await evaluate(`(async()=>{const st=document.createElement('style');st.textContent='.pv-x,#musicBtn,.music-btn,#toast{display:none!important}';document.head.appendChild(st);
+        document.querySelectorAll('.reveal').forEach(e=>e.classList.add('in'));
         const H=Math.min(${MAXH},document.documentElement.scrollHeight);
         for(let y=0;y<H;y+=${H}){window.scrollTo({top:y,behavior:'instant'});await new Promise(r=>setTimeout(r,60));}
         window.scrollTo({top:0,behavior:'instant'});
