@@ -469,3 +469,4 @@ module.exports = require('../lib/zl').template({
     console.log(`✓ ${slug} → ${id}  tên đôi gốc: ${pair.join(' & ') || '(không thấy)'}  lễ: ${model.evs.join(',')}  ảnh: ${model.photos}  mở: ${model.opener.kind}  ${model.items.length} phần tử`);
   } catch (e) { console.log(`✗ ${slug}: ${e.message}`); }
 }
+console.log(`templates/zl-index.js: ${require('./zl-index').write()} mẫu`); // danh sách mẫu nạp sẵn (lib/render.js)
