@@ -11,7 +11,6 @@ process.env.BASE_URL = 'http://localhost';
 process.env.ALLOW_EMAIL_SIGNUP = '1';
 process.env.SEPAY_API_KEY = 'k';
 process.env.ADMIN_PASSWORD = 'qt';
-require('../config.json').firstOrderPercent = 0;
 const server = require('../server');
 const { db } = require('../lib/db');
 

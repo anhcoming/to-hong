@@ -122,8 +122,7 @@ window.openPayModal = async function (cardId, onDone, product = 'card', opts = {
   const KEYS = ['card', 'led', 'video'];
   const HAVE = { card: !!cardInfo.paid, led: !!(cardInfo.led.paid || cardInfo.led.prepaid), video: !!(cardInfo.video.paid || cardInfo.video.prepaid) };
   const PRICE = { card: M.price, led: M.ledPrice, video: M.videoPrice };
-  const WAS = { card: M.listPrice, led: M.ledListPrice, video: M.videoListPrice }; // giá gốc gạch ngang khi đang giảm giá
-  const pr = (k) => `${WAS[k] > PRICE[k] ? `<s style="opacity:.5;font-weight:400;margin-right:4px">${money(WAS[k])}</s>` : ''}${money(PRICE[k])}`;
+  const pr = (k) => money(PRICE[k]);
   const TITLE = { card: ['Thiệp cưới online', 'Mời khách không giới hạn, đổi mẫu thoải mái'], led: ['Màn hình LED', 'Link chiếu ở tiệc + tải MP4'], video: ['Slide ảnh cưới', 'Dựng video từ ảnh, tải MP4 Full HD'] };
   // món tick sẵn = đúng thứ khách vừa bấm mua: "Gửi khách · 99k" → chỉ thiệp; màn LED / slide → món đó;
   // 'all' ("Lấy cả bộ") → cả 3; mảng (mở lại đơn ở trang Đơn hàng) → đúng các món của đơn. Khách vẫn tự tick thêm được.
@@ -137,7 +136,7 @@ window.openPayModal = async function (cardId, onDone, product = 'card', opts = {
   // đã chuyển thiếu cho một đơn: giữ nguyên đơn đó (chuyển nốt phần còn thiếu), không cho đổi món giữa chừng
   const part = Object.values(orders).find((x) => x.received);
   const data = { get order() { return orders[sel]; }, set order(o) { orders[o.product] = o; } };
-  // Màn thanh toán kiểu Shopee (public/mock-thanh-toan-shopee.html): trang phủ toàn màn hình, 2 bước
+  // Màn thanh toán kiểu Shopee: trang phủ toàn màn hình, 2 bước
   //   'cart' — Thanh toán: đám cưới · các món có ô tick · mã giảm giá · chi tiết thanh toán · phương thức · thanh dưới "Tổng + Thanh toán"
   //   'qr'   — Chờ thanh toán: mã QR (hết hạn 5 phút) · ngân hàng · đơn gồm · dòng nhỏ "Đã chuyển mà chưa thấy kích hoạt?" → màn chờ
   let timer = null, tick = null, ov = null, root = null;
@@ -215,7 +214,7 @@ window.openPayModal = async function (cardId, onDone, product = 'card', opts = {
   const cart = (o) => {
     const p = o.product;
     const retail = (o.items || []).filter((k) => !HAVE[k]).reduce((n, k) => n + PRICE[k], 0);
-    const disc = o.discount || 0, first = o.firstOff || 0; // tổng = cộng giá lẻ
+    const disc = o.discount || 0; // tổng = cộng giá lẻ
     const extra = KEYS.filter((k) => !ticks.includes(k) && !HAVE[k]); // món chưa mua, chưa tick → gợi ý "Mua kèm"
     const wed = esc([cardInfo.names, (cardInfo.date || '').split('-').reverse().join('/')].filter(Boolean).join(' · '));
     const th = (k) => `<i class="shp-th"${THUMB[k] ? ` style="background-image:url('${esc(THUMB[k])}')"` : ''}></i>`;
@@ -227,7 +226,6 @@ window.openPayModal = async function (cardId, onDone, product = 'card', opts = {
       ${p === 'multi' ? '' : `<details class="shp-box"${o.coupon ? ' open' : ''}><summary>Có mã giảm giá?</summary><form class="shp-cp" id="cp"><input name="c" placeholder="Nhập mã" value="${esc(o.coupon || '')}" autocomplete="off" aria-label="Mã giảm giá" aria-describedby="cpErr"><button class="btn sm plain">Áp dụng</button><p class="cp-err" id="cpErr" role="alert" hidden></p></form></details>`}
       <div class="shp-box"><h4>Chi tiết thanh toán</h4>
         <div class="shp-ln"><span>Tổng tiền hàng</span><span>${money(retail)}</span></div>
-        ${first ? `<div class="shp-ln"><span>Ưu đãi khách mới<span class="shp-tag">giảm ${M.firstOrderPercent || 10}% đơn đầu</span></span><span class="g">−${money(first)}</span></div>` : ''}
         ${disc ? `<div class="shp-ln"><span>Mã ${esc(o.coupon)}</span><span class="g">−${money(disc)}</span></div>` : ''}
         <div class="shp-ln tot"><b>Tổng thanh toán</b><b>${money(o.amount)}</b></div></div>
       <p class="shp-fine">Chuyển khoản qua mã QR, tiền về là tự kích hoạt. Thanh toán là bạn đồng ý với <a href="/dieu-khoan" target="_blank" rel="noopener">Điều khoản</a> và <a href="/hoan-tien" target="_blank" rel="noopener">Chính sách hoàn tiền</a>. ${p === 'combo' ? LOCK_NOTE.combo : (o.items || [p]).includes('card') ? LOCK_NOTE.card : LOCK_NOTE[(o.items || [p])[0]] || ''}</p>

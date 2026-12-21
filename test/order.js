@@ -1,12 +1,11 @@
 // Đơn hàng kiểu Shopee (không combo): tick món nào trả giá lẻ món đó, nhiều món = một đơn gộp; màn LED / slide mua trước
-// khi tạo thì tạo ra là kích hoạt; ưu đãi khách mới: đơn đầu tiên tự giảm config.firstOrderPercent %.
+// khi tạo thì tạo ra là kích hoạt; một giá duy nhất: khách mới cũng trả đúng giá (bỏ ưu đãi đơn đầu 21/12).
 const assert = require('assert');
 const fs = require('fs'), os = require('os'), path = require('path');
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'thiep-order-'));
 process.env.BASE_URL = 'http://localhost';
 process.env.ALLOW_EMAIL_SIGNUP = '1'; // bài kiểm thử tạo tài khoản bằng email (ngoài thực tế đã đóng khi có Google / Facebook)
 process.env.SEPAY_API_KEY = 'k';
-require('../config.json').firstOrderPercent = 0; // ưu đãi khách mới kiểm thử riêng ở phần 2
 const server = require('../server');
 const config = require('../config.json');
 
@@ -53,27 +52,21 @@ const card = async (id) => (await call('u', 'GET', `/api/cards/${id}`)).json.car
   r = await call('m', 'POST', `/api/cards/${mc.id}/order`, { items: ['video'] });
   assert.deepEqual([r.json.order.product, r.json.order.amount], ['video', config.videoPrice], 'chỉ tick slide → giá slide');
 
-  // 2. không còn giảm giá combo: tick đủ 3 món = cộng giá lẻ (đơn gộp); ưu đãi khách mới: đơn đầu tự giảm 10%, mã giảm giá thay ưu đãi
-  config.firstOrderPercent = 10;
+  // 2. không còn giảm giá combo: tick đủ 3 món = cộng giá lẻ (đơn gộp); khách mới cũng không được giảm đơn đầu nữa
   await call('n', 'POST', '/api/auth/register', { email: 'moi@test.vn', password: '123456', name: 'Mới' });
   let nc = (await call('n', 'POST', '/api/cards', { template: 'dodam' })).json.card;
   await call('n', 'PUT', `/api/cards/${nc.id}`, { data: { ...nc.data, groom: { ...nc.data.groom, name: 'Nam' }, bride: { ...nc.data.bride, name: 'Mai' }, date: '2026-12-30' } });
-  const p0 = (await call('x', 'GET', '/api/meta')).json.price, all3 = p0 + config.ledPrice + config.videoPrice;
+  const meta = (await call('x', 'GET', '/api/meta')).json, p0 = meta.price, all3 = p0 + config.ledPrice + config.videoPrice;
+  assert.ok(!('listPrice' in meta) && !('firstOrderPercent' in meta) && !('promoEndsAt' in meta), 'meta không còn giá gạch / ưu đãi khách mới');
   r = await call('n', 'POST', `/api/cards/${nc.id}/order`, { items: ['card', 'led', 'video'] });
-  const r10 = (n) => Math.round(n * 0.1 / 1000) * 1000;
-  assert.deepEqual([r.json.order.product, r.json.order.amount, r.json.order.firstOff], ['multi', all3 - r10(all3), r10(all3)], 'đủ 3 món = cộng giá lẻ, đơn đầu giảm 10%');
+  assert.deepEqual([r.json.order.product, r.json.order.amount, r.json.order.firstOff], ['multi', all3, undefined], 'đủ 3 món = cộng giá lẻ, không giảm');
   r = await call('n', 'POST', `/api/cards/${nc.id}/order`, { items: ['card'] });
-  const fo = r.json.order;
-  assert.deepEqual([fo.amount, fo.firstOff], [p0 - r10(p0), r10(p0)], 'chỉ thiệp: vẫn giảm 10% đơn đầu');
-  assert.equal((await pay(fo)).json.result, 'paid');
-  r = await call('n', 'POST', `/api/cards/${nc.id}/order`, { items: ['led'] });
-  assert.deepEqual([r.json.order.amount, r.json.order.firstOff], [config.ledPrice, 0], 'đơn thứ hai: không còn ưu đãi khách mới');
-  config.firstOrderPercent = 0;
+  assert.deepEqual([r.json.order.amount, r.json.order.firstOff], [p0, undefined], 'đơn đầu của khách mới: đúng giá thiệp');
 
   // đơn "combo" kiểu cũ không mua được nữa (coi như mua thiệp)
   assert.notEqual((await call('m', 'POST', `/api/cards/${mc.id}/order`, { product: 'combo' })).json.order?.product, 'combo');
 
-  console.log('✓ Đơn hàng kiểu Shopee: giá lẻ, đơn gộp, LED / slide trả trước, ưu đãi khách mới');
+  console.log('✓ Đơn hàng kiểu Shopee: giá lẻ, đơn gộp, LED / slide trả trước, một giá cho mọi khách');
   server.close();
   process.exit(0);
 })().catch((e) => { console.error('✗', e); process.exit(1); });

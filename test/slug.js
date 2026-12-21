@@ -17,7 +17,6 @@ fs.writeFileSync(path.join(process.env.DATA_DIR, 'db.json'), JSON.stringify({
 process.env.BASE_URL = 'http://localhost';
 process.env.ALLOW_EMAIL_SIGNUP = '1';
 process.env.SEPAY_API_KEY = 'khoa-thu';
-require('../config.json').firstOrderPercent = 0;
 const server = require('../server');
 
 let base;

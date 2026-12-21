@@ -1,6 +1,6 @@
 // Trình sửa thiệp: form bên trái, xem trước trực tiếp bên phải, tự lưu.
 const CARD_ID = location.pathname.split('/').pop();
-let card, META, FIRST_PCT = 0; // FIRST_PCT: % ưu đãi đơn đầu của chủ thiệp (máy chủ tính)
+let card, META;
 let saveTimer = null, saving = false, pending = false;
 
 const getP = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
@@ -967,10 +967,9 @@ async function publish(force) {
 }
 function shareModal(first) {
   const url = card.url, trial = !card.paid, k = Math.round(META.price / 1000);
-  const off = FIRST_PCT ? Math.round((META.price * FIRST_PCT) / 100 / 1000) * 1000 : 0; // giá sẽ trả (khách mới được giảm đơn đầu)
   // chưa kích hoạt: bảng Kích hoạt dùng chung (common.js — giống màn LED, slide)
   if (trial) return activateSheet({ url, mainTitle: 'Gửi khách mời', perks: ['Mỗi khách một link có tên riêng', 'Không giới hạn khách mời', 'Bỏ dòng “Bản xem thử”', 'Đổi mẫu, sửa thiệp thoải mái sau đó'],
-    priceHtml: `<b>${money(META.price - off)}</b>${off ? `<s>${money(META.price)}</s><em>-${FIRST_PCT}% khách mới</em>` : ''}`, onPay: () => payCard() });
+    priceHtml: `<b>${money(META.price)}</b>`, onPay: () => payCard() });
   // đã kích hoạt: hai dòng gọn — link chung (một nút Chia sẻ → bảng chia sẻ của máy; máy không có thì chép link) + lối sang danh sách khách
   const canShare = !!navigator.share;
   openModal(`<style>
@@ -991,7 +990,7 @@ function shareModal(first) {
 }
 async function reloadCard() {
   const r = await api(`/api/cards/${CARD_ID}`);
-  card = r.card; FIRST_PCT = r.firstPct || 0;
+  card = r.card;
   renderHeader();
   refreshPreview();
 }
@@ -2125,7 +2124,7 @@ function textModal(key) {
   try {
     const [meta, r] = await Promise.all([fetch('/api/meta').then((x) => x.json()), api(`/api/cards/${CARD_ID}`)]);
     META = meta;
-    card = r.card; FIRST_PCT = r.firstPct || 0;
+    card = r.card;
     document.title = 'Sửa thiệp — ' + meta.brand;
   } catch (e) {
     $('#ttl').textContent = e.status === 404 ? 'Không tìm thấy thiệp' : 'Chưa tải được thiệp — tải lại trang nhé';

@@ -157,33 +157,8 @@ window.cnMenuHtml = window.cnMenuHtml || function (page, soTay) {
     set('[data-price]', money(m.price));
     set('[data-price-k]', k(m.price));
     set('[data-led-k]', k(m.ledPrice)); set('[data-video-k]', k(m.videoPrice));
-    // giá mở bán: hiện giá gốc gạch ngang + đếm ngược tới hết hạn
-    if (m.listPrice && m.promoEndsAt) {
-      set('[data-list-price]', money(m.listPrice));
-      set('[data-list-price-k]', k(m.listPrice));
-      set('[data-promo-after]', new Date(m.promoEndsAt + 1).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' }));
-      document.querySelectorAll('[data-promo]').forEach(function (e) { e.hidden = false; });
-      var pad = function (n) { return (n < 10 ? '0' : '') + n; };
-      var tick = function () {
-        var s = Math.max(0, Math.floor((m.promoEndsAt - Date.now()) / 1000)), d = Math.floor(s / 86400);
-        set('[data-promo-cd]', (d ? d + ' ngày ' : '') + pad(Math.floor(s % 86400 / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60));
-      };
-      tick(); setInterval(tick, 1000);
-    }
     set('[data-led-price]', money(m.ledPrice));
     set('[data-video-price]', money(m.videoPrice));
-    // đang giảm giá: chèn giá gốc gạch ngang ngay trước mỗi chỗ hiện giá (thiệp, màn LED, slide)
-    var strike = function (sel, list, fmt) {
-      if (!list) return;
-      document.querySelectorAll(sel).forEach(function (e) {
-        if (e.previousElementSibling && e.previousElementSibling.classList.contains('was-price')) return;
-        var w = document.createElement('s'); w.className = 'was-price'; w.textContent = fmt(list);
-        w.style.cssText = 'opacity:.55;font-weight:500;margin-right:4px;font-size:.85em';
-        e.parentNode.insertBefore(w, e);
-      });
-    };
-    strike('[data-price-k]', m.listPrice, k); strike('[data-led-k]', m.ledListPrice, k); strike('[data-video-k]', m.videoListPrice, k);
-    strike('[data-led-price]', m.ledListPrice, money); strike('[data-video-price]', m.videoListPrice, money);
     set('[data-trial-days]', m.trialDays);
     set('[data-guest-limit]', m.trialGuestLimit);
     set('[data-tpl-count]', (m.templates || []).length || 49);
@@ -337,14 +312,13 @@ window.cnMenuHtml = window.cnMenuHtml || function (page, soTay) {
       var pal = (/[?&]palette=([\w-]+)/.exec(o.src) || [])[1] || '';
       var tp = (/\/demo\/([\w-]+)/.exec(o.src) || [])[1] || '';
       var led = /do|son|ruou|tham|hong/.test(pal) ? 'palette=sondo&effect=satindo' : 'palette=bac&effect=dembac';
-      var p1 = m.price || 99000, p2 = m.ledPrice || 69000, p3 = m.videoPrice || 49000, sum = p1 + p2 + p3, pct = m.firstOrderPercent || 0;
-      var off = pct ? Math.round(sum * pct / 100 / 1000) * 1000 : 0; // làm tròn nghìn như máy chủ (ưu đãi đơn đầu)
+      var p1 = m.price || 69000, p2 = m.ledPrice || 69000, p3 = m.videoPrice || 69000, sum = p1 + p2 + p3;
       var nm = t.groom || t.bride ? esc((t.groom || '…') + ' & ' + (t.bride || '…')) : 'hai bạn';
       var pn = panel('<h4>Cả bộ cho ' + nm + '</h4><p>Thiệp, màn LED tiệc, slide ảnh cưới — cùng tên, cùng ngày. Sửa một chỗ, ba chỗ đổi theo.</p>'
         + '<div class="it"><div class="im tall" style="background-image:url(\'/demo/cover-' + esc(tp) + '-' + esc(pal) + '.jpg\')"></div><div><b>💌 Thiệp cưới online</b><small>' + esc(o.name) + ' · gửi Zalo, khách xác nhận dự tiệc</small><em>' + money(p1) + '</em></div></div>'
         + '<div class="it"><div class="im"><iframe tabindex="-1" title="Màn LED" src="' + esc(addQS('/led/demo?preview=1&' + led, qs)) + '"></iframe></div><div><b>🖥️ Màn hình LED</b><small>Tên hai bạn trên màn sân khấu</small><em>' + money(p2) + '</em></div></div>'
         + '<div class="it"><div class="im"><iframe tabindex="-1" title="Slide ảnh cưới" src="' + esc(addQS('/video/demo?preview=1&template=album', qs)) + '"></iframe></div><div><b>🎞️ Slide ảnh cưới</b><small>Ảnh cưới thành video chiếu TV</small><em>' + money(p3) + '</em></div></div>'
-        + '<div class="sum"><div>' + (off ? '<s style="color:#7a6e70;font-size:13px">' + money(sum) + '</s>' : '') + '<b>' + money(sum - off) + '</b>' + (off ? '<small>Ưu đãi khách mới −' + pct + '%</small>' : '') + '</div><a href="' + esc(addQS(addQS(o.use, 'bo=1'), qs)) + '">Lấy cả bộ</a></div>');
+        + '<div class="sum"><div><b>' + money(sum) + '</b></div><a href="' + esc(addQS(addQS(o.use, 'bo=1'), qs)) + '">Lấy cả bộ</a></div>');
       // khung 1280×720 thu nhỏ vừa ô
       Array.prototype.forEach.call(pn.querySelectorAll('.im iframe'), function (f) { f.style.transform = 'scale(' + (f.parentNode.offsetWidth / 1280) + ')'; });
     };

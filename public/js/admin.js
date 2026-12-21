@@ -581,11 +581,10 @@ async function traffic() {
 // ================= cài đặt =================
 async function settings() {
   const { settings: s } = await api('/api/admin/settings');
-  const was = (list, price) => (list > price ? `<s>${money(list)}</s>` : '');
   $('#view').innerHTML = `${page('Cài đặt', 'Mỗi nhóm bấm Sửa để đổi — áp dụng ngay, không cần khởi động lại.')}
     <div class="set">
       <div class="box"><div class="bh"><h3>Giá bán</h3><small class="s">Đặt trong config.json · đổi giá cần sửa mã nguồn</small></div>
-        <div class="srow"><div><b>Thiệp cưới</b><small>${s.promoEndsAt && s.listPrice > s.price ? `Giá mở bán đến hết ${ddmm(s.promoEndsAt)}` : 'Không có giá gạch'}</small></div><span class="v">${was(s.listPrice, s.price)}${money(s.price)}</span></div>
+        <div class="srow"><div><b>Thiệp cưới</b></div><span class="v">${money(s.price)}</span></div>
         <div class="srow"><div><b>Màn hình LED</b></div><span class="v">${money(s.ledPrice)}</span></div>
         <div class="srow"><div><b>Slide / màn hình dạm ngõ</b></div><span class="v">${money(s.videoPrice)}</span></div></div>
       <div class="box"><div class="bh"><h3>Dùng thử</h3><button class="btn sm plain" data-ed="trial">Sửa</button></div>

@@ -73,18 +73,10 @@ function payCard(card, at) {
   card.paid = true; card.paidAt = card.paidAt || at;
 }
 
-// Giá thiệp: `price` là giá mở bán đang thu, `listPrice` là giá gốc (hiện gạch ngang) tới hết ngày `promoEndsAt`
-// (giờ Việt Nam). Qua ngày đó web tự thu theo giá gốc — không phải sửa gì.
-const promoEnd = () => (/^\d{4}-\d{2}-\d{2}$/.test(config.promoEndsAt || '') ? Date.parse(`${config.promoEndsAt}T23:59:59.999+07:00`) : 0);
-// màn LED / slide cũng có giá gốc gạch ngang (ledListPrice / videoListPrice), cùng hạn promoEndsAt
-const LIST = { card: ['listPrice', 'price'], led: ['ledListPrice', 'ledPrice'], video: ['videoListPrice', 'videoPrice'] };
-const promoActive = (k = 'card') => config[LIST[k][0]] > config[LIST[k][1]] && Date.now() <= promoEnd();
-const promoOver = () => !!promoEnd() && Date.now() > promoEnd();
-const priceOf = (k) => (config[LIST[k][0]] > config[LIST[k][1]] && promoOver() ? config[LIST[k][0]] : config[LIST[k][1]]);
-const cardPrice = () => priceOf('card');
-const ledPrice = () => priceOf('led');
-const videoPrice = () => priceOf('video');
-const promoInfo = () => (promoActive() ? { listPrice: config.listPrice, promoEndsAt: promoEnd() } : { listPrice: null, promoEndsAt: null });
+// Giá bán: một mức duy nhất cho mỗi món, đặt trong config.json (không giá gạch, không hạn giảm giá — chốt 21/12)
+const cardPrice = () => config.price;
+const ledPrice = () => config.ledPrice;
+const videoPrice = () => config.videoPrice;
 
 const PORT = +process.env.PORT || config.port;
 const BASE_URL = (process.env.BASE_URL || config.baseUrl).replace(/\/$/, '');
@@ -311,13 +303,6 @@ function qrPay(amount, code) {
   const p = config.payment;
   return `https://img.vietqr.io/image/${p.bankBin}-${p.accountNo}-qr_only.png?amount=${amount}&addInfo=${encodeURIComponent(code)}&accountName=${encodeURIComponent(p.accountName)}`;
 }
-// Giá gạch ngang trong cửa sổ thanh toán: thiệp đang theo giá mở bán
-function wasPrice(o, product) {
-  if (o.status !== 'pending') return {};
-  const end = promoEnd();
-  if (product === 'card' && promoActive() && o.amount + (o.discount || 0) === config.price) return { wasPrice: config.listPrice, promoEndsAt: end };
-  return {};
-}
 // Tiền khách đã chuyển cho đơn đang chờ mà chưa đủ (các lần chuyển thiếu, SePay ghi 'underpaid'): chuyển nốt phần còn lại là kích hoạt
 const receivedFor = (o) => (o.status === 'pending' ? db.bankTxns.filter((x) => x.order === o.code && x.result === 'underpaid').reduce((n, x) => n + x.amount, 0) : 0);
 function orderView(o) {
@@ -329,7 +314,6 @@ function orderView(o) {
     items: product === 'multi' ? o.items || [] : [product],
     code: o.code, amount: o.amount, coupon: o.coupon || null, status: o.status, claimedAt: o.claimedAt || null,
     createdAt: o.createdAt, paidAt: o.paidAt || null, paidVia: o.paidVia || null, bankNote: o.bankNote || null,
-    firstOff: o.firstOff || 0, ...wasPrice(o, product),
     // đã chuyển thiếu: báo khách số đã nhận + còn thiếu, mã QR theo phần còn thiếu (cùng nội dung chuyển khoản)
     ...(received ? { received, due } : {}),
     qr: qrPay(received ? due : o.amount, o.code),
@@ -464,11 +448,11 @@ route('GET', '/api/meta', async (req, res) => {
   // lâu chưa nạp) phải nạp trước, nếu không khách thấy giá / liên hệ mặc định trong config.json. Kho lỗi thì dùng tạm bản đang có.
   await store.fresh(60000).catch((e) => console.error('meta:', e.message));
   json(res, 200, {
-    brand: config.brand, tagline: config.tagline, price: cardPrice(), ...promoInfo(), trialDays: config.trialDays,
+    brand: config.brand, tagline: config.tagline, price: cardPrice(), trialDays: config.trialDays,
     trialGuestLimit: config.trialGuestLimit, banks, templates: templateList(), templateGroups, baseUrl: BASE_URL, support: config.support,
-    ledPrice: ledPrice(), ledListPrice: promoActive('led') ? config.ledListPrice : null, led: ledLib.options(), firstOrderPercent: config.firstOrderPercent || 0,
-    videoPrice: videoPrice(), videoListPrice: promoActive('video') ? config.videoListPrice : null, video: { ...videoLib.options(), samples: Object.fromEntries(videoLib.options().templates.filter((t) => t.photos).map((t) => [t.id, videoSamples(t)])) }, music: musicLib.options(),
-    promoEndsAt: promoActive() ? promoEnd() : null, blobUpload: !!process.env.BLOB_READ_WRITE_TOKEN,
+    ledPrice: ledPrice(), led: ledLib.options(),
+    videoPrice: videoPrice(), video: { ...videoLib.options(), samples: Object.fromEntries(videoLib.options().templates.filter((t) => t.photos).map((t) => [t.id, videoSamples(t)])) }, music: musicLib.options(),
+    blobUpload: !!process.env.BLOB_READ_WRITE_TOKEN,
     googleLogin: google.enabled(), facebookLogin: facebook.enabled(), emailSignup: emailSignup(),
   });
 }, { noDb: true });
@@ -561,7 +545,7 @@ route('GET', '/api/cards', async (req, res, ctx) => {
   const w = Wd.ensure(user);
   // thiệp của mình + thiệp của các thành viên khác trong cùng đám cưới
   const list = db.cards.filter((c) => c.userId === user.id || c.weddingId === w.id).sort((a, b) => b.updatedAt - a.updatedAt).map(cardSummary);
-  json(res, 200, { cards: list, firstPct: firstOrderPct(user.id) }); // firstPct: ưu đãi khách mới (giỏ hàng hiện giá sau giảm)
+  json(res, 200, { cards: list });
 });
 
 route('POST', '/api/cards', async (req, res, ctx) => {
@@ -710,7 +694,7 @@ function ensureGuestCard(res, ctx, b = {}) {
 
 route('GET', '/api/cards/:id', async (req, res, ctx) => {
   const card = ownedCard(ctx, ctx.params.id, { guest: true });
-  json(res, 200, { card: cardFull(card), firstPct: firstOrderPct(card.userId) }); // firstPct: ưu đãi khách mới (% đơn đầu) — nút Kích hoạt ghi đúng giá
+  json(res, 200, { card: cardFull(card) });
 });
 
 route('PUT', '/api/cards/:id', async (req, res, ctx) => {
@@ -1033,14 +1017,8 @@ route('POST', '/api/cards/:id/order', async (req, res, ctx) => {
   // giá đã hạ sau khi tạo đơn (đổi giá trong config.json): đơn đang chờ theo giá mới. Chỉ hạ, không nâng giá đơn khách đã thấy
   // (khách lỡ chuyển theo QR cũ giá cao hơn vẫn được kích hoạt: SePay nhận khi số tiền ≥ giá đơn).
   if (!d && !order.coupon && product !== 'multi') { const now = P.price(card); if (now < order.amount) order.amount = now; }
-  // Ưu đãi khách mới (kiểu Shopee): tài khoản chưa từng thanh toán đơn nào → tự giảm config.firstOrderPercent % đơn đầu tiên
-  // (làm tròn nghìn). Có mã giảm giá thì dùng mã thay ưu đãi này (mỗi đơn một ưu đãi). Đơn đang chờ đã nhận tiền thiếu: giữ nguyên.
-  if (!order.coupon && !receivedFor(order)) {
-    const base = P.price(card, order), pct = firstOrderPct(card.userId);
-    const off = pct ? Math.round((base * pct) / 100 / 1000) * 1000 : 0;
-    if (off) { order.amount = base - off; order.firstOff = off; }
-    else if (order.firstOff) { order.amount = base; delete order.firstOff; }
-  } else delete order.firstOff;
+  // đơn chờ cũ còn ưu đãi khách mới (đã bỏ 21/12): về giá thường, trừ khi đã có mã giảm giá hoặc đã nhận tiền thiếu
+  if (order.firstOff) { if (!order.coupon && !receivedFor(order)) order.amount = P.price(card, order); delete order.firstOff; }
   // mã giảm hết 100% → không cần chuyển khoản: khách thấy giá 0đ, bấm "Xác nhận kích hoạt" (b.confirm) mới kích hoạt
   if (order.amount <= 0 && d && b.confirm === true) markPaid(order, 'coupon');
   // đã chuyển thiếu trước đó mà giá đơn nay hạ (đổi giá, áp mã) xuống còn ≤ số đã nhận → đủ tiền, kích hoạt luôn
@@ -1099,16 +1077,14 @@ route('POST', '/api/orders/:code/claim', async (req, res, ctx) => {
   json(res, 200, { order: orderView(o) });
 });
 
-// % giảm đơn đầu tiên: chưa có đơn nào trả tiền thật (SePay / quản trị / mã giảm)
-const firstOrderPct = (userId) => (config.firstOrderPercent > 0 && userId && !db.orders.some((o) => o.userId === userId && o.status === 'paid' && ['sepay', 'admin', 'coupon'].includes(o.paidVia)) ? config.firstOrderPercent : 0);
 // Kích hoạt sản phẩm của đơn — dùng chung cho quản trị viên bấm tay và SePay báo tiền về
-// Số phải trả lúc tiền về: mã giảm giá đã hết lượt (đơn khác dùng trước) / ưu đãi khách mới đã dùng ở đơn khác → về giá đầy đủ
-// (khách tạo nhiều đơn chờ cùng giữ một mã 1 lượt hay cùng hưởng 10% đơn đầu thì chỉ đơn trả trước được giảm)
+// Số phải trả lúc tiền về: mã giảm giá đã hết lượt (đơn khác dùng trước) → về giá đầy đủ
+// (khách tạo nhiều đơn chờ cùng giữ một mã 1 lượt thì chỉ đơn trả trước được giảm; ưu đãi khách mới đã bỏ nên đơn cũ còn firstOff cũng về giá đầy đủ)
 function dueNow(o) {
   let due = o.amount;
   // mã đã kiểm lúc đặt đơn: hết hạn trong lúc khách đang chuyển khoản vẫn giữ giá đã báo; chỉ thu lại khi mã bị tắt / hết lượt (dùng ở đơn khác)
   if (o.coupon && o.discount) { try { discounts.check(o.coupon, o.product, o.id); } catch (e) { if (!/hết hạn/.test(e.message || '')) due += o.discount; } }
-  if (o.firstOff && !firstOrderPct(o.userId)) due += o.firstOff;
+  if (o.firstOff) due += o.firstOff;
   return due;
 }
 function markPaid(o, via) {
