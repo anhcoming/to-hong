@@ -240,7 +240,7 @@ window.openPayModal = async function (cardId, onDone, product = 'card', opts = {
       <div class="shp-box" style="text-align:center">
         <div class="muted" style="font-size:13px">Quét mã bằng app ngân hàng</div>
         <div class="qrcard" style="border:0;margin:6px 0 0;padding:6px 0 0">
-          <div class="qrbox${Date.now() >= qrUntil ? ' exp' : ''}" id="qrBox"><img src="${esc(o.qr)}" alt="Mã QR chuyển khoản"><span class="scan" aria-hidden="true"></span>
+          <div class="qrbox${Date.now() >= qrUntil ? ' exp' : ''}" id="qrBox"><img src="${esc(o.qr)}" alt="Mã QR chuyển khoản" onerror="this.onerror=null;this.src='/qr-nhan-tien.png'"><span class="scan" aria-hidden="true"></span>
             <div class="qx" id="qrX"><b>Mã QR đã hết hạn</b><button type="button" class="btn sm" id="qrNew">↻ Tạo mã mới</button></div></div>
           <div class="qrt" id="qrT"><i aria-hidden="true"></i><span>Đang chờ thanh toán · còn <b id="qrS">5:00</b></span></div>
         </div>

@@ -65,8 +65,6 @@
     }
   ],
   "redirects": [
-    { "source": "/", "destination": "/bao-tri.html", "permanent": false },
-    { "source": "/:path((?!bao-tri\\.html$|favicon\\.svg$|favicon\\.ico$).*)", "destination": "/bao-tri.html", "permanent": false },
     { "source": "/don-hang", "destination": "/thiep-cua-toi", "permanent": false },
     { "source": "/gio-hang", "destination": "/thiep-cua-toi", "permanent": false },
     { "source": "/chon/:id", "destination": "/mau-thiep", "permanent": false },
