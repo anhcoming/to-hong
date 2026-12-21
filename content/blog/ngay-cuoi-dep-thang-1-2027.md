@@ -2,6 +2,7 @@
 title: Ngày cưới đẹp tháng 1/2027: 11 ngày tốt, chốt sao khi sảnh kín
 description: Ngày cưới đẹp tháng 1 năm 2027 gồm 11 ngày hoàng đạo, 5 ngày cuối tuần. Kèm cách chốt ngày khi sảnh kín chỗ và cách tự tính tuổi Kim Lâu của cô dâu.
 date: 2026-12-02
+topic: ngay
 image: /blog/co-dau-chu-re-ao-dai-do.jpg
 cta: /mau-thiep | Xem mẫu thiệp cưới online
 ---

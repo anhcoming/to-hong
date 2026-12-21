@@ -2,6 +2,7 @@
 title: Tráp ăn hỏi gồm những gì? 5, 7, 9 tráp và chuyện ba miền
 description: Tráp ăn hỏi gồm những gì, 5 tráp, 7 tráp, 9 tráp khác nhau ra sao, miền Bắc lẻ miền Nam chẵn thế nào, ai bê tráp, lại quả bao nhiêu. Kể lại từ người vừa cưới xong.
 date: 2026-12-11
+topic: le
 image: /blog/trap-an-hoi/01.jpg
 cta: /so-tay-cuoi | Mở sổ tay cưới miễn phí
 ---

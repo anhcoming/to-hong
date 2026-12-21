@@ -2,6 +2,7 @@
 title: Slide ảnh cưới chiếu tiệc: bao nhiêu ảnh, dài mấy phút, nhạc gì
 description: Cách làm slide ảnh cưới chiếu tiệc cưới: chọn bao nhiêu ảnh, video dài mấy phút, nhạc gì, tự làm hay dùng mẫu, và gửi nhà hàng sao cho lên màn hình lớn vẫn nét.
 date: 2027-01-01
+topic: tiec
 image: /demo/vposter-album.jpg
 cta: /slide-cuoi | Xem mẫu slide ảnh cưới
 ---

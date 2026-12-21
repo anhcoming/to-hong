@@ -2,6 +2,7 @@
 title: Lễ đen là gì, bao nhiêu tiền là vừa, chia mấy phong bì?
 description: Lễ đen là tiền nạp tài nhà trai trao nhà gái trong lễ ăn hỏi. Mức tiền thường gặp ở Bắc, Trung, Nam, chia mấy phong bì, ai trao, trao lúc nào và cách hỏi cho đỡ ngại.
 date: 2026-12-14
+topic: le
 image: /blog/le-den/01.jpg
 cta: /so-tay-cuoi | Mở sổ tay cưới miễn phí
 ---

@@ -1,14 +1,15 @@
 ---
-title: Chi phí đám cưới 2026: cưới hết bao nhiêu tiền, gồm khoản nào
-description: Chi phí đám cưới năm 2026 gồm những khoản nào, mỗi khoản thường bao nhiêu, tiền mừng có bù nổi tiền tiệc không và cách lập bảng dự trù để không vỡ ngân sách.
+title: Chi phí đám cưới 2027: cưới hết bao nhiêu tiền, gồm khoản nào
+description: Chi phí đám cưới năm 2027 gồm những khoản nào, mỗi khoản thường bao nhiêu, tiền mừng có bù nổi tiền tiệc không và cách lập bảng dự trù để không vỡ ngân sách.
 date: 2026-12-30
+topic: ke-hoach, tiec
 image: /blog/tiec-cuoi/03.jpg
 cta: /so-tay-cuoi | Mở sổ tay cưới miễn phí
 ---
 
 Một tối đẹp trời, hai đứa quyết định ngồi tính tiền cưới. Mở Excel, gõ dòng đầu tiên: "Tiệc: 30 bàn x …". Nhân thử một con số, nhìn kết quả, im lặng, rồi nhẹ nhàng đóng máy đi ăn kem. Nếu thấy quen thì yên tâm, cặp nào cũng từng như vậy.
 
-Bài này giúp hai bạn mở lại cái file đó. Mình liệt kê **đủ các khoản**, mỗi khoản thường gặp bao nhiêu trong năm 2026, khoản nào ngốn nhiều nhất, và cách dự trù để ngày cưới không biến thành ngày trả nợ.
+Bài này giúp hai bạn mở lại cái file đó. Mình liệt kê **đủ các khoản**, mỗi khoản thường gặp bao nhiêu trong mùa cưới 2026 – 2027, khoản nào ngốn nhiều nhất, và cách dự trù để ngày cưới không biến thành ngày trả nợ.
 
 ![Sảnh tiệc cưới khách sạn với lối đi trải thảm và hoa hai bên](/blog/tiec-cuoi/03.jpg "Tiệc cưới thường là khoản lớn nhất trong ngân sách.")
 
@@ -36,7 +37,7 @@ Mỗi nhà một lệ, không cách nào đúng hơn cách nào. Chỉ có "nói
 
 Công thức gọn: **giá một bàn x số bàn**, cộng những thứ báo giá chưa gồm.
 
-- **Giá bàn:** năm 2026, bàn 10 khách ở nhà hàng, trung tâm tiệc cưới tầm trung tại thành phố thường khoảng **5 – 8 triệu đồng**. Khách sạn lớn cao hơn nhiều. Cỗ ở quê thường chỉ vài triệu một mâm.
+- **Giá bàn:** mùa cưới 2026 – 2027, bàn 10 khách ở nhà hàng, trung tâm tiệc cưới tầm trung tại thành phố thường khoảng **5 – 8 triệu đồng**. Khách sạn lớn cao hơn nhiều. Cỗ ở quê thường chỉ vài triệu một mâm.
 - **Đồ uống, phí dịch vụ, thuế:** nhiều nơi tính riêng. Luôn hỏi lại câu "giá này đã gồm những gì".
 - **Trang trí sảnh:** gói cơ bản thường được tặng kèm. Muốn làm theo ý tưởng riêng thì thêm vài chục triệu.
 - **MC, ban nhạc, âm thanh ánh sáng, màn hình LED:** nơi tặng, nơi tính phí.
@@ -51,7 +52,7 @@ Mỗi bàn thêm vào là thêm 5 – 8 triệu. Danh sách khách vì thế là
 
 ## Các khoản lớn còn lại
 
-Mức dưới đây là khoảng **thường gặp năm 2026** ở thành phố, dịch vụ tầm trung. Mỗi nơi báo giá một khác, nên coi đây là mốc để đặt câu hỏi, không phải giá niêm yết.
+Mức dưới đây là khoảng **thường gặp mùa cưới 2026 – 2027** ở thành phố, dịch vụ tầm trung. Mỗi nơi báo giá một khác, nên coi đây là mốc để đặt câu hỏi, không phải giá niêm yết.
 
 ### Ảnh cưới và quay chụp ngày cưới
 

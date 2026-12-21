@@ -2,6 +2,7 @@
 title: Lễ dạm ngõ cần chuẩn bị gì, nói gì cho đỡ run?
 description: Lễ dạm ngõ cần chuẩn bị gì, mấy người đi, mặc gì, dạm ngõ nói gì khi sang nhà gái và nên bàn những việc nào. Kèm lời phát biểu mẫu và lưu ý khi hai nhà khác quê.
 date: 2026-12-18
+topic: le
 image: /demo/vposter-sen.jpg
 cta: /video-dam-ngo | Xem mẫu màn hình dạm ngõ
 ---

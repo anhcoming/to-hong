@@ -2,6 +2,7 @@
 title: Thủ tục cưới hỏi từ A đến Z: trình tự đám cưới dễ hiểu
 description: Thủ tục cưới hỏi theo đúng trình tự đám cưới của người Việt: dạm ngõ, ăn hỏi, đăng ký kết hôn, xin dâu, rước dâu, tiệc cưới, lại mặt. Lễ nào gộp được, khác quê thì sao.
 date: 2026-12-28
+topic: le, ke-hoach
 image: /blog/don-dau-qua-hang-nguoi.jpg
 cta: /so-tay-cuoi | Mở sổ tay cưới miễn phí
 ---

@@ -1,14 +1,15 @@
 ---
-title: Đi đám cưới bao nhiêu tiền năm 2026? Mừng sao cho vừa
-description: Đi đám cưới mừng bao nhiêu là vừa: mức thường gặp năm 2026 theo quan hệ, theo quê, thành phố hay khách sạn, 500k có ít không, vắng mặt thì gửi thế nào.
+title: Đi đám cưới bao nhiêu tiền 2027? Mừng sao cho vừa
+description: Đi đám cưới mừng bao nhiêu là vừa: mức thường gặp mùa cưới 2026 – 2027 theo quan hệ, theo quê, thành phố hay khách sạn, 500k có ít không, vắng mặt thì gửi thế nào.
 date: 2026-12-21
+topic: tiec, thiep
 image: /blog/tiec-cuoi/06.jpg
 cta: /mau-thiep | Xem mẫu thiệp cưới online
 ---
 
 Cuối năm, điện thoại rung liên tục. Mở Zalo ra: tháng này sáu cái thiệp, trong đó hai đám trùng một ngày. Lương thì chưa về, còn ví đã bắt đầu kêu cứu. Và câu hỏi quen thuộc lại hiện lên: mừng bao nhiêu thì vừa?
 
-Bài này trả lời thẳng câu đó. Mình gom các mức **thường gặp năm 2026** theo từng mối quan hệ, từng kiểu tiệc, kèm cách tính nhanh trong một phút để bạn bỏ phong bì mà không phải đắn đo cả buổi tối.
+Bài này trả lời thẳng câu đó. Mình gom các mức **thường gặp mùa cưới 2026 – 2027** theo từng mối quan hệ, từng kiểu tiệc, kèm cách tính nhanh trong một phút để bạn bỏ phong bì mà không phải đắn đo cả buổi tối.
 
 ![Sảnh tiệc cưới trang trí tông xanh, bàn tiệc bày sẵn hai bên sân khấu](/blog/tiec-cuoi/06.jpg "Sảnh tiệc cưới ở nhà hàng, khách sạn.")
 
@@ -28,7 +29,7 @@ Nếu bạn chỉ có ba mươi giây:
 
 Nhiều người nhẩm theo cách này: tiền mừng nên **xấp xỉ suất ăn của mình**, rồi cộng thêm theo độ thân.
 
-Một bàn tiệc thường ngồi 10 người. Năm 2026, bàn tiệc ở nhà hàng, trung tâm tiệc cưới tầm trung tại thành phố thường vào khoảng 5 – 8 triệu đồng, tức mỗi suất khoảng 500.000 – 800.000 đồng. Giá cỗ mấy năm nay tăng đều, nên mức mừng cũng nhích theo. Phong bì 300.000 đồng từng là chuẩn ở thành phố, giờ chủ yếu còn gặp ở quê hoặc khi gửi mà không đi.
+Một bàn tiệc thường ngồi 10 người. Mùa cưới 2026 – 2027, bàn tiệc ở nhà hàng, trung tâm tiệc cưới tầm trung tại thành phố thường vào khoảng 5 – 8 triệu đồng, tức mỗi suất khoảng 500.000 – 800.000 đồng. Giá cỗ mấy năm nay tăng đều, nên mức mừng cũng nhích theo. Phong bì 300.000 đồng từng là chuẩn ở thành phố, giờ chủ yếu còn gặp ở quê hoặc khi gửi mà không đi.
 
 Nhưng nhớ giúp mình một điều: suất tiệc là mốc để nhẩm, không phải hoá đơn bạn phải thanh toán. Đặt sảnh sang hay giản dị là lựa chọn của cô dâu chú rể. Khách thì mừng theo tình cảm và theo túi tiền của mình. Không ai in giá bàn lên thiệp cả, mà nếu có in thì chắc thiệp đó cũng ít người dám mở.
 

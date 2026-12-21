@@ -2,6 +2,7 @@
 title: Ngày cưới đẹp tháng 3/2027: 11 ngày tốt, chỉ 2 ngày cuối tuần
 description: Ngày cưới đẹp tháng 3 năm 2027 có 11 ngày hoàng đạo nhưng chỉ 2 ngày cuối tuần. Kèm cách xoay khi ngày đẹp rơi giữa tuần, hai nhà khác ý và tuổi Kim Lâu.
 date: 2026-12-25
+topic: ngay
 image: /blog/an-hoi-doan-nha-trai.jpg
 cta: /mau-thiep | Xem mẫu thiệp cưới online
 ---
