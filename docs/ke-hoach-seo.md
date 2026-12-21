@@ -12,7 +12,7 @@ Lập ngày 02/12/2026. Tệp này vừa là kế hoạch, vừa là **đề bà
 |---|---|
 | 6 trang phong cách mẫu `/mau-thiep/<phong-cach>` (tiêu đề, mô tả, đoạn giới thiệu riêng) | `lib/seo.js`, `public/templates.html` |
 | Thêm 6 trang đó vào sitemap | `public/sitemap.xml` |
-| Blog `/blog`: bài Markdown, hẹn ngày đăng tự lên, có ảnh, `sitemap-blog.xml` | `lib/blog.js`, `content/blog/*.md` |
+| Blog `/blog`: bài Markdown, hẹn ngày đăng tự lên, có ảnh, `sitemap-blog.xml` | `lib/blog.js`, `content/blog/*.md` — thêm / sửa bài xong phải chạy `node tools/blog-index.js` (gói bài vào `lib/blog-data.js`, Vercel chỉ đọc file này) |
 | Công cụ chụp ảnh minh hoạ từ thiệp mẫu | `tools/blog-images.js` → `public/blog/` |
 | Kiểm thử | `test/seo.js`, `test/blog.js` (đã nằm trong `npm test`) |
 | 3 bài đầu | xem bảng dưới |

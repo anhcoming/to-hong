@@ -13,4 +13,6 @@ for (const f of fs.readdirSync(path.join(ROOT, 'lib')).filter((x) => x.endsWith(
   assert.ok(!/path\.join\(__dirname,\s*'\.\.'/.test(src), `lib/${f}: không dùng path.join(__dirname, '..') — Vercel gộp code nên sai chỗ, dùng require('./root')`);
   assert.ok(!/readdirSync\([^)]*__dirname/.test(src), `lib/${f}: không dò thư mục theo __dirname lúc chạy`);
 }
+// bài blog phải gói sẵn trong lib/blog-data.js (Vercel không có content/blog/*.md lúc chạy) — quên chạy thì /blog trên web trống
+assert.ok(fs.readFileSync(path.join(ROOT, 'lib', 'blog-data.js'), 'utf8') === require('../tools/blog-index').build(), 'lib/blog-data.js cũ — chạy: node tools/blog-index.js');
 console.log(`vercel: OK (${zl.length} mẫu zl trong danh sách cố định)`);
