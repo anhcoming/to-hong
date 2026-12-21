@@ -10,7 +10,7 @@
   "ledListPrice": 0,
   "videoPrice": 69000,
   "videoListPrice": 0,
-  "firstOrderPercent": 10,
+  "firstOrderPercent": 0,
   "ffmpegPath": "ffmpeg",
   "trialDays": 7,
   "trialGuestLimit": 20,
