@@ -19,6 +19,16 @@
     "accountNo": "782022156",
     "accountName": "HKD PHAN MEM DUC ANH"
   },
+  "business": {
+    "name": "HỘ KINH DOANH PHẦN MỀM ĐỨC ANH",
+    "taxId": "034200009493",
+    "address": "Vọng Hải, Xã Thái Ninh, Tỉnh Hưng Yên, Việt Nam",
+    "regNo": "034200009493",
+    "regDate": "15/12/2026",
+    "regPlace": "Phòng Kinh tế UBND xã Thái Ninh, tỉnh Hưng Yên",
+    "owner": "Vũ Đức Anh",
+    "phone": "0355301887"
+  },
   "support": {
     "zalo": "0355301887",
     "email": "anhcoming@gmail.com"

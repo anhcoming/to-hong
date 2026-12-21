@@ -252,6 +252,8 @@ a.c:hover{transform:translateY(-4px)}
 @media (max-width:700px){.foot .cols{grid-template-columns:1fr 1fr}.foot .cols>div:first-child{grid-column:1/-1}}
 /* điện thoại (đã có thanh 5 nút dưới): chân trang gọn — trang chủ: logo + giới thiệu + liên hệ; trang khác: chỉ một dòng © · Điều khoản · Bảo mật · Hoàn tiền */
 .foot .fct,.foot .fmini{display:none}
+.fbiz{display:flex;flex-direction:column;gap:3px;line-height:1.5;margin:0 0 14px}.fbiz[hidden]{display:none}.fbiz b{color:var(--ink);font-weight:600}
+.foot .fbiz{font-size:13px;margin:0 0 20px}
 @media (max-width:760px){
   .foot{padding:22px 0 16px;font-size:13px}
   .foot .cols>div:not(:first-child),.foot .copy{display:none}
@@ -259,6 +261,7 @@ a.c:hover{transform:translateY(-4px)}
   .foot .fct{display:block;margin:8px 0 0}.foot .fct a{display:inline;margin:0}.foot .fct [data-contact]{display:inline!important}.foot .fct [data-contact][hidden]{display:none!important}
   .foot .fmini{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:12px}.foot .fmini a{display:inline;margin:0;text-decoration:underline}
   .foot.mini{padding:14px 0 12px}.foot.mini .cols{display:none}
+  .foot .fbiz{font-size:12px;margin:0 0 12px}.foot.mini .fbiz{display:none}
 }
 
 /* biểu mẫu trên nền tối (đăng nhập, thanh toán) */

@@ -143,8 +143,8 @@ window.cnMenuHtml = window.cnMenuHtml || function (page, soTay) {
     foot.innerHTML = '<div class="wrap"><div class="cols">' +
       '<div><a class="logo" href="/" style="margin-bottom:10px">' + LOGO + '</a><p style="margin:0;max-width:340px">Thiệp cưới online, màn hình LED, slide cưới, màn hình dạm ngõ chiếu TV và sổ tay chuẩn bị đám cưới — báo tin vui bằng một đường link.</p><div class="fct">' + SOC + '</div></div>' +
       '<div><h4>Sản phẩm</h4><a href="/mau-thiep">Thiệp cưới online</a><a href="/slide-cuoi">Slide ảnh cưới</a><a href="/man-hinh-led-dam-cuoi">Màn hình LED đám cưới</a><a href="/video-dam-ngo">Màn hình dạm ngõ chiếu TV</a><a href="/so-tay-cuoi">Sổ tay cưới miễn phí</a><a href="/goi-y">Gợi ý thiệp từ ảnh cưới</a></div>' +
-      '<div><h4>Hỗ trợ</h4><a href="/#hoi-dap">Câu hỏi thường gặp</a><a href="/blog">Blog cưới</a><a href="/dieu-khoan">Điều khoản sử dụng</a><a href="/chinh-sach-bao-mat">Chính sách bảo mật</a><a href="/hoan-tien">Thanh toán &amp; hoàn tiền</a>' + SOC + '<span data-contact hidden><span data-email></span></span></div>' +
-      '</div><div class="fmini"><span>© ' + new Date().getFullYear() + ' Cưới Nha</span><a href="/dieu-khoan">Điều khoản</a><a href="/chinh-sach-bao-mat">Bảo mật</a><a href="/hoan-tien">Hoàn tiền</a></div><div class="copy"><span>© ' + new Date().getFullYear() + ' <span data-brand>Cưới Nha</span></span><span>Làm bằng ♥ tại Việt Nam</span></div></div>';
+      '<div><h4>Hỗ trợ</h4><a href="/#hoi-dap">Câu hỏi thường gặp</a><a href="/blog">Blog cưới</a><a href="/dieu-khoan">Điều khoản sử dụng</a><a href="/chinh-sach-bao-mat">Chính sách bảo mật</a><a href="/hoan-tien">Thanh toán, giao nhận &amp; hoàn tiền</a><a href="/hoan-tien#khieu-nai">Giải quyết khiếu nại</a>' + SOC + '<span data-contact hidden><span data-email></span></span></div>' +
+      '</div><div class="fbiz" data-biz hidden></div><div class="fmini"><span>© ' + new Date().getFullYear() + ' Cưới Nha</span><a href="/dieu-khoan">Điều khoản</a><a href="/chinh-sach-bao-mat">Bảo mật</a><a href="/hoan-tien">Hoàn tiền</a></div><div class="copy"><span>© ' + new Date().getFullYear() + ' <span data-brand>Cưới Nha</span></span><span>Làm bằng ♥ tại Việt Nam</span></div></div>';
   }
 
   var money = function (n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; };
@@ -177,6 +177,23 @@ window.cnMenuHtml = window.cnMenuHtml || function (page, soTay) {
     };
     contact('[data-zalo]', zd.length >= 9 && zd !== '0900000000', 'https://zalo.me/' + zd, sp.zalo);
     contact('[data-email]', /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) && !/@example\.(com|org|net)$/i.test(em), 'mailto:' + em, em);
+    // thông tin chủ sở hữu (hộ kinh doanh) theo quy định thương mại điện tử: chỉ hiện khi config.business đã điền tên + mã số thuế
+    var bz = m.business || {};
+    document.querySelectorAll('[data-biz]').forEach(function (e) {
+      if (!bz.name || !bz.taxId) { e.hidden = true; return; }
+      var rows = [[bz.name], ['Mã số thuế: ', bz.taxId],
+        bz.regNo ? ['Giấy chứng nhận đăng ký hộ kinh doanh số ', bz.regNo + (bz.regDate ? ', cấp ngày ' + bz.regDate : '') + (bz.regPlace ? ' tại ' + bz.regPlace : '')] : null,
+        bz.owner ? ['Chủ hộ kinh doanh: ', bz.owner] : null,
+        bz.address ? ['Địa chỉ: ', bz.address] : null,
+        (bz.phone || sp.zalo) ? ['Điện thoại: ', bz.phone || sp.zalo] : null,
+        em ? ['Email: ', em] : null];
+      e.innerHTML = '';
+      rows.forEach(function (r, i) {
+        if (!r) return;
+        var el = document.createElement(i ? 'span' : 'b'); el.textContent = r.join(''); e.appendChild(el);
+      });
+      e.hidden = false;
+    });
     document.dispatchEvent(new CustomEvent('meta', { detail: m }));
   }).catch(function () {});
 

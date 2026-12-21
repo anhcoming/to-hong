@@ -449,7 +449,7 @@ route('GET', '/api/meta', async (req, res) => {
   await store.fresh(60000).catch((e) => console.error('meta:', e.message));
   json(res, 200, {
     brand: config.brand, tagline: config.tagline, price: cardPrice(), trialDays: config.trialDays,
-    trialGuestLimit: config.trialGuestLimit, banks, templates: templateList(), templateGroups, baseUrl: BASE_URL, support: config.support,
+    trialGuestLimit: config.trialGuestLimit, banks, templates: templateList(), templateGroups, baseUrl: BASE_URL, support: config.support, business: config.business || {},
     ledPrice: ledPrice(), led: ledLib.options(),
     videoPrice: videoPrice(), video: { ...videoLib.options(), samples: Object.fromEntries(videoLib.options().templates.filter((t) => t.photos).map((t) => [t.id, videoSamples(t)])) }, music: musicLib.options(),
     blobUpload: !!process.env.BLOB_READ_WRITE_TOKEN,
