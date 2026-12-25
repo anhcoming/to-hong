@@ -47,7 +47,7 @@ Không bắt buộc, nhưng có vài cách **thường gặp**:
 
 Vì mỗi nhà một kiểu, cách chắc nhất là cô dâu hỏi nhỏ mẹ mình: "Nhà mình cần mấy phong bì hả mẹ?" Một câu hỏi mất mười giây, đỡ được cảnh sáng hôm ăn hỏi cả nhà trai đứng đếm bát hương từ ngoài cửa.
 
-![Chú rể rót trà từ ấm sứ xanh trắng trên bàn lễ phủ khăn đỏ](/blog/rot-tra-le-gia-tien.jpg "Rót trà mời hai họ trong buổi lễ. Ảnh: hacawedding / Unsplash")
+![Tráp ăn hỏi bày trước bàn thờ gia tiên, khăn phủ đỏ thêu chữ song hỷ](/blog/trap-an-hoi/07.jpg "Lễ vật và lễ đen được đặt lên bàn thờ gia tiên nhà gái.")
 
 ## Ai trao, trao lúc nào, để ở đâu
 
@@ -60,8 +60,6 @@ Vì mỗi nhà một kiểu, cách chắc nhất là cô dâu hỏi nhỏ mẹ m
 ## Nhận xong, tiền ấy đi đâu
 
 Tuỳ nhà. Cách mình thấy nhiều nhất: bố mẹ cô dâu giữ lại một phần nhỏ lấy lộc, phần còn lại cho hai đứa làm vốn. Có nơi nhà gái gửi lại một ít cho nhà trai lúc lại quả, ý là có đi có lại. Không có quy định nào ở đây, nên hai bạn đừng mặc định tiền sẽ quay về túi mình rồi lên kế hoạch tiêu trước.
-
-![Nhiều bàn tay đưa phong bao đỏ cho cô dâu chú rể mặc áo dài đỏ](/blog/phong-bao-do-trao-tay.jpg "Phong bao đỏ trao tay trong ngày ăn hỏi. Ảnh: hacawedding / Unsplash")
 
 ## Hỏi nhà gái thế nào cho đỡ ngại
 

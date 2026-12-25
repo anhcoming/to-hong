@@ -68,8 +68,6 @@ Mỗi tráp một người bê. Nhà trai có bao nhiêu bạn nam bê sang thì
 
 Đây cũng là lúc hội bạn thân còn độc thân của hai bạn cuối cùng cũng có đất dụng võ.
 
-![Hai họ và đội bê tráp cầm tráp hoa đứng chụp ảnh trước nhà trong ngày ăn hỏi](/blog/an-hoi-doi-be-trap-truoc-nha.jpg "Hai họ chụp ảnh cùng đội bê tráp trong ngày ăn hỏi. Ảnh: hacawedding / Unsplash")
-
 ## Lại quả: nhà gái trả lễ thế nào
 
 Thắp hương báo gia tiên xong, nhà gái chia lại một phần lễ cho nhà trai mang về, gọi là lại quả, ý là lộc chia đôi, có đi có lại.

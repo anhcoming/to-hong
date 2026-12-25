@@ -40,7 +40,6 @@ Tất cả đặt gọn trong một khay hoặc một tráp nhỏ phủ khăn đ
 - Nhà trong ngõ nhỏ thì tính trước chỗ để xe cho nhà trai.
 - Nhiều nhà mời nhà trai ở lại ăn bữa cơm thân mật. Không bắt buộc, nhưng là cách nhanh nhất để hai ông bố chuyển từ "ông bà" sang "anh chị".
 
-![Chú rể rót trà từ ấm sứ xanh trắng trên bàn lễ phủ khăn đỏ](/blog/rot-tra-le-gia-tien.jpg "Rót trà mời hai họ trong buổi lễ. Ảnh: hacawedding / Unsplash")
 ![Bàn trà lễ dạm ngõ trang trí hoa hồng phấn, phía sau là phông tròn ghi tên hai bạn](/blog/dam-ngo/01.jpg "Bàn trà dạm ngõ trang trí gọn tại nhà.")
 
 ## Ai đi, mặc gì, chọn ngày nào

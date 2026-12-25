@@ -3,7 +3,7 @@ title: Checklist đám cưới từ A đến Z: chuẩn bị đám cưới cần
 description: Checklist đám cưới theo mốc 6 tháng, 3 tháng, 1 tháng, 1 tuần và ngày cưới: việc nào làm trước, việc nào hay quên, chia việc cho hai nhà sao cho đỡ rối.
 date: 2026-12-23
 topic: ke-hoach
-image: /blog/so-ke-hoach-cuoi.jpg
+image: /blog/gia-tien/06.jpg
 cta: /so-tay-cuoi | Mở sổ tay cưới miễn phí
 ---
 
@@ -11,7 +11,7 @@ Cầu hôn xong, hai đứa vui được đúng một tuần. Sang tuần thứ 
 
 Bài này là phần còn lại của cái ghi chú đó. Mình chia việc theo từng mốc trước ngày cưới, đánh dấu việc nào **phải làm sớm**, việc nào hay bị quên, để hai bạn cứ thế gạch dần.
 
-![Sổ kế hoạch mở trên bàn cùng cây bút và bảng màu trang trí](/blog/so-ke-hoach-cuoi.jpg "Ghi mọi việc vào một cuốn sổ ngay từ đầu. Ảnh: rowespurling / Unsplash")
+![Phòng khách trang trí lễ gia tiên tông trắng với bàn dài và vòng hoa trên tường](/blog/gia-tien/06.jpg "Trang trí gia tiên tại nhà là một trong những việc nên đặt sớm.")
 
 ## Nên bắt đầu trước bao lâu
 

@@ -77,17 +77,11 @@ Ghi chú nội dung từng nhóm:
 Thứ tự ưu tiên:
 1. **Ảnh chụp từ sản phẩm**: thêm dòng vào `SHOTS` trong `tools/blog-images.js`, chạy `node server.js` rồi `node tools/blog-images.js` → `public/blog/`.
 2. **Ảnh có sẵn**: `public/demo/lposter-*.jpg` (màn LED), `vposter-*.jpg` (slide, dạm ngõ), `cover-*.jpg` (bìa thiệp).
-3. **Ảnh cưới đẹp từ kho ảnh miễn phí bản quyền** (Unsplash, Pexels; lọc "Free"): áo dài đỏ, bê tráp, rót trà, phong bao, sảnh tiệc.
+3. **Ảnh chủ web tự tải lên** trong `public/blog/` (`trap-an-hoi/`, `tiec-cuoi/`, `ruoc-dau/`, `gia-tien/`…): tráp, sảnh tiệc, rước dâu, gia tiên.
 
-**Không lấy ảnh trực tiếp từ kết quả Google Hình ảnh**: phần lớn thuộc bản quyền studio, báo, cửa hàng tráp; đăng lên web bán hàng có thể bị khiếu nại.
+**Không dùng Unsplash, Pexels hay kho ảnh miễn phí khác** (chủ web chốt 25/12/2026, đã gỡ hết khỏi blog). **Không lấy ảnh từ kết quả Google Hình ảnh**: phần lớn thuộc bản quyền studio, báo, cửa hàng tráp. Không có ảnh hợp thì bỏ ảnh đó, đừng chèn cho đủ.
 
-Ngày 02/12/2026 đã đổi toàn bộ ảnh minh hoạ sang ảnh Unsplash (17 ảnh trong `public/blog/`; ảnh Wikimedia Commons thử trước đó bị chê xấu nên đã bỏ). Tên tệp, link gốc, tài khoản tác giả ghi ở `public/blog/NGUON-ANH.md`.
-
-Quy tắc khi dùng ảnh ngoài:
-- Lưu vào `public/blog/`, nén JPEG, rộng 1200px.
-- Cuối chú thích ghi `Ảnh: <tài khoản> / Unsplash` và thêm một dòng vào `NGUON-ANH.md`.
-- Ảnh chụp người thật: chỉ dùng ảnh toàn cảnh hoặc cận chi tiết (tay, lễ vật); không dùng ảnh cận mặt, không để lộ tên cô dâu chú rể trên phông.
-- Ảnh tự chụp hoặc được chủ ảnh cho phép thì đặt vào `public/blog/` là dùng được.
+Ảnh mới: nén JPEG, rộng 1200px, ghi vào `public/blog/NGUON-ANH.md`.
 
 ### 3.3 Sau khi viết xong
 

@@ -3,7 +3,7 @@ title: Thủ tục cưới hỏi từ A đến Z: trình tự đám cưới dễ
 description: Thủ tục cưới hỏi theo đúng trình tự đám cưới của người Việt: dạm ngõ, ăn hỏi, đăng ký kết hôn, xin dâu, rước dâu, tiệc cưới, lại mặt. Lễ nào gộp được, khác quê thì sao.
 date: 2026-12-28
 topic: le, ke-hoach
-image: /blog/don-dau-qua-hang-nguoi.jpg
+image: /blog/trap-an-hoi/01.jpg
 cta: /so-tay-cuoi | Mở sổ tay cưới miễn phí
 ---
 
@@ -11,7 +11,7 @@ Cầu hôn xong, hai đứa vui được đúng một buổi tối. Sáng hôm s
 
 Mình cũng từng gật như thế. Bài này xếp lại **thủ tục cưới hỏi** theo đúng trình tự, từ lúc hai nhà gặp nhau tới sau ngày cưới: mỗi bước để làm gì, ai lo, bước nào gộp được, bước nào không bỏ được.
 
-![Cô dâu chú rể áo dài đỏ đi giữa hai hàng người thân dưới dây pháo giấy đỏ](/blog/don-dau-qua-hang-nguoi.jpg "Cô dâu chú rể đi giữa hai hàng người thân. Ảnh: hacawedding / Unsplash")
+![Bộ tráp ăn hỏi tông vàng đỏ gồm tráp rồng phượng kết hoa quả, tráp rượu, tráp bánh và tráp chè](/blog/trap-an-hoi/01.jpg "Ăn hỏi là lễ nhiều đồ cần chuẩn bị nhất trong bảy bước.")
 
 ## Trình tự đám cưới trong một phút
 
@@ -102,8 +102,6 @@ Sau cưới một đến ba ngày, hai vợ chồng mang chút quà bánh, hoa q
 - **Khoảng 1 tháng trước:** đăng ký kết hôn, gửi thiệp, chốt trang trí và xe đón dâu.
 - **1 đến 2 tuần trước:** hai nhà họp lần cuối, chốt số mâm, chia việc cho người nhà.
 - **Sau cưới:** lại mặt, nhắn cảm ơn khách, ghi lại sổ mừng.
-
-![Cô dâu chú rể mặc áo dài đỏ ngồi trên cầu thang nền hồng, chụp từ trên cao](/blog/co-dau-chu-re-ao-dai-do.jpg "Cô dâu chú rể trong áo dài đỏ ngày ăn hỏi. Ảnh: hacawedding / Unsplash")
 
 ## Hỏi nhanh, đáp gọn
 

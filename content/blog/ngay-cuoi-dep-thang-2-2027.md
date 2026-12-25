@@ -3,7 +3,7 @@ title: Ngày cưới đẹp tháng 2/2027: cưới trước Tết hay đợi ra 
 description: Ngày cưới đẹp tháng 2 năm 2027 chia theo ba chặng trước, trong và sau Tết Đinh Mùi. Có Valentine 14/02 là Chủ nhật hoàng đạo và cách tính tuổi Kim Lâu năm mới.
 date: 2026-12-16
 topic: ngay
-image: /blog/don-dau-qua-hang-nguoi.jpg
+image: /blog/trap-an-hoi/02.jpg
 cta: /mau-thiep | Xem mẫu thiệp cưới online
 ---
 
@@ -11,7 +11,7 @@ Hai đứa tính cưới ra Giêng cho thong thả. Mở lịch thì thấy 14/0
 
 Tháng 2/2027 là vậy: ít ngày để chọn, mà ngày nào cũng dính tới Tết. **Mùng 1 Tết Đinh Mùi rơi vào thứ Bảy 06/02/2027**, nên tháng này chia làm ba chặng rất khác nhau. Mình đi lần lượt từng chặng.
 
-![Cô dâu chú rể áo dài đỏ đi giữa hai hàng người thân dưới dây pháo giấy đỏ](/blog/don-dau-qua-hang-nguoi.jpg "Cô dâu chú rể đi giữa hai hàng người thân. Ảnh: hacawedding / Unsplash")
+![Bộ tráp ăn hỏi kiểu hiện đại, hộp tráp đỏ in chữ hỷ phủ hoa trắng](/blog/trap-an-hoi/02.jpg "Cưới sát Tết thì tráp và hoa nên đặt trước.")
 
 ## Chặng 1: những ngày cuối tháng Chạp (01/02 đến 05/02)
 

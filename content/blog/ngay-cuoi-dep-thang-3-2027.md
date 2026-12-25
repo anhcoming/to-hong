@@ -3,7 +3,7 @@ title: Ngày cưới đẹp tháng 3/2027: 11 ngày tốt, chỉ 2 ngày cuối 
 description: Ngày cưới đẹp tháng 3 năm 2027 có 11 ngày hoàng đạo nhưng chỉ 2 ngày cuối tuần. Kèm cách xoay khi ngày đẹp rơi giữa tuần, hai nhà khác ý và tuổi Kim Lâu.
 date: 2026-12-25
 topic: ngay
-image: /blog/an-hoi-doan-nha-trai.jpg
+image: /blog/trap-an-hoi/06.jpg
 cta: /mau-thiep | Xem mẫu thiệp cưới online
 ---
 
@@ -11,7 +11,7 @@ Hai đứa chọn tháng Ba vì trời ấm, mặc áo dài không phải khoác
 
 Cả hai bên đều có lý. Bài này giúp hai bạn tìm ra ngày mà cả bố lẫn nhóm bạn thân cùng chịu.
 
-![Đoàn nhà trai và đội bê tráp mang lễ vật đi bộ trên phố tới nhà gái](/blog/an-hoi-doan-nha-trai.jpg "Đoàn nhà trai mang lễ vật sang nhà gái. Ảnh: hacawedding / Unsplash")
+![Bộ tráp ăn hỏi tông cam vàng bày trên bàn, có tráp rồng phượng hoa quả và tráp rượu](/blog/trap-an-hoi/06.jpg "Bộ tráp ăn hỏi bày tại nhà gái.")
 
 ## Nói trước tin quan trọng: chỉ có 2 ngày cuối tuần
 

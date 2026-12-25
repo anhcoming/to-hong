@@ -68,7 +68,7 @@ Mức dưới đây là khoảng **thường gặp mùa cưới 2026 – 2027** 
 
 ### Ăn hỏi: tráp và lễ đen
 
-![Thiệp cưới giấy, hộp quà thắt nơ và phụ kiện cưới xếp trên nền vải nâu](/blog/thiep-va-qua-cuoi.jpg "Thiệp, quà cảm ơn và phụ kiện là những khoản nhỏ dễ quên. Ảnh: nganduong93 / Unsplash")
+![Bộ tráp ăn hỏi kiểu hiện đại, hộp tráp đỏ in chữ hỷ phủ hoa trắng](/blog/trap-an-hoi/02.jpg "Tráp ăn hỏi thường đặt trọn gói theo số tráp.")
 
 - **Tráp ăn hỏi:** bộ 5 – 11 tráp đặt trọn gói thường khoảng 10 – 25 triệu, tuỳ số tráp và lễ vật.
 - **Lễ đen (tiền nạp tài):** hai nhà tự thống nhất, không có mức chung.

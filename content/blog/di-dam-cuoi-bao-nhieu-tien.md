@@ -33,7 +33,7 @@ Một bàn tiệc thường ngồi 10 người. Mùa cưới 2026 – 2027, bàn
 
 Nhưng nhớ giúp mình một điều: suất tiệc là mốc để nhẩm, không phải hoá đơn bạn phải thanh toán. Đặt sảnh sang hay giản dị là lựa chọn của cô dâu chú rể. Khách thì mừng theo tình cảm và theo túi tiền của mình. Không ai in giá bàn lên thiệp cả, mà nếu có in thì chắc thiệp đó cũng ít người dám mở.
 
-![Bàn tiệc cưới dài phủ khăn trắng, bày hoa tươi và khăn ăn xanh](/blog/ban-tiec-hoa.jpg "Bàn tiệc cưới bày hoa tươi. Ảnh: photos_by_lanty / Unsplash")
+![Sảnh tiệc cưới rộng với đèn chùm pha lê và bàn tiệc bày sẵn](/blog/tiec-cuoi/08.jpg "Sảnh càng lớn thì suất tiệc thường càng cao, nhưng mừng bao nhiêu vẫn tuỳ bạn.")
 
 ## Mức mừng thường gặp theo mối quan hệ
 

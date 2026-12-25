@@ -3,7 +3,7 @@ title: Ngày cưới đẹp tháng 1/2027: 11 ngày tốt, chốt sao khi sảnh
 description: Ngày cưới đẹp tháng 1 năm 2027 gồm 11 ngày hoàng đạo, 5 ngày cuối tuần. Kèm cách chốt ngày khi sảnh kín chỗ và cách tự tính tuổi Kim Lâu của cô dâu.
 date: 2026-12-02
 topic: ngay
-image: /blog/co-dau-chu-re-ao-dai-do.jpg
+image: /blog/ruoc-dau/06.jpg
 cta: /mau-thiep | Xem mẫu thiệp cưới online
 ---
 
@@ -11,7 +11,7 @@ Mẹ nhắn Zalo đúng một dòng: "Tháng Chạp này có ngày nào đẹp k
 
 Nếu hai bạn đang ở đúng khúc này thì ngồi xuống đây. Bài này có danh sách ngày, và quan trọng hơn là cách chọn ra một ngày trong danh sách ấy.
 
-![Cô dâu chú rể mặc áo dài đỏ ngồi trên cầu thang nền hồng, chụp từ trên cao](/blog/co-dau-chu-re-ao-dai-do.jpg "Cô dâu chú rể trong áo dài đỏ ngày ăn hỏi. Ảnh: hacawedding / Unsplash")
+![Cô dâu chú rể mặc áo dài đỏ thắp hương trước bàn thờ gia tiên trong lễ cưới](/blog/ruoc-dau/06.jpg "Cô dâu chú rể làm lễ trước bàn thờ gia tiên.")
 
 ## 11 ngày cưới đẹp tháng 1/2027
 
