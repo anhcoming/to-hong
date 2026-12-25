@@ -100,7 +100,7 @@ const bank = (amount, content) => call('sepay', 'POST', '/api/pay/sepay', { id: 
   // chuyển thiếu → chuyển nốt → trả thừa lần hai
   await bank(9000, o.code); m = await last(); assert.match(m.title, /Khách chuyển thiếu · 9\.000đ/);
   await bank(o.amount - 9000, o.code); m = await last();
-  assert.equal(m.title, `Đơn mới · ${o.amount.toLocaleString('vi-VN')}đ`); assert.match(m.body, new RegExp(`An & Bình.*${o.code}`)); assert.equal(m.url, '/admin#orders'); assert.equal(m.badge, 0);
+  assert.equal(m.title, `Đơn mới · ${o.amount.toLocaleString('vi-VN')}đ`); assert.match(m.body, new RegExp(`An & Bình.*${o.code}`)); assert.equal(m.url, '/admin#notices'); assert.equal(m.badge, 0);
   assert.ok(!JSON.stringify(m).includes('khach@test.vn'), 'không lộ email khách');
   await bank(o.amount, o.code); m = await last(); assert.match(m.title, /Khách trả hai lần/);
   // ngân hàng gửi lại cùng giao dịch: không báo lần hai
@@ -108,6 +108,29 @@ const bank = (amount, content) => call('sepay', 'POST', '/api/pay/sepay', { id: 
   // không có mã đơn: kèm nội dung nhưng che dãy số dài
   await bank(122000, 'NHAN TU 9704229286494526 TRACE 605139 ND chuc mung 0912345678'); m = await last();
   assert.match(m.title, /không có mã đơn · 122\.000đ/); assert.ok(!/9704229286494526|0912345678/.test(m.body)); assert.match(m.body, /chuc mung/);
+
+  // trang Thông báo: đủ từng lần tiền về + khách báo, mới nhất trước; đọc một tin / đọc hết
+  assert.ok([401, 403].includes((await call('la', 'GET', '/api/admin/notices')).status)); assert.ok([401, 403].includes((await call('la', 'POST', '/api/admin/notices/read', { all: true })).status));
+  r = (await call('a', 'GET', '/api/admin/notices')).json;
+  assert.deepEqual(r.notices.map((n) => n.kind).sort(), ['already-paid', 'claim', 'paid', 'underpaid', 'unmatched', 'unmatched']);
+  assert.ok(r.notices.every((n, i, a) => !i || a[i - 1].at >= n.at)); assert.equal(r.unread, 6);
+  const paidN = r.notices.find((n) => n.kind === 'paid'); assert.equal(paidN.names, 'An & Bình'); assert.equal(paidN.code, o.code); assert.equal(paidN.amount, o.amount - 9000);
+  assert.ok(!JSON.stringify(r).includes('khach@test.vn'));
+  assert.equal((await call('a', 'POST', '/api/admin/notices/read', { id: paidN.id })).json.unread, 5);
+  assert.equal((await call('a', 'POST', '/api/admin/notices/read', { id: paidN.id })).json.unread, 5); assert.equal((await call('a', 'POST', '/api/admin/notices/read', { id: 'la' })).json.unread, 5);
+  assert.equal((await call('a', 'POST', '/api/admin/notices/read', { all: true })).json.unread, 0);
+  await wait(); await bank(3000, 'moi'); await last(); assert.equal((await call('a', 'GET', '/api/admin/notices')).json.unread, 1, 'tin mới sau khi đọc hết');
+  // đơn theo thời gian + giới hạn số dòng
+  const o2 = await order(['Cường', 'Dung']); r = (await call('a', 'GET', '/api/admin/orders?by=time&limit=1')).json;
+  assert.equal(r.orders.length, 1); assert.equal(r.orders[0].code, o2.code); assert.equal(r.total, 2);
+
+  // đơn đã trả mà nhận thừa: nằm ở "Cần xem" tới khi bấm "Đã xử lý"; tiền lệch lần nữa thì hiện lại
+  const review = async () => (await call('a', 'GET', '/api/admin/orders?status=review')).json;
+  r = await review(); assert.equal(r.total, 1); assert.equal(r.orders[0].review, true); const rid = r.orders[0].id;
+  assert.ok([401, 403].includes((await call('la', 'POST', `/api/admin/orders/${rid}/reviewed`, {})).status));
+  assert.equal((await call('a', 'POST', `/api/admin/orders/${rid}/reviewed`, {})).status, 200); assert.equal((await review()).total, 0);
+  await bank(5000, o.code); await last(); assert.equal((await review()).total, 1, 'nhận thừa lần nữa');
+  assert.equal((await call('a', 'POST', `/api/admin/orders/${db.orders.find((x) => x.code === o2.code).id}/reviewed`, {})).status, 400);
 
   // dịch vụ hỏng: đơn vẫn xong; máy đã gỡ app (410) thì tự bỏ
   status = 500; assert.equal((await bank(2000, 'x')).json.success, true); await wait(); sent.length = 0;

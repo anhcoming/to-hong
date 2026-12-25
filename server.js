@@ -1152,7 +1152,7 @@ function notifyOrder(res, kind, o, amount, content) {
     const v = orderView(o);
     body = [`${v.productName}${v.card && v.card.names ? ` · ${v.card.names}` : ''}`, kind === 'paid' && !o.amount ? `mã ${o.coupon} giảm 100%` : '', o.bankNote || '', o.code].filter(Boolean).join(' · ');
   }
-  push.queue(res, { title: `${title} · ${sum(o, amount)}`, body, tag: `${kind}-${o ? o.code : Date.now()}`, url: '/admin#orders', badge: db.orders.filter(adminLib.needsReview).length });
+  push.queue(res, { title: `${title} · ${sum(o, amount)}`, body, tag: `${kind}-${o ? o.code : Date.now()}`, url: '/admin#notices', badge: db.orders.filter(adminLib.needsReview).length });
 }
 route('POST', '/api/pay/sepay', async (req, res, ctx) => {
   const key = process.env.SEPAY_API_KEY || '';

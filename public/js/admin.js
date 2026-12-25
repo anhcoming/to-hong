@@ -2,7 +2,7 @@
 // Tạo / sửa / xác nhận mở popup (modal, ask); bấm một dòng mở bảng chi tiết bên phải (drawer); thao tác phụ ở nút ⋯ (menu).
 const A = { page: 'home', f: {}, meta: null, me: null };
 const PROD = { card: 'Thiệp', led: 'Màn LED', video: 'Video', multi: 'Nhiều món' };
-const TITLES = { home: 'Tổng quan', orders: 'Đơn hàng', discounts: 'Mã giảm giá', users: 'Người dùng', cards: 'Thiệp & sản phẩm', traffic: 'Truy cập', settings: 'Cài đặt', audit: 'Nhật ký', loi: 'Lỗi trên web' };
+const TITLES = { home: 'Tổng quan', orders: 'Đơn hàng', notices: 'Thông báo', pushset: 'Cài đặt thông báo', more: 'Thêm', discounts: 'Mã giảm giá', users: 'Người dùng', cards: 'Thiệp & sản phẩm', traffic: 'Truy cập', settings: 'Cài đặt', audit: 'Nhật ký', loi: 'Lỗi trên web' };
 const num = (n) => Number(n || 0).toLocaleString('vi-VN');
 const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 + '%' : '—');
 const ago = (t) => {
@@ -120,7 +120,9 @@ function bindRows(el, rows, onRow, onBtn) {
     onRow(item);
   };
 }
-const page = (title, sub, right = '') => `<div class="ph"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right ? `<div class="r">${right}</div>` : ''}</div>`;
+// nút quay lại: chỉ hiện trên điện thoại, ở các trang không nằm trên thanh dưới
+const PARENT = { notices: 'home', pushset: 'notices', discounts: 'more', users: 'more', settings: 'more', audit: 'more', loi: 'more' };
+const page = (title, sub, right = '') => `<div class="ph">${PARENT[A.page] ? `<button class="ib bk" data-go="${PARENT[A.page]}" aria-label="Quay lại">${ico('back')}</button>` : ''}<div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right ? `<div class="r">${right}</div>` : ''}</div>`;
 const err = (e) => toast(e.message, true);
 
 // ================= tổng quan =================
@@ -132,18 +134,21 @@ function barsSvg(series, key, fmt) {
     ${series.map((s, i) => (i % step === 0 || i === n - 1 ? `<text x="${Math.min(W - 14, Math.max(14, i * bw + bw / 2))}" y="${H + 13}" text-anchor="middle">${s.day}</text>` : '')).join('')}
   </svg>`;
 }
+// mã đang chạy sắp hết hạn (7 ngày) hoặc sắp hết lượt
+const discSoon = (list) => list.filter((x) => x.active && !x.expired && ((x.expiresAt && Date.parse(x.expiresAt + 'T23:59:59+07:00') < Date.now() + 7 * 864e5) || (x.limit && x.uses >= x.limit - 2)));
 async function home() {
+  if (isPhone()) return homeApp();
   const [d, po, ds, tr] = await Promise.all([
     api('/api/admin/stats?days=30'), api('/api/admin/orders?status=review'), api('/api/admin/discounts'),
     api('/api/admin/traffic?days=7').catch(() => null),
   ]);
+  if (A.page !== 'home') return; // đã bấm sang trang khác trong lúc tải
   const t = d.totals, sum = (k) => d.series.reduce((n, s) => n + s[k], 0);
   badge(t.review);
   const h = new Date().getHours();
   // việc cần làm: đơn có tiền về lệch / khách báo đã chuyển trước, rồi mã sắp hết hạn hoặc sắp hết lượt
   const orders = po.orders.slice().sort((a, b) => (!!b.bankNote - !!a.bankNote) || (!!b.claimedAt - !!a.claimedAt));
-  const soon = Date.now() + 7 * 864e5;
-  const disc = ds.discounts.filter((x) => x.active && !x.expired && ((x.expiresAt && Date.parse(x.expiresAt + 'T23:59:59+07:00') < soon) || (x.limit && x.uses >= x.limit - 2)));
+  const disc = discSoon(ds.discounts);
   const todo = [
     ...orders.slice(0, 6).map((o) => `<li data-k="o:${o.id}"><span class="ic ${o.bankNote || o.claimedAt ? '' : 'g'}">${o.bankNote ? '!' : o.claimedAt ? '⏳' : '·'}</span><div><b><span class="code">${esc(o.code)}</span> · ${esc(o.bankNote || (o.claimedAt ? 'khách báo đã chuyển, kiểm tra ngân hàng' : 'chờ thanh toán'))}</b><small>${esc(o.email)} · ${PROD[o.product] || ''} · ${ago(o.claimedAt || o.createdAt)}</small></div><span class="v">${money(o.amount)}</span></li>`),
     ...disc.map((x) => `<li data-k="d:${esc(x.code)}"><span class="ic p">%</span><div><b>Mã ${esc(x.code)} ${x.limit && x.uses >= x.limit - 2 ? 'sắp hết lượt' : 'sắp hết hạn'}</b><small>${x.expiresAt ? 'Hết hạn ' + ddmm(x.expiresAt) + ' · ' : ''}đã dùng ${x.uses}${x.limit ? '/' + x.limit : ''} lượt</small></div></li>`),
@@ -178,26 +183,30 @@ async function home() {
     else { A.f.discounts = { q: id, seg: '' }; go('discounts'); }
   };
 }
-function badge(n) { const b = $('#pendBadge'); b.hidden = !n; b.textContent = n; Push.badge(n); }
+function badge(n) { const b = $('#pendBadge'); b.hidden = !n; b.textContent = n; const t = $('#tabBadge'); t.hidden = !n; t.textContent = n; Push.badge(n); }
 
 // ================= đơn hàng =================
 const SP = { paid: ['ok', 'Đã nhận đủ'], underpaid: ['warn', 'Nhận thiếu'], 'already-paid': ['red', 'Nhận thêm'] };
 const orderPill = (o) => (o.status === 'paid' ? pill('ok', 'Đã thanh toán') : o.status === 'cancelled' ? pill('', 'Đã huỷ')
   : o.bankNote ? pill('warn', o.bankNote) : o.claimedAt ? pill('warn', 'Khách báo đã chuyển') : pill('', 'Khách chưa chuyển tiền'));
-// đơn bạn phải xem (giống needsReview ở lib/admin.js)
-const isReview = (o) => (o.status === 'pending' ? !!(o.claimedAt || o.bankNote) : o.status === 'paid' && /hoàn tiền|thiếu/.test(o.bankNote || ''));
+// đơn bạn phải xem: máy chủ tính (needsReview ở lib/admin.js)
+const isReview = (o) => !!o.review;
 const viaText = (o) => (o.paidVia === 'sepay' ? 'tự động qua SePay' : o.paidVia === 'coupon' ? 'mã giảm 100%' : 'xác nhận tay');
 async function orders() {
-  const f = A.f.orders = A.f.orders || { q: '', seg: '', sel: '' }; // mở trang lần đầu: xem tất cả đơn
-  if (f.seg === 'pending') f.seg = 'review';
+  const phone = isPhone(), f = A.f.orders = A.f.orders || { q: '', seg: '', sel: '' }; // mở trang lần đầu: xem tất cả đơn
   $('#view').innerHTML = `${page('Đơn hàng', 'Khách chuyển đúng mã, đủ tiền thì SePay tự kích hoạt, bạn không cần làm gì. Chỉ xem mục "Cần xem": khách báo đã chuyển mà chưa kích hoạt, hoặc tiền về bị lệch.')}
-    ${filterBar('orders', { ph: 'Tìm mã đơn, email, tên đôi…', segs: [['review', 'Cần xem'], ['waiting', 'Khách chưa chuyển'], ['paid', 'Đã thanh toán'], ['cancelled', 'Đã huỷ'], ['', 'Tất cả']], select: [['', 'Mọi sản phẩm'], ...Object.entries(PROD)] })}
-    <div class="box"><table class="tb"><thead><tr><th>Đơn</th><th>Khách</th><th class="hm">Sản phẩm</th><th class="num">Số tiền</th><th>Trạng thái</th><th></th></tr></thead><tbody id="list"></tbody></table></div>`;
+    ${filterBar('orders', { ph: 'Tìm mã đơn, email, tên đôi…', segs: [['', 'Tất cả'], ['review', 'Cần xem'], ['pending', 'Đang chờ'], ['paid', 'Đã thanh toán'], ['cancelled', 'Đã huỷ']], select: [['', 'Mọi món'], ...Object.entries(PROD)] })}
+    ${phone ? '<div id="list"></div>' : `<div class="box"><table class="tb"><thead><tr><th>Đơn</th><th>Khách</th><th class="hm">Sản phẩm</th><th class="num">Số tiền</th><th>Trạng thái</th><th></th></tr></thead><tbody id="list"></tbody></table></div>`}`;
+  let seq = 0;
   const load = async () => {
-    const d = await api('/api/admin/orders?' + new URLSearchParams({ status: f.seg, product: f.sel, q: f.q }));
+    const me = ++seq;
+    const d = await api('/api/admin/orders?' + new URLSearchParams({ status: f.seg, product: f.sel, q: f.q, ...(phone ? { by: 'time' } : {}) }));
+    if (me !== seq || A.page !== 'orders' || !$('#fcnt')) return; // đã đổi bộ lọc / sang trang khác
     if (f.seg === 'review') badge(d.total);
     $('#fcnt').textContent = d.total + ' đơn';
     const rows = Object.fromEntries(d.orders.map((o) => [o.id, o]));
+    const none = f.q ? 'Không có đơn nào khớp.' : f.seg === 'review' ? 'Không có đơn nào cần bạn xem 🎉 Đơn chuyển đúng mã đã được SePay tự kích hoạt.' : f.seg === 'pending' ? 'Không có đơn nào đang chờ.' : 'Không có đơn nào.';
+    if (phone) { $('#list').innerHTML = byDay(d.orders, orderAt, orderRow) || `<p class="empty">${none}</p>`; return bindRows($('#list'), rows, orderDrawer); }
     $('#list').innerHTML = d.orders.length ? d.orders.map((o) => {
       const t = o.sepay[0];
       return `<tr data-k="${o.id}">
@@ -207,7 +216,7 @@ async function orders() {
         <td class="num"><b>${money(o.amount)}</b></td>
         <td>${orderPill(o)}${t ? `<span class="s">SePay: ${(SP[t.result] || ['', t.result])[1].toLowerCase()} ${money(t.amount)}</span>` : o.status === 'paid' ? `<span class="s">${viaText(o)}</span>` : ''}</td>
         <td class="act">${o.status === 'pending' && isReview(o) ? '<button class="btn sm" data-a="ok">Đã nhận tiền</button>' : '<button class="dots" data-a="menu" aria-label="Thêm">⋯</button>'}</td></tr>`;
-    }).join('') : `<tr><td colspan="6" class="empty">${f.q ? 'Không có đơn nào khớp.' : f.seg === 'review' ? 'Không có đơn nào cần bạn xem 🎉 Đơn chuyển đúng mã đã được SePay tự kích hoạt.' : f.seg === 'waiting' ? 'Không có đơn nào đang chờ khách chuyển tiền.' : 'Không có đơn nào.'}</td></tr>`;
+    }).join('') : `<tr><td colspan="6" class="empty">${none}</td></tr>`;
     bindRows($('#list'), rows, orderDrawer, (a, o, b) => {
       if (a === 'ok') return confirmOrder(o);
       menu(b, [['Xem chi tiết', () => orderDrawer(o)], ...ledActs(o), o.site && o.product !== 'led' && ['Mở thiệp ↗', () => open(`/t/${o.site.slug}?preview=1`, '_blank')], ['Ghi chú', () => orderDrawer(o, true)],
@@ -230,40 +239,56 @@ function confirmOrder(o) {
     run: async () => { await api(`/api/admin/orders/${o.id}/confirm`, { method: 'POST' }); toast('Đã kích hoạt ' + o.code); closeDrawer(); refresh(); },
   });
 }
+async function reviewedOrder(o) {
+  try { await api(`/api/admin/orders/${o.id}/reviewed`, { method: 'POST' }); toast('Đã bỏ khỏi mục Cần xem'); closeDrawer(); refresh(); } catch (e) { err(e); }
+}
 function cancelOrder(o) {
   ask({
     title: `Huỷ đơn ${esc(o.code)}?`, text: 'Khách vẫn tạo được đơn mới khi muốn thanh toán lại.', ok: 'Huỷ đơn', danger: true,
     run: async () => { await api(`/api/admin/orders/${o.id}/cancel`, { method: 'POST' }); toast('Đã huỷ đơn'); closeDrawer(); refresh(); },
   });
 }
+// câu tóm tắt + các bước của đơn (đã tạo → khách báo → tiền về)
+function orderSay(o) {
+  const say = (c, t) => `<p class="say ${c}">${t}</p>`;
+  if (o.bankNote) return say('', esc(o.bankNote));
+  if (o.status === 'paid') return say('k', 'Đã thanh toán và kích hoạt.');
+  if (o.status === 'cancelled') return say('z', 'Đơn đã huỷ.');
+  return o.claimedAt ? say('', 'Khách báo đã chuyển nhưng SePay chưa thấy tiền khớp mã đơn. Mở app ngân hàng kiểm tra, thấy tiền thì bấm “Đã nhận tiền”.')
+    : say('z', 'Khách chưa chuyển tiền, bạn không cần làm gì. Tiền về đúng mã là tự kích hoạt.');
+}
+function orderSteps(o) {
+  const l = [['Khách tạo đơn', fmtDateTime(o.createdAt)]];
+  if (o.claimedAt && o.status !== 'paid') l.push(['Khách báo đã chuyển', fmtDateTime(o.claimedAt)]);
+  if (o.status === 'paid') l.push(['Đã kích hoạt', `${fmtDateTime(o.paidAt)} · ${viaText(o)}`]);
+  else if (o.status === 'cancelled') l.push(['Đã huỷ', o.cancelledAt ? fmtDateTime(o.cancelledAt) : '']);
+  else l.push(['Chờ tiền về', `Nội dung cần có mã ${esc(o.code)}`, true]);
+  return l;
+}
 function orderDrawer(o, focusNote) {
-  drawer(`${dhead(`<span class="code" style="font-size:18px">${esc(o.code)}</span>`, `${PROD[o.product] || ''} · tạo ${fmtDateTime(o.createdAt)}`)}
+  drawer(`${dhead(`Đơn ${esc(o.code)}`)}
     <div class="db">
-      <div>${orderPill(o)}</div>
-      ${o.status === 'pending' && !isReview(o) ? '<p class="muted" style="margin:0">Khách đã tạo đơn nhưng chưa chuyển tiền. Bạn không cần làm gì: khách chuyển đúng mã thì SePay tự kích hoạt. Chỉ bấm "Đã nhận tiền" khi chính bạn thấy tiền đã vào tài khoản.</p>' : ''}
-      ${o.status === 'pending' && o.claimedAt && !o.bankNote ? '<p class="muted" style="margin:0">Khách báo đã chuyển nhưng SePay chưa thấy tiền khớp mã đơn. Mở app ngân hàng kiểm tra: thấy tiền thì bấm "Đã nhận tiền".</p>' : ''}
+      <div class="sum">${money(o.amount)}<small>${PROD[o.product] || ''} · ${esc(orderName(o))}</small></div>
+      ${orderSay(o)}
+      <ol class="steps">${orderSteps(o).map(([b, s, w]) => `<li class="${w ? 'w' : ''}"><b>${b}</b><span>${s}</span></li>`).join('')}</ol>
       <dl class="kv">
         <dt>Khách</dt><dd>${esc(o.email)}</dd>
-        <dt>Đôi</dt><dd>${esc(o.card ? o.card.names || o.card.title : '(thiệp đã xoá)')}</dd>
-        <dt>Số tiền</dt><dd><b>${money(o.amount)}</b>${o.coupon ? ` · mã ${esc(o.coupon)}` : ''}</dd>
-        ${o.claimedAt && o.status === 'pending' ? `<dt>Khách báo</dt><dd>đã chuyển · ${ago(o.claimedAt)}</dd>` : ''}
-        ${o.status === 'paid' ? `<dt>Kích hoạt</dt><dd>${fmtDateTime(o.paidAt)} · ${viaText(o)}</dd>` : ''}
-        ${o.cancelledAt ? `<dt>Huỷ lúc</dt><dd>${fmtDateTime(o.cancelledAt)}</dd>` : ''}
+        ${o.coupon ? `<dt>Mã giảm</dt><dd>${esc(o.coupon)}</dd>` : ''}
       </dl>
       ${hasLed(o) ? `<div class="sec"><h4>Màn LED</h4><a class="lnk" href="/led/${esc(o.site.slug)}" target="_blank" rel="noopener"><span>/led/${esc(o.site.slug)}</span> ↗</a><button class="btn sm plain" id="oledit" style="margin-top:8px">Sửa màn LED</button></div>` : ''}
       ${o.site ? `<div class="sec"><h4>Thiệp web</h4><a class="lnk" href="/t/${esc(o.site.slug)}?preview=1" target="_blank" rel="noopener" title="${esc(o.site.url)}"><span>/t/${esc(o.site.slug)}</span><small>${o.site.published ? 'đã phát hành' : 'nháp'}</small> ↗</a></div>` : ''}
-      <div class="sec"><h4>SePay</h4>${o.sepay.length ? `<ul class="tl">${o.sepay.map((t) => { const [c, l] = SP[t.result] || ['', t.result]; return `<li>${pill(c, `${l} ${money(t.amount)}`)}<small>${ago(t.at)}</small></li>`; }).join('')}</ul>` : `<p>${o.status === 'paid' ? 'Không qua SePay.' : 'Chưa nhận được tiền nào cho đơn này.'}</p>`}
-        ${o.bankNote ? `<p style="margin-top:8px;color:var(--danger)">🏦 ${esc(o.bankNote)}</p>` : ''}</div>
+      <div class="sec"><h4>SePay</h4>${o.sepay.length ? `<ul class="tl">${o.sepay.map((t) => { const [c, l] = SP[t.result] || ['', t.result]; return `<li>${pill(c, `${l} ${money(t.amount)}`)}<small>${ago(t.at)}</small></li>`; }).join('')}</ul>` : `<p>${o.status === 'paid' ? 'Không qua SePay.' : 'Chưa nhận được tiền nào cho đơn này.'}</p>`}</div>
       <div class="sec"><h4>Ghi chú</h4><label class="fl"><textarea id="onote" placeholder="VD: đã gọi khách, chuyển thiếu…">${esc(o.note)}</textarea></label>
         <button class="btn sm plain" id="onoteSave" style="margin-top:8px">Lưu ghi chú</button></div>
     </div>
-    ${o.status === 'pending' ? '<div class="df"><button class="btn plain" id="ocancel">Huỷ đơn</button><button class="btn" id="ook">Đã nhận tiền, kích hoạt</button></div>' : ''}`,
+    ${o.status === 'pending' ? '<div class="df"><button class="btn plain" id="ocancel">Huỷ đơn</button><button class="btn" id="ook">Đã nhận tiền</button></div>' : isReview(o) ? '<div class="df"><button class="btn" id="odone">Đã xử lý</button></div>' : ''}`,
   (box) => {
     $('#onoteSave', box).onclick = async () => {
       try { await api(`/api/admin/orders/${o.id}`, { method: 'PUT', body: { note: $('#onote', box).value } }); o.note = $('#onote', box).value; toast('Đã lưu ghi chú'); } catch (e) { err(e); }
     };
     if (focusNote) $('#onote', box).focus();
     if ($('#oledit', box)) $('#oledit', box).onclick = () => editLed(o);
+    if ($('#odone', box)) $('#odone', box).onclick = () => reviewedOrder(o);
     if ($('#ook', box)) $('#ook', box).onclick = () => confirmOrder(o);
     if ($('#ocancel', box)) {
       $('#ocancel', box).onclick = () => cancelOrder(o);
@@ -309,7 +334,7 @@ async function discounts() {
       }), 'd'],
     ]));
   };
-  const load = async () => { all = (await api('/api/admin/discounts')).discounts; draw(); };
+  const load = async () => { all = (await api('/api/admin/discounts')).discounts; if (A.page === 'discounts') draw(); };
   A.reload = load;
   bindBar('discounts', draw);
   await load();
@@ -366,12 +391,13 @@ async function users() {
     <div class="box"><table class="tb"><thead><tr><th>Người dùng</th><th class="hm">Đăng nhập</th><th class="num">Thiệp</th><th class="num">Đã chi</th><th class="hm">Hoạt động</th><th></th></tr></thead><tbody id="list"></tbody></table></div>`;
   const load = async () => {
     const d = await api('/api/admin/users?' + new URLSearchParams({ q: f.q, filter: f.seg }));
+    if (A.page !== 'users') return;
     $('#fcnt').textContent = `${d.users.length}/${d.total} người`;
     const rows = Object.fromEntries(d.users.map((u) => [u.id, u]));
     $('#list').innerHTML = d.users.length ? d.users.map((u) => `<tr data-k="${u.id}" class="${u.disabled ? 'off' : ''}">
       <td><b>${esc(u.name || u.email.split('@')[0])}</b> ${u.disabled ? pill('', 'Đã khoá') : ''}<span class="s">${esc(u.email)}</span></td>
       <td class="hm">${loginVia(u)}<span class="s">tham gia ${fmtDate(u.createdAt)}</span></td>
-      <td class="num">${u.cards}</td>
+      <td class="num">${u.cards}<span class="po"> thiệp</span></td>
       <td class="num">${u.spent ? money(u.spent) : '—'}${u.orders ? `<span class="s">${u.orders} đơn</span>` : ''}</td>
       <td class="hm"><span class="s">${ago(u.lastSeenAt)}</span></td>
       <td class="act"><button class="dots" data-a="menu" aria-label="Thêm">⋯</button></td></tr>`).join('') : '<tr><td colspan="6" class="empty">Không có người dùng khớp.</td></tr>';
@@ -439,6 +465,7 @@ async function cards() {
     <div class="box"><table class="tb"><thead><tr><th class="ck"><input type="checkbox" id="ckAll" aria-label="Chọn tất cả thiệp đang hiện"></th><th>Thiệp</th><th class="hm">Chủ thiệp</th><th>Sản phẩm</th><th class="num hm">Lượt xem</th><th class="num hm">Khách mời</th><th></th></tr></thead><tbody id="list"></tbody></table></div>`;
   const load = async () => {
     const d = await api('/api/admin/cards?' + new URLSearchParams({ q: f.q, filter: f.seg }));
+    if (A.page !== 'cards') return;
     $('#fcnt').textContent = `${d.cards.length}/${d.total} thiệp`;
     const rows = Object.fromEntries(d.cards.map((c) => [c.id, c]));
     sel.clear(); $('#ckAll').checked = false;
@@ -538,6 +565,7 @@ function cardDrawer(c) {
 async function traffic() {
   const days = A.f.tdays || 30;
   const d = await api('/api/admin/traffic?days=' + days);
+  if (A.page !== 'traffic') return;
   const t = d.totals, f = d.funnel, y = d.yesterday || { visitors: 0 }, x = d.exclude || { device: false, accounts: [], users: 0 };
   const steps = [['Khách ghé web', f.visitors], ['Mở xem thử mẫu', f.views], ['Bấm "Dùng mẫu"', f.uses], ['Tạo thiệp', f.cards], ['Đăng ký', f.signups], ['Phát hành thiệp', f.published], ['Thanh toán', f.paid]];
   const fmax = Math.max(1, ...steps.map((s) => s[1]));
@@ -581,6 +609,7 @@ async function traffic() {
 // ================= cài đặt =================
 async function settings() {
   const { settings: s } = await api('/api/admin/settings');
+  if (A.page !== 'settings') return;
   $('#view').innerHTML = `${page('Cài đặt', 'Mỗi nhóm bấm Sửa để đổi — áp dụng ngay, không cần khởi động lại.')}
     <div class="set">
       <div class="box" id="pushBox"><div class="bh"><h3>Thông báo</h3></div><div class="srow"><small>Đang kiểm tra máy này…</small></div></div>
@@ -639,6 +668,7 @@ async function settings() {
 // ================= nhật ký =================
 async function audit() {
   const { entries } = await api('/api/admin/audit');
+  if (A.page !== 'audit') return;
   $('#view').innerHTML = `${page('Nhật ký', 'Mọi thao tác trong trang quản trị, mới nhất trước.')}
     <div class="box"><table class="tb"><tbody>${entries.length ? entries.map((a) => `<tr>
       <td><b>${esc(a.action)}</b><span class="s">${esc([a.target, a.detail].filter(Boolean).join(' · '))}</span></td>
@@ -648,6 +678,7 @@ async function audit() {
 // ================= lỗi JavaScript khách gặp (public/js/loi.js) =================
 async function loi() {
   const { errors } = await api('/api/admin/loi');
+  if (A.page !== 'loi') return;
   $('#view').innerHTML = `${page('Lỗi trên web', 'Lỗi JavaScript trên máy khách (thiệp, trình sửa, các trang), gộp theo chỗ lỗi. Sửa xong thì bấm Xoá để theo dõi lỗi mới.')}
     ${errors.length ? '<p><button class="btn sm plain" id="loiAll">Xoá tất cả</button></p>' : ''}
     <div class="box"><table class="tb"><tbody>${errors.length ? errors.map((e) => `<tr>
@@ -659,11 +690,13 @@ async function loi() {
 }
 
 // ================= điều hướng =================
-const VIEWS = { home, orders, discounts, users, cards, traffic, settings, audit, loi };
+const VIEWS = { home, orders, notices, pushset, more, discounts, users, cards, traffic, settings, audit, loi };
 async function render() {
   closeMenu();
-  try { await VIEWS[A.page](); if (A.page === 'home' && Push.nudge()) $('#view').insertAdjacentHTML('afterbegin', Push.nudge()); } catch (e) {
+  const p = A.page;
+  try { await VIEWS[p](); if (p === 'home' && A.page === p && Push.nudge()) $('#view').insertAdjacentHTML('afterbegin', Push.nudge()); } catch (e) {
     if (e.status === 403) return location.reload(); // phiên quản trị hết hạn → về màn đăng nhập
+    if (A.page !== p) return;
     $('#view').innerHTML = `<p class="empty">${esc(e.message)} · <a href="#" onclick="render();return false">Thử lại</a></p>`;
   }
 }
@@ -673,9 +706,9 @@ function go(p) {
   if (!VIEWS[p]) p = 'home';
   A.page = p; A.reload = null;
   $$('.nv').forEach((b) => b.classList.toggle('on', b.dataset.p === p));
-  $('#mtitle').textContent = TITLES[p];
+  const tab = p === 'notices' || p === 'pushset' ? 'home' : PARENT[p] || p;
+  $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.p === tab));
   document.title = `${TITLES[p]} · Quản trị ${A.meta ? A.meta.brand : ''}`;
-  $('#side').classList.remove('open');
   closeDrawer();
   if (location.hash.slice(1) !== p) history.replaceState(null, '', '#' + p);
   scrollTo(0, 0);
@@ -685,8 +718,6 @@ function go(p) {
 document.addEventListener('click', (e) => {
   const g = e.target.closest('[data-go]');
   if (g && !e.target.closest('[data-k]')) { e.preventDefault(); return go(g.dataset.go); }
-  const side = $('#side');
-  if (side && side.classList.contains('open') && !e.target.closest('#side') && !e.target.closest('#menuBtn')) side.classList.remove('open');
 });
 
 // ================= đăng nhập =================
@@ -719,18 +750,19 @@ function loginForm(msg) {
   if (!s.admin) return loginForm(s.enabled ? '' : 'Máy chủ chưa đặt mật khẩu quản trị (biến môi trường ADMIN_PASSWORD).');
   $('#gate').remove();
   $('#app').hidden = false;
-  $('#brandName').textContent = $('#mBrand').textContent = meta.brand;
+  $('#brandName').textContent = meta.brand;
   $('#meName').textContent = s.byEmail ? s.email : 'Quản trị viên';
   $('#meAv').textContent = (s.byEmail ? s.email : 'Q')[0].toUpperCase();
   $('#tbtn').innerHTML = window.themeBtn ? themeBtn() : '';
   $('#alogout').onclick = async (e) => { e.preventDefault(); await api(s.byEmail ? '/api/auth/logout' : '/api/admin/logout', { method: 'POST' }); location.reload(); };
-  $('#menuBtn').onclick = () => $('#side').classList.add('open');
-  $$('.nv').forEach((b) => (b.onclick = () => go(b.dataset.p)));
+  phoneMq.addEventListener('change', () => { if (!stack.length) render(); }); // xoay máy / kéo cửa sổ qua mốc điện thoại
+  $$('.nv,#tabs button').forEach((b) => (b.onclick = () => go(b.dataset.p)));
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== A.page && VIEWS[h]) go(h); });
   await Promise.race([Push.keep().catch((e) => console.warn('push', e)), new Promise((ok) => setTimeout(ok, 1500))]);
   go(VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'home');
   // app để nền lâu rồi mở lại: tải lại số liệu (app không có nút tải lại trang), trừ lúc đang mở popup / bảng chi tiết
   let hid = 0;
   document.addEventListener('visibilitychange', () => { if (document.hidden) hid = Date.now(); else if (hid && Date.now() - hid > 30000 && !stack.length) refresh(); });
-  if (A.page !== 'home' && A.page !== 'orders') api('/api/admin/orders?status=review').then((d) => badge(d.total)).catch(() => {});
+  if (!isPhone() && A.page !== 'notices') api('/api/admin/notices').then((d) => setUnread(d.unread)).catch(() => {});
+  if (A.page !== 'home') api('/api/admin/orders?status=review').then((d) => badge(d.total)).catch(() => {});
 })();

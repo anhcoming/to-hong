@@ -52,7 +52,7 @@ const Push = (() => {
       let h;
       if (iOS && !standalone()) h = row('Thêm vào màn hình chính trước', 'Mở trang này bằng Safari → nút Chia sẻ → Thêm vào MH chính → mở app Quản trị từ biểu tượng đó, rồi vào lại đây để bật.');
       else if (!supported()) h = row('Máy này chưa hỗ trợ thông báo', iOS ? 'Cần iOS 16.4 trở lên.' : 'Bạn dùng Chrome, Edge hoặc Safari bản mới.');
-      else if (st.on) h = row('Máy này đang bật', 'Báo khi có đơn thanh toán, khách báo chưa kích hoạt, tiền về lệch.', '<button class="btn sm" data-p-test>Gửi thử</button><button class="btn sm plain" data-p-off>Tắt</button>');
+      else if (st.on) h = row('Máy này đang bật', 'Báo khi có đơn thanh toán, khách báo chưa kích hoạt, tiền về lệch.', '<button class="btn sm plain" data-p-test>Gửi thử</button><button class="sw on" role="switch" aria-checked="true" aria-label="Thông báo trên máy này" data-p-off></button>');
       else h = row('Máy này chưa bật', 'Báo khi có đơn thanh toán, khách báo chưa kích hoạt, tiền về lệch.', '<button class="btn sm" data-p-on>Bật thông báo</button>');
       if (others > 0) h += row(`${others} máy khác đang bật`, 'Mất máy hoặc đổi máy thì tắt hết rồi bật lại trên máy đang dùng.', '<button class="btn sm plain" data-p-all>Tắt mọi máy</button>');
       el.innerHTML = `<div class="bh"><h3>Thông báo</h3></div>${h}`;
@@ -66,7 +66,7 @@ const Push = (() => {
   }
 
   // app mở từ biểu tượng mà chưa bật: nhắc một dòng ở Tổng quan
-  const nudge = () => (supported() && standalone() && st && !st.on ? '<div class="note w">Máy này chưa bật thông báo đơn hàng<button class="lk" data-go="settings">Bật</button></div>' : '');
+  const nudge = () => (supported() && standalone() && st && !st.on ? '<div class="note w">Máy này chưa bật thông báo đơn hàng<button class="lk" data-go="pushset">Bật</button></div>' : '');
   const badge = (n) => { if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); };
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.go && typeof go === 'function') go(e.data.go); });
   return { panel, keep, nudge, badge };
