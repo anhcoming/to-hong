@@ -60,7 +60,11 @@ const Push = (() => {
       act('[data-p-on]', async () => { await on(); toast('Đã bật thông báo trên máy này'); });
       act('[data-p-off]', async () => { await off(); toast('Đã tắt thông báo trên máy này'); });
       act('[data-p-all]', async () => { await off(true); toast('Đã tắt thông báo trên mọi máy'); });
-      act('[data-p-test]', async () => { const s = await current(); try { await post('/test', { endpoint: s ? s.endpoint : '' }); } catch (e) { await load(); throw e; } toast('Đã gửi, thông báo hiện sau vài giây'); });
+      act('[data-p-test]', async () => {
+        let r; try { r = await post('/test'); } catch (e) { await load(); throw e; }
+        if (r.failed.length) await load();
+        toast(`Đã gửi 3 tin thử tới ${r.sent.join(', ')}${r.failed.length ? ` · chưa gửi được: ${r.failed.join(', ')}` : ''}`, r.failed.length > 0);
+      });
     };
     try { await load(); if (el.isConnected) draw(); } catch (e) { el.innerHTML = `<div class="bh"><h3>Thông báo</h3></div>${row('Chưa kiểm tra được', esc(e.message))}`; }
   }

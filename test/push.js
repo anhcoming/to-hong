@@ -81,8 +81,8 @@ const bank = (amount, content) => call('sepay', 'POST', '/api/pay/sepay', { id: 
 
   // gửi thử + chữ ký
   assert.equal((await call('a', 'POST', '/api/admin/push/test', { endpoint: me.sub.endpoint })).status, 200);
-  let m = sent.pop();
-  assert.equal(JSON.parse(open(m.body, me)).title, 'Gửi thử thành công');
+  assert.equal(sent.length, 3, 'ba mẫu'); assert.ok(sent.every((x) => /^Thử · /.test(JSON.parse(open(x.body, me)).title)));
+  let m = sent.pop(); sent.length = 0;
   assert.equal(m.headers.TTL, '86400'); assert.equal(m.headers['Content-Encoding'], 'aes128gcm');
   const [, jwt, k] = /^vapid t=(\S+), k=(\S+)$/.exec(m.headers.Authorization);
   assert.equal(k, key);
@@ -142,9 +142,13 @@ const bank = (amount, content) => call('sepay', 'POST', '/api/pay/sepay', { id: 
   // tắt từng máy / tắt hết
   const d2 = device('https://fcm.googleapis.com/fcm/send/xyz');
   await call('a', 'POST', '/api/admin/push/on', { sub: me.sub }); await call('a', 'POST', '/api/admin/push/on', { sub: d2.sub });
+  // gửi thử tới mọi máy, dù bấm ở máy nào
+  sent.length = 0; r = await call('a', 'POST', '/api/admin/push/test', {}); assert.equal(r.status, 200); assert.equal(r.json.sent.length, 2); assert.equal(sent.length, 6);
+  assert.match(JSON.parse(open(sent.find((x) => /apple/.test(x.url)).body, me)).title, /^Thử/); assert.match(JSON.parse(open(sent.find((x) => /fcm/.test(x.url)).body, d2)).title, /^Thử/); sent.length = 0;
   r = await call('a', 'POST', '/api/admin/push/off', { endpoint: me.sub.endpoint }); assert.equal(r.json.count, 1);
   r = await call('a', 'POST', '/api/admin/push/off', { all: true }); assert.equal(r.json.count, 0);
   assert.equal(r.json.key, key, 'khoá giữ nguyên');
+  assert.equal((await call('a', 'POST', '/api/admin/push/test', {})).status, 404, 'chưa máy nào bật');
   // bản sao lưu không kèm khoá
   r = await call('a', 'GET', '/api/admin/export'); assert.equal(r.status, 200); assert.equal(r.json.data.push, undefined);
 

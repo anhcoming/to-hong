@@ -1278,12 +1278,25 @@ route('POST', '/api/admin/push/off', async (req, res, ctx) => {
 route('POST', '/api/admin/push/test', async (req, res, ctx) => {
   needAdmin(ctx);
   rateLimit('push-test', 20, 36e5);
-  const b = await readJson(req), s = push.subs().find((x) => x.endpoint === b.endpoint);
-  if (!s) throw httpError(404, 'Máy này chưa bật thông báo');
-  const st = await push.sendOne(s, push.keys(), { title: 'Gửi thử thành công', body: 'Có đơn mới là máy này sẽ báo như thế này.', tag: 'thu', url: '/admin#orders', badge: db.orders.filter(adminLib.needsReview).length }, PUSH_SUBJECT);
-  if (st === 404 || st === 410) { push.remove([s.endpoint]); return json(res, 410, { error: 'Máy này đã hết hạn nhận thông báo, bạn bật lại nhé' }); }
-  if (st < 200 || st > 299) throw httpError(502, `Chưa gửi được (mã ${st || 'mạng'}), bạn thử lại sau ít phút`);
-  json(res, 200, { ok: true });
+  const list = push.subs().slice(), k = push.keys();
+  if (!list.length) throw httpError(404, 'Chưa có máy nào bật thông báo');
+  const badge = db.orders.filter(adminLib.needsReview).length;
+  // ba mẫu giống ba loại tin thật; tiêu đề ghi "Thử" để không nhầm với đơn thật
+  const msgs = [
+    [`Thử · Đơn mới · ${money(config.price)}`, 'Thiệp cưới online · Minh Quân & Thu Hà'],
+    ['Thử · Khách báo chưa thấy kích hoạt', 'Màn hình LED · Hoàng Nam & Mai Anh'],
+    [`Thử · Tiền về không có mã đơn · ${money(config.price)}`, 'Nội dung: chuyen tien thiep cuoi'],
+  ].map(([title, body], i) => ({ title, body, tag: `thu-${i}`, url: '/admin#notices', badge }));
+  // gửi mọi máy đang bật: bấm trên máy tính thì điện thoại cũng phải báo
+  const out = await Promise.all(list.map(async (s) => {
+    const r = await Promise.all(msgs.map((m) => push.sendOne(s, k, m, PUSH_SUBJECT)));
+    return { s, st: r.find((x) => x < 200 || x > 299) ?? r[0] };
+  }));
+  const dead = out.filter((x) => x.st === 404 || x.st === 410), names = (l) => l.map((x) => x.s.name || 'máy không tên');
+  if (dead.length) push.remove(dead.map((x) => x.s.endpoint));
+  const ok = out.filter((x) => x.st >= 200 && x.st < 300), bad = out.filter((x) => !ok.includes(x));
+  if (!ok.length) return json(res, dead.length === out.length ? 410 : 502, { error: dead.length === out.length ? 'Máy đã hết hạn nhận thông báo, bạn bật lại nhé' : `Chưa gửi được (mã ${bad[0].st || 'mạng'}), bạn thử lại sau ít phút` });
+  json(res, 200, { ok: true, sent: names(ok), failed: names(bad) });
 });
 // Gửi các thông báo của request này rồi bỏ máy không còn nhận. Không bao giờ ném lỗi: thông báo hỏng không được làm hỏng đơn.
 async function sendPush(res) {
