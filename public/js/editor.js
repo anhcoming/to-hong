@@ -939,9 +939,9 @@ async function publish(force) {
     const row = (it, attr) => `<div class="srow2"><i class="sx miss">!</i><button type="button" class="sname" ${attr}><b>${esc(it.n)}</b><small>${esc(it.miss)}</small></button></div>`;
     return openModal(`<h2 style="margin-top:0">Thiệp còn ${miss.length + smp.length} chỗ cần xem lại</h2>
       <p class="muted" style="margin:-4px 0 12px;font-size:14px">Không bắt buộc — bạn vẫn phát hành được, rồi sửa tiếp bất cứ lúc nào.</p>
-      ${smp.length ? `<p style="margin:0 0 6px;font-size:13px;font-weight:600">Đang hiện ảnh / chữ mẫu — khách sẽ không thấy những chỗ này:</p>${smp.map((it, i) => row(it, `data-smp="${i}"`)).join('')}` : ''}
+      ${smp.length ? `<p style="margin:0 0 6px;font-size:13px;font-weight:600">Đang hiện ảnh / chữ mẫu — khách sẽ không thấy những chỗ này:</p><div class="slist">${smp.map((it, i) => row(it, `data-smp="${i}"`)).join('')}</div>` : ''}
       ${smp.length && miss.length ? '<p style="margin:12px 0 6px;font-size:13px;font-weight:600">Mục chưa xong:</p>' : ''}
-      ${miss.map((it) => row(it, `data-fix="${it.k}"`)).join('')}
+      ${miss.length ? `<div class="slist">${miss.map((it) => row(it, `data-fix="${it.k}"`)).join('')}</div>` : ''}
       <button class="btn block" id="pubGo" style="margin-top:14px">Vẫn phát hành</button>
       <button class="btn block plain" id="pubFix" style="margin-top:8px">Bổ sung trước</button>`, (box, close) => {
       $('#pubGo', box).onclick = () => { close(); publish(true); };
