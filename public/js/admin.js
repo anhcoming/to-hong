@@ -178,7 +178,7 @@ async function home() {
     else { A.f.discounts = { q: id, seg: '' }; go('discounts'); }
   };
 }
-function badge(n) { const b = $('#pendBadge'); b.hidden = !n; b.textContent = n; }
+function badge(n) { const b = $('#pendBadge'); b.hidden = !n; b.textContent = n; Push.badge(n); }
 
 // ================= đơn hàng =================
 const SP = { paid: ['ok', 'Đã nhận đủ'], underpaid: ['warn', 'Nhận thiếu'], 'already-paid': ['red', 'Nhận thêm'] };
@@ -583,6 +583,7 @@ async function settings() {
   const { settings: s } = await api('/api/admin/settings');
   $('#view').innerHTML = `${page('Cài đặt', 'Mỗi nhóm bấm Sửa để đổi — áp dụng ngay, không cần khởi động lại.')}
     <div class="set">
+      <div class="box" id="pushBox"><div class="bh"><h3>Thông báo</h3></div><div class="srow"><small>Đang kiểm tra máy này…</small></div></div>
       <div class="box"><div class="bh"><h3>Giá bán</h3><small class="s">Đặt trong config.json · đổi giá cần sửa mã nguồn</small></div>
         <div class="srow"><div><b>Thiệp cưới</b></div><span class="v">${money(s.price)}</span></div>
         <div class="srow"><div><b>Màn hình LED</b></div><span class="v">${money(s.ledPrice)}</span></div>
@@ -599,6 +600,7 @@ async function settings() {
         <div class="srow"><div><b>Bản sao lưu</b><small>Toàn bộ thiệp, đơn hàng, tài khoản, sổ tay và số liệu truy cập, dạng .json</small></div><a class="btn sm plain" href="/api/admin/export" download>Tải về</a></div>
         <div class="srow"><div><b>Đặt lại toàn bộ dữ liệu</b><small>Web như mới, chưa ai vào. Giữ cài đặt, mã giảm giá, nhật ký</small></div><button class="btn sm plain" id="sreset" style="color:var(--danger)">Đặt lại…</button></div></div>
     </div>`;
+  Push.panel($('#pushBox'));
   $('#sreset').onclick = async () => {
     const r = await api('/api/admin/reset').catch(err); if (!r) return;
     const list = r.counts.filter((c) => c.n).map((c) => `${num(c.n)} ${c.name}`).join(', ') || 'chưa có dữ liệu nào';
@@ -660,7 +662,7 @@ async function loi() {
 const VIEWS = { home, orders, discounts, users, cards, traffic, settings, audit, loi };
 async function render() {
   closeMenu();
-  try { await VIEWS[A.page](); } catch (e) {
+  try { await VIEWS[A.page](); if (A.page === 'home' && Push.nudge()) $('#view').insertAdjacentHTML('afterbegin', Push.nudge()); } catch (e) {
     if (e.status === 403) return location.reload(); // phiên quản trị hết hạn → về màn đăng nhập
     $('#view').innerHTML = `<p class="empty">${esc(e.message)} · <a href="#" onclick="render();return false">Thử lại</a></p>`;
   }
@@ -725,6 +727,10 @@ function loginForm(msg) {
   $('#menuBtn').onclick = () => $('#side').classList.add('open');
   $$('.nv').forEach((b) => (b.onclick = () => go(b.dataset.p)));
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== A.page && VIEWS[h]) go(h); });
+  await Promise.race([Push.keep().catch((e) => console.warn('push', e)), new Promise((ok) => setTimeout(ok, 1500))]);
   go(VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'home');
+  // app để nền lâu rồi mở lại: tải lại số liệu (app không có nút tải lại trang), trừ lúc đang mở popup / bảng chi tiết
+  let hid = 0;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hid = Date.now(); else if (hid && Date.now() - hid > 30000 && !stack.length) refresh(); });
   if (A.page !== 'home' && A.page !== 'orders') api('/api/admin/orders?status=review').then((d) => badge(d.total)).catch(() => {});
 })();

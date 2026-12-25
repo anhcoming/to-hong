@@ -92,8 +92,19 @@ const stored = () => JSON.parse(kv.get('cuoinha:db').val);
   // 3. thanh toán: kho từ chối ghi → KHÔNG được báo thành công, và giao dịch gửi lại sau đó vẫn được ghi nhận
   const o = (await call('u', 'POST', `/api/cards/${c.id}/order`, { product: 'card' })).json.order;
   const pay = () => call('sepay', 'POST', '/api/pay/sepay', { id: 501, transferType: 'in', transferAmount: o.amount, content: `CK ${o.code}` }, { authorization: 'Apikey k' });
+  // app Quản trị bật thông báo trên 2 máy (một máy đã gỡ app): chỉ báo khi đơn đã ghi xong vào kho
+  await call('a', 'POST', '/api/admin/login', { password: 'quantri-thu-123' });
+  const p256dh = require('crypto').createECDH('prime256v1').generateKeys('base64url'), auth = Buffer.alloc(16, 1).toString('base64url');
+  for (const n of ['con', 'mat']) assert.equal((await call('a', 'POST', '/api/admin/push/on', { sub: { endpoint: `https://web.push.apple.com/${n}`, keys: { p256dh, auth } } })).status, 200);
+  const pushed = [], realFetch = globalThis.fetch;
+  globalThis.fetch = async (u, op) => {
+    if (!/push\.apple\.com/.test(String(u))) return realFetch(u, op);
+    pushed.push([String(u).split('/').pop(), stored().orders.find((x) => x.code === o.code).status, !!kv.get('cuoinha:lock')]);
+    return new Response('', { status: /mat$/.test(u) ? 410 : 201 });
+  };
   fake.failCas = true;
   r = await pay();
+  assert.equal(pushed.length, 0, 'chưa lưu được đơn thì không báo');
   assert.equal(r.status, 503, 'ghi thất bại phải trả 503 để SePay gửi lại: ' + r.text);
   assert.ok(!(r.json && r.json.success), 'không được báo success khi chưa lưu');
   assert.notEqual(stored().orders.find((x) => x.code === o.code).status, 'paid');
@@ -107,6 +118,10 @@ const stored = () => JSON.parse(kv.get('cuoinha:db').val);
   assert.equal(r.json.result, 'paid', 'SePay gửi lại thì đơn được ghi nhận');
   assert.equal(stored().orders.find((x) => x.code === o.code).status, 'paid');
   assert.equal(stored().cards.find((x) => x.id === c.id).paid, true);
+  assert.deepEqual(pushed.sort(), [['con', 'paid', false], ['mat', 'paid', false]], 'báo sau khi đơn đã nằm trong kho và đã nhả khoá');
+  assert.deepEqual(stored().push.subs.map((x) => x.endpoint), ['https://web.push.apple.com/con'], 'máy đã gỡ app được bỏ khỏi kho');
+  assert.ok(!kv.get('cuoinha:lock'));
+  globalThis.fetch = realFetch;
 
   // 4. quản trị xác nhận lại đơn đã thanh toán → từ chối (không cộng lượt Trọn bộ lần hai)
   r = await call('a', 'POST', '/api/admin/login', { password: 'quantri-thu-123' });

@@ -27,6 +27,7 @@ const Wd = require('./lib/wedding');
 const Gs = require('./lib/guests');
 const stats = require('./lib/stats');
 const discounts = require('./lib/discounts');
+const push = require('./lib/push');
 
 store.onLoad(() => { Wd.migrate(); db.cards.forEach((c) => fixNames(c, false)); }); // fixNames: mở lại tên lỡ bị khoá trống (kích hoạt lúc chưa nhập tên) // dữ liệu từ trước khi có sổ tay cưới → gắn vào đám cưới
 
@@ -1020,9 +1021,9 @@ route('POST', '/api/cards/:id/order', async (req, res, ctx) => {
   // đơn chờ cũ còn ưu đãi khách mới (đã bỏ 21/12): về giá thường, trừ khi đã có mã giảm giá hoặc đã nhận tiền thiếu
   if (order.firstOff) { if (!order.coupon && !receivedFor(order)) order.amount = P.price(card, order); delete order.firstOff; }
   // mã giảm hết 100% → không cần chuyển khoản: khách thấy giá 0đ, bấm "Xác nhận kích hoạt" (b.confirm) mới kích hoạt
-  if (order.amount <= 0 && d && b.confirm === true) markPaid(order, 'coupon');
+  if (order.amount <= 0 && d && b.confirm === true) { markPaid(order, 'coupon'); notifyOrder(res, 'paid', order); }
   // đã chuyển thiếu trước đó mà giá đơn nay hạ (đổi giá, áp mã) xuống còn ≤ số đã nhận → đủ tiền, kích hoạt luôn
-  else if (order.status === 'pending' && receivedFor(order) > 0 && receivedFor(order) >= order.amount) markPaid(order, 'sepay');
+  else if (order.status === 'pending' && receivedFor(order) > 0 && receivedFor(order) >= order.amount) { markPaid(order, 'sepay'); notifyOrder(res, 'paid', order); }
   save();
   json(res, 200, { order: orderView(order) });
 });
@@ -1073,7 +1074,12 @@ route('POST', '/api/orders/:code/claim', async (req, res, ctx) => {
   const o = db.orders.find((x) => x.code === ctx.params.code);
   if (!o) throw httpError(404, 'Không tìm thấy đơn');
   ownedCard(ctx, o.cardId, { guest: true });
-  if (o.status === 'pending') { o.claimedAt = Date.now(); save(); }
+  if (o.status === 'pending') {
+    const last = o.claimPushAt || 0;
+    o.claimedAt = Date.now();
+    if (o.claimedAt - last > 30 * 6e4) { o.claimPushAt = o.claimedAt; notifyOrder(res, 'claim', o); } // khách bấm nhiều lần: 30 phút báo một lần
+    save();
+  }
   json(res, 200, { order: orderView(o) });
 });
 
@@ -1132,6 +1138,22 @@ store.onLoad(() => { if (closeCovered()) save(); });
 // Thiếu tiền / đơn đã trả rồi / không thấy mã → ghi chú để quản trị viên xử lý tay. Luôn trả success
 // cho SePay (trừ sai khoá) để SePay không gửi lại mãi.
 const money = (n) => n.toLocaleString('vi-VN') + 'đ';
+// Báo cho chủ web qua app Quản trị (lib/push.js). Không ghi số điện thoại / email của khách; dãy số dài trong nội dung
+// chuyển khoản (số thẻ, số điện thoại) cũng che đi vì thông báo hiện trên màn hình khoá.
+const NOTICE = {
+  paid: ['Đơn mới', (o) => money(o.amount)], claim: ['Khách báo chưa thấy kích hoạt', (o) => money(o.amount)],
+  underpaid: ['Khách chuyển thiếu', (o, a) => money(a)], 'already-paid': ['Khách trả hai lần', (o, a) => money(a)],
+  cancelled: ['Tiền về đơn đã huỷ', (o, a) => money(a)], unmatched: ['Tiền về không có mã đơn', (o, a) => money(a)],
+};
+function notifyOrder(res, kind, o, amount, content) {
+  const [title, sum] = NOTICE[kind];
+  let body = `Nội dung: ${str(content || '(trống)', 140).replace(/\d{8,}/g, '…')}`;
+  if (o) {
+    const v = orderView(o);
+    body = [`${v.productName}${v.card && v.card.names ? ` · ${v.card.names}` : ''}`, kind === 'paid' && !o.amount ? `mã ${o.coupon} giảm 100%` : '', o.bankNote || '', o.code].filter(Boolean).join(' · ');
+  }
+  push.queue(res, { title: `${title} · ${sum(o, amount)}`, body, tag: `${kind}-${o ? o.code : Date.now()}`, url: '/admin#orders', badge: db.orders.filter(adminLib.needsReview).length });
+}
 route('POST', '/api/pay/sepay', async (req, res, ctx) => {
   const key = process.env.SEPAY_API_KEY || '';
   if (!key) throw httpError(503, 'Chưa cấu hình SEPAY_API_KEY');
@@ -1177,6 +1199,7 @@ route('POST', '/api/pay/sepay', async (req, res, ctx) => {
     }
   }
   db.bankTxns.push({ id: txnId, amount, content: str(t.content || '', 300), at: Date.now(), order: o ? o.code : null, result });
+  notifyOrder(res, result, o, amount, t.content);
   if (db.bankTxns.length > 2000) {
     const open = new Set(db.orders.filter((x) => x.status === 'pending').map((x) => x.code));
     const keep = (x) => x.result === 'underpaid' && open.has(x.order); // lần chuyển thiếu của đơn còn chờ: cần để cộng lần chuyển bù
@@ -1230,6 +1253,48 @@ route('POST', '/api/admin/orders/:id/confirm', async (req, res, ctx) => {
   adminLib.audit(ctx, 'Xác nhận đơn', o.code, `${o.amount}đ`);
   json(res, 200, { ok: true });
 });
+// ---- app Quản trị: bật / tắt / gửi thử thông báo (lib/push.js, public/js/admin-push.js) ----
+const PUSH_SUBJECT = /^https:/.test(BASE_URL) ? BASE_URL : 'https://cuoinha.com'; // Apple chỉ nhận địa chỉ https thật
+const pushState = (endpoint) => ({ key: push.keys().pub, count: push.subs().length, on: !!endpoint && push.subs().some((x) => x.endpoint === endpoint) });
+route('POST', '/api/admin/push', async (req, res, ctx) => {
+  needAdmin(ctx);
+  const b = await readJson(req);
+  json(res, 200, pushState(b.endpoint));
+});
+route('POST', '/api/admin/push/on', async (req, res, ctx) => {
+  needAdmin(ctx);
+  const b = await readJson(req), fresh = !pushState((b.sub || {}).endpoint).on;
+  if (!push.add(b.sub, b.name)) throw httpError(400, 'Trình duyệt này chưa hỗ trợ thông báo');
+  if (fresh) adminLib.audit(ctx, 'Bật thông báo', str(b.name || '', 40));
+  json(res, 200, pushState(b.sub.endpoint));
+});
+route('POST', '/api/admin/push/off', async (req, res, ctx) => {
+  needAdmin(ctx);
+  const b = await readJson(req);
+  if (b.all === true) push.removeAll(); else push.remove([String(b.endpoint || '')]);
+  adminLib.audit(ctx, b.all === true ? 'Tắt thông báo mọi máy' : 'Tắt thông báo');
+  json(res, 200, pushState());
+});
+route('POST', '/api/admin/push/test', async (req, res, ctx) => {
+  needAdmin(ctx);
+  rateLimit('push-test', 20, 36e5);
+  const b = await readJson(req), s = push.subs().find((x) => x.endpoint === b.endpoint);
+  if (!s) throw httpError(404, 'Máy này chưa bật thông báo');
+  const st = await push.sendOne(s, push.keys(), { title: 'Gửi thử thành công', body: 'Có đơn mới là máy này sẽ báo như thế này.', tag: 'thu', url: '/admin#orders', badge: db.orders.filter(adminLib.needsReview).length }, PUSH_SUBJECT);
+  if (st === 404 || st === 410) { push.remove([s.endpoint]); return json(res, 410, { error: 'Máy này đã hết hạn nhận thông báo, bạn bật lại nhé' }); }
+  if (st < 200 || st > 299) throw httpError(502, `Chưa gửi được (mã ${st || 'mạng'}), bạn thử lại sau ít phút`);
+  json(res, 200, { ok: true });
+});
+// Gửi các thông báo của request này rồi bỏ máy không còn nhận. Không bao giờ ném lỗi: thông báo hỏng không được làm hỏng đơn.
+async function sendPush(res) {
+  if (!res._push) return;
+  try {
+    const dead = await push.flush(res, PUSH_SUBJECT);
+    if (!dead.length) return;
+    const done = store.remote ? await store.begin('POST', '/push') : null;
+    try { push.remove(dead); } finally { if (done) await done(); }
+  } catch (e) { console.error('[push]', e); }
+}
 adminLib.routes({ route, needAdmin, PRODUCTS, orderView, cardSummary, BASE_URL });
 
 // Thiệp bị quản trị viên gỡ: khách mở link thấy thông báo (chủ thiệp vẫn xem trước được)
@@ -1872,7 +1937,8 @@ const server = http.createServer(async (req, res) => {
     res.end = (...a) => {
       if (ending) return res;
       ending = true;
-      finish().then(() => { flushHead(); end(...a); }, (e) => {
+      // thông báo gửi sau khi đã ghi xong, trước khi trả lời (Vercel dừng hàm ngay khi trả lời xong)
+      finish().then(() => sendPush(res)).then(() => { flushHead(); end(...a); }, (e) => {
         console.error('Lỗi ghi dữ liệu:', e);
         if (res.headersSent) return end(...a); // đã gửi dở nội dung → không đổi được nữa
         writeHead(503, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -1893,7 +1959,9 @@ const server = http.createServer(async (req, res) => {
         params,
         tm,
       };
-      return await matched.handler(req, res, ctx);
+      await matched.handler(req, res, ctx);
+      if (!store.remote) sendPush(res);
+      return;
     }
     if (pathname.startsWith('/api/')) { console.warn('API 404:', req.method, req.url); throw httpError(404, 'Không có API này'); }
     if (req.method !== 'GET' && req.method !== 'HEAD') throw httpError(405, 'Không hỗ trợ');
