@@ -95,34 +95,42 @@ const bank = (amount, content) => call('sepay', 'POST', '/api/pay/sepay', { id: 
   const o = await order(['An', 'Bình']); await wait(); assert.equal(sent.length, 0, 'mới tạo đơn thì không báo');
   // khách báo chưa thấy kích hoạt: báo một lần, bấm lại ngay không báo nữa
   await call('u', 'POST', `/api/orders/${o.code}/claim`, {}); m = await last();
-  assert.match(m.title, /Khách báo chưa thấy kích hoạt/); assert.match(m.body, /An & Bình/); assert.equal(m.badge, 2, 'số trên icon = thông báo chưa đọc');
+  assert.match(m.title, /Khách báo chưa thấy kích hoạt/); assert.match(m.body, /An & Bình/); assert.equal(m.badge, 1, 'số trên icon = thông báo chưa đọc');
   await call('u', 'POST', `/api/orders/${o.code}/claim`, {}); await wait(); assert.equal(sent.length, 0);
   // chuyển thiếu → chuyển nốt → trả thừa lần hai
   await bank(9000, o.code); m = await last(); assert.match(m.title, /Khách chuyển thiếu · 9\.000đ/);
   await bank(o.amount - 9000, o.code); m = await last();
-  assert.equal(m.title, `Đơn mới · ${o.amount.toLocaleString('vi-VN')}đ`); assert.match(m.body, new RegExp(`An & Bình.*${o.code}`)); assert.equal(m.url, '/admin#notices'); assert.equal(m.badge, 4);
+  assert.equal(m.title, `Đơn mới · ${o.amount.toLocaleString('vi-VN')}đ`); assert.match(m.body, new RegExp(`An & Bình.*${o.code}`)); assert.equal(m.url, '/admin#notices'); assert.equal(m.badge, 3);
   assert.ok(!JSON.stringify(m).includes('khach@test.vn'), 'không lộ email khách');
   await bank(o.amount, o.code); m = await last(); assert.match(m.title, /Khách trả hai lần/);
   // ngân hàng gửi lại cùng giao dịch: không báo lần hai
   txn--; r = await bank(o.amount, o.code); assert.equal(r.json.duplicate, true); await wait(); assert.equal(sent.length, 0);
-  // không có mã đơn: kèm nội dung nhưng che dãy số dài
-  await bank(122000, 'NHAN TU 9704229286494526 TRACE 605139 ND chuc mung 0912345678'); m = await last();
-  assert.match(m.title, /không có mã đơn · 122\.000đ/); assert.ok(!/9704229286494526|0912345678/.test(m.body)); assert.match(m.body, /chuc mung/);
+  // tiền riêng của chủ web vào cùng tài khoản: không báo, không hiện ở trang Thông báo
+  for (const n of [122000, 500000]) assert.equal((await bank(n, 'PHAM THI NGA chuyen tien')).json.result, 'unmatched');
+  await wait(); assert.equal(sent.length, 0, 'tiền riêng không báo');
+  // khách quên ghi mã nhưng đúng giá bán: có báo, kèm nội dung nhưng che dãy số dài
+  const price = require('../config.json').price;
+  await bank(price, 'NHAN TU 9704229286494526 TRACE 605139 ND chuc mung 0912345678'); m = await last();
+  assert.equal(m.title, `Tiền về không có mã đơn · ${price.toLocaleString('vi-VN')}đ`); assert.ok(!/9704229286494526|0912345678/.test(m.body)); assert.match(m.body, /chuc mung/);
 
   // trang Thông báo: đủ từng lần tiền về + khách báo, mới nhất trước; đọc một tin / đọc hết
   assert.ok([401, 403].includes((await call('la', 'GET', '/api/admin/notices')).status)); assert.ok([401, 403].includes((await call('la', 'POST', '/api/admin/notices/read', { all: true })).status));
   r = (await call('a', 'GET', '/api/admin/notices')).json;
-  assert.deepEqual(r.notices.map((n) => n.kind).sort(), ['already-paid', 'claim', 'paid', 'underpaid', 'unmatched', 'unmatched']);
-  assert.ok(r.notices.every((n, i, a) => !i || a[i - 1].at >= n.at)); assert.equal(r.unread, 6);
+  assert.deepEqual(r.notices.map((n) => n.kind).sort(), ['already-paid', 'claim', 'paid', 'underpaid', 'unmatched']);
+  assert.ok(r.notices.every((n, i, a) => !i || a[i - 1].at >= n.at)); assert.equal(r.unread, 5);
   const paidN = r.notices.find((n) => n.kind === 'paid'); assert.equal(paidN.names, 'An & Bình'); assert.equal(paidN.code, o.code); assert.equal(paidN.amount, o.amount - 9000);
   assert.ok(!JSON.stringify(r).includes('khach@test.vn'));
-  assert.equal((await call('a', 'POST', '/api/admin/notices/read', { id: paidN.id })).json.unread, 5);
-  assert.equal((await call('a', 'POST', '/api/admin/notices/read', { id: paidN.id })).json.unread, 5); assert.equal((await call('a', 'POST', '/api/admin/notices/read', { id: 'la' })).json.unread, 5);
+  assert.equal((await call('a', 'POST', '/api/admin/notices/read', { id: paidN.id })).json.unread, 4);
+  assert.equal((await call('a', 'POST', '/api/admin/notices/read', { id: paidN.id })).json.unread, 4); assert.equal((await call('a', 'POST', '/api/admin/notices/read', { id: 'la' })).json.unread, 4);
   assert.equal((await call('a', 'POST', '/api/admin/notices/read', { all: true })).json.unread, 0);
-  await wait(); await bank(3000, 'moi'); await last(); assert.equal((await call('a', 'GET', '/api/admin/notices')).json.unread, 1, 'tin mới sau khi đọc hết');
+  await wait(); await bank(price, 'moi'); await last(); assert.equal((await call('a', 'GET', '/api/admin/notices')).json.unread, 1, 'tin mới sau khi đọc hết');
   // đơn theo thời gian + giới hạn số dòng
   const o2 = await order(['Cường', 'Dung']); r = (await call('a', 'GET', '/api/admin/orders?by=time&limit=1')).json;
   assert.equal(r.orders.length, 1); assert.equal(r.orders[0].code, o2.code); assert.equal(r.total, 2);
+  // đơn đang chờ có giá riêng (đã giảm giá): tiền về đúng số đó mà quên mã cũng báo
+  const w = db.orders.find((x) => x.code === o2.code), full = w.amount; w.amount = 62100;
+  await bank(62100, 'quen ma'); m = await last(); assert.match(m.title, /không có mã đơn · 62\.100đ/);
+  w.amount = full;
 
   // đơn đã trả mà nhận thừa: nằm ở "Cần xem" tới khi bấm "Đã xử lý"; tiền lệch lần nữa thì hiện lại
   const review = async () => (await call('a', 'GET', '/api/admin/orders?status=review')).json;
@@ -133,9 +141,9 @@ const bank = (amount, content) => call('sepay', 'POST', '/api/pay/sepay', { id: 
   assert.equal((await call('a', 'POST', `/api/admin/orders/${db.orders.find((x) => x.code === o2.code).id}/reviewed`, {})).status, 400);
 
   // dịch vụ hỏng: đơn vẫn xong; máy đã gỡ app (410) thì tự bỏ
-  status = 500; assert.equal((await bank(2000, 'x')).json.success, true); await wait(); sent.length = 0;
+  status = 500; assert.equal((await bank(price, 'x')).json.success, true); await wait(); sent.length = 0;
   assert.equal(db.push.subs.length, 1, 'lỗi tạm thời không bỏ máy');
-  status = 410; await bank(2000, 'x'); await wait(); sent.length = 0;
+  status = 410; await bank(price, 'x'); await wait(); sent.length = 0;
   assert.equal(db.push.subs.length, 0, 'máy đã gỡ app được bỏ');
   status = 201;
 

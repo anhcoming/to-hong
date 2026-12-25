@@ -1093,6 +1093,9 @@ function dueNow(o) {
   if (o.firstOff) due += o.firstOff;
   return due;
 }
+// Tài khoản nhận tiền còn nhận cả tiền riêng của chủ web. Tiền không có mã đơn chỉ coi là của web khi đúng bằng giá bán
+// hoặc đúng số tiền một đơn đang chờ (khách quên ghi mã); còn lại không báo, không hiện ở trang Thông báo.
+const looksLikeOurs = (amount) => PART_KEYS.some((k) => partPrice(k) === amount) || db.orders.some((o) => o.status === 'pending' && dueNow(o) === amount);
 function markPaid(o, via) {
   o.status = 'paid';
   o.paidAt = Date.now();
@@ -1198,8 +1201,9 @@ route('POST', '/api/pay/sepay', async (req, res, ctx) => {
       markPaid(o, 'sepay');
     }
   }
-  db.bankTxns.push({ id: txnId, amount, content: str(t.content || '', 300), at: Date.now(), order: o ? o.code : null, result });
-  notifyOrder(res, result, o, amount, t.content);
+  const ours = !!o || looksLikeOurs(amount);
+  db.bankTxns.push({ id: txnId, amount, content: str(t.content || '', 300), at: Date.now(), order: o ? o.code : null, result, ...(!o && ours ? { ours: true } : {}) });
+  if (ours) notifyOrder(res, result, o, amount, t.content);
   if (db.bankTxns.length > 2000) {
     const open = new Set(db.orders.filter((x) => x.status === 'pending').map((x) => x.code));
     const keep = (x) => x.result === 'underpaid' && open.has(x.order); // lần chuyển thiếu của đơn còn chờ: cần để cộng lần chuyển bù
