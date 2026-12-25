@@ -183,7 +183,7 @@ async function home() {
     else { A.f.discounts = { q: id, seg: '' }; go('discounts'); }
   };
 }
-function badge(n) { const b = $('#pendBadge'); b.hidden = !n; b.textContent = n; const t = $('#tabBadge'); t.hidden = !n; t.textContent = n; Push.badge(n); }
+function badge(n) { const b = $('#pendBadge'); b.hidden = !n; b.textContent = n; const t = $('#tabBadge'); t.hidden = !n; t.textContent = n; }
 
 // ================= đơn hàng =================
 const SP = { paid: ['ok', 'Đã nhận đủ'], underpaid: ['warn', 'Nhận thiếu'], 'already-paid': ['red', 'Nhận thêm'] };
@@ -701,7 +701,8 @@ async function render() {
   }
 }
 // tải lại danh sách đang xem (sau khi sửa trong popup / bảng chi tiết)
-function refresh() { (A.reload && A.page !== 'home' && A.page !== 'traffic' && A.page !== 'settings' ? A.reload() : render()).catch(err); api('/api/admin/orders?status=review').then((d) => badge(d.total)).catch(() => {}); }
+const syncUnread = () => api('/api/admin/notices').then((d) => setUnread(d.unread)).catch(() => {});
+function refresh() { if (A.page !== 'notices') syncUnread(); (A.reload && A.page !== 'home' && A.page !== 'traffic' && A.page !== 'settings' ? A.reload() : render()).catch(err); api('/api/admin/orders?status=review').then((d) => badge(d.total)).catch(() => {}); }
 function go(p) {
   if (!VIEWS[p]) p = 'home';
   A.page = p; A.reload = null;
@@ -762,7 +763,7 @@ function loginForm(msg) {
   go(VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'home');
   // app để nền lâu rồi mở lại: tải lại số liệu (app không có nút tải lại trang), trừ lúc đang mở popup / bảng chi tiết
   let hid = 0;
-  document.addEventListener('visibilitychange', () => { if (document.hidden) hid = Date.now(); else if (hid && Date.now() - hid > 30000 && !stack.length) refresh(); });
-  if (!isPhone() && A.page !== 'notices') api('/api/admin/notices').then((d) => setUnread(d.unread)).catch(() => {});
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hid = Date.now(); else if (hid && Date.now() - hid > 30000 && !stack.length) refresh(); else syncUnread(); });
+  if (A.page !== 'notices') syncUnread();
   if (A.page !== 'home') api('/api/admin/orders?status=review').then((d) => badge(d.total)).catch(() => {});
 })();

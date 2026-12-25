@@ -95,12 +95,12 @@ const bank = (amount, content) => call('sepay', 'POST', '/api/pay/sepay', { id: 
   const o = await order(['An', 'Bình']); await wait(); assert.equal(sent.length, 0, 'mới tạo đơn thì không báo');
   // khách báo chưa thấy kích hoạt: báo một lần, bấm lại ngay không báo nữa
   await call('u', 'POST', `/api/orders/${o.code}/claim`, {}); m = await last();
-  assert.match(m.title, /Khách báo chưa thấy kích hoạt/); assert.match(m.body, /An & Bình/); assert.equal(m.badge, 1, 'số đỏ = đơn cần xem');
+  assert.match(m.title, /Khách báo chưa thấy kích hoạt/); assert.match(m.body, /An & Bình/); assert.equal(m.badge, 2, 'số trên icon = thông báo chưa đọc');
   await call('u', 'POST', `/api/orders/${o.code}/claim`, {}); await wait(); assert.equal(sent.length, 0);
   // chuyển thiếu → chuyển nốt → trả thừa lần hai
   await bank(9000, o.code); m = await last(); assert.match(m.title, /Khách chuyển thiếu · 9\.000đ/);
   await bank(o.amount - 9000, o.code); m = await last();
-  assert.equal(m.title, `Đơn mới · ${o.amount.toLocaleString('vi-VN')}đ`); assert.match(m.body, new RegExp(`An & Bình.*${o.code}`)); assert.equal(m.url, '/admin#notices'); assert.equal(m.badge, 0);
+  assert.equal(m.title, `Đơn mới · ${o.amount.toLocaleString('vi-VN')}đ`); assert.match(m.body, new RegExp(`An & Bình.*${o.code}`)); assert.equal(m.url, '/admin#notices'); assert.equal(m.badge, 4);
   assert.ok(!JSON.stringify(m).includes('khach@test.vn'), 'không lộ email khách');
   await bank(o.amount, o.code); m = await last(); assert.match(m.title, /Khách trả hai lần/);
   // ngân hàng gửi lại cùng giao dịch: không báo lần hai

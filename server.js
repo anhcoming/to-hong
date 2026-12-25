@@ -1152,7 +1152,7 @@ function notifyOrder(res, kind, o, amount, content) {
     const v = orderView(o);
     body = [`${v.productName}${v.card && v.card.names ? ` · ${v.card.names}` : ''}`, kind === 'paid' && !o.amount ? `mã ${o.coupon} giảm 100%` : '', o.bankNote || '', o.code].filter(Boolean).join(' · ');
   }
-  push.queue(res, { title: `${title} · ${sum(o, amount)}`, body, tag: `${kind}-${o ? o.code : Date.now()}`, url: '/admin#notices', badge: db.orders.filter(adminLib.needsReview).length });
+  push.queue(res, { title: `${title} · ${sum(o, amount)}`, body, tag: `${kind}-${o ? o.code : Date.now()}`, url: '/admin#notices', badge: adminLib.unread() });
 }
 route('POST', '/api/pay/sepay', async (req, res, ctx) => {
   const key = process.env.SEPAY_API_KEY || '';
@@ -1280,7 +1280,7 @@ route('POST', '/api/admin/push/test', async (req, res, ctx) => {
   rateLimit('push-test', 20, 36e5);
   const list = push.subs().slice(), k = push.keys();
   if (!list.length) throw httpError(404, 'Chưa có máy nào bật thông báo');
-  const badge = db.orders.filter(adminLib.needsReview).length;
+  const badge = adminLib.unread() + 3; // tin thử không lưu lại: mở app là số về đúng số chưa đọc
   // ba mẫu giống ba loại tin thật; tiêu đề ghi "Thử" để không nhầm với đơn thật
   const msgs = [
     [`Thử · Đơn mới · ${money(config.price)}`, 'Thiệp cưới online · Minh Quân & Thu Hà'],

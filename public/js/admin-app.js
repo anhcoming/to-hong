@@ -22,7 +22,8 @@ const byDay = (list, at, row) => {
   list.forEach((x) => { const d = dayName(at(x)); if (!days.length || days[days.length - 1][0] !== d) days.push([d, []]); days[days.length - 1][1].push(x); });
   return days.map(([d, l]) => `<h2 class="dayh">${d}</h2><div class="box">${l.map(row).join('')}</div>`).join('');
 };
-const setUnread = (n) => { A.unread = n; $$('[data-unread]').forEach((b) => { b.hidden = !n; b.textContent = n > 99 ? '99+' : n; }); };
+// số chưa đọc: chuông, thanh bên và số đỏ trên biểu tượng app
+const setUnread = (n) => { A.unread = n; Push.badge(n); $$('[data-unread]').forEach((b) => { b.hidden = !n; b.textContent = n > 99 ? '99+' : n; }); };
 
 // ---- đơn hàng ----
 const orderAt = (o) => o.paidAt || o.claimedAt || o.createdAt;
@@ -35,7 +36,7 @@ const orderWhy = (o) => (o.bankNote ? o.bankNote : 'Khách báo đã chuyển nh
 async function homeApp() {
   const [d, po, ds, tr, last, nt] = await Promise.all([
     api('/api/admin/stats?days=30'), api('/api/admin/orders?status=review&by=time'), api('/api/admin/discounts'),
-    api('/api/admin/traffic?days=7').catch(() => null), api('/api/admin/orders?by=time&limit=5'), api('/api/admin/notices').catch(() => ({ unread: 0 })),
+    api('/api/admin/traffic?days=7').catch(() => null), api('/api/admin/orders?by=time&limit=5'), api('/api/admin/notices').catch(() => ({ unread: A.unread || 0 })),
   ]);
   if (A.page !== 'home') return;
   badge(po.total);
@@ -137,7 +138,7 @@ async function more() {
     <div class="box">${lk('bell', 'Thông báo', 'notices')}${lk('tag', 'Mã giảm giá', 'discounts')}${lk('user', 'Người dùng', 'users')}</div>
     <h2 class="dayh">Hệ thống</h2><div class="box">${lk('set', 'Cài đặt', 'settings')}${lk('log', 'Nhật ký', 'audit')}${lk('warn', 'Lỗi trên web', 'loi')}${lk('sun', 'Đổi nền sáng / tối', '', 'mtheme')}${lk('out', 'Đăng xuất', '', 'mout')}</div>
     <p class="who">${esc($('#meName').textContent)}</p>`;
-  setUnread(A.unread || 0);
+  if (A.unread) setUnread(A.unread);
   $('#mtheme').onclick = () => toggleTheme();
   $('#mout').onclick = () => ask({ title: 'Đăng xuất?', text: 'Máy này vẫn nhận thông báo nếu đang bật.', ok: 'Đăng xuất', run: async () => $('#alogout').click() });
   const d = await api('/api/admin/notices').catch(() => null);
