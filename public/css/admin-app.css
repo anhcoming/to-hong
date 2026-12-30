@@ -1,6 +1,12 @@
 /* Trang quản trị: phần dùng chung cho trang Thông báo + giao diện app trên điện thoại (≤ 900px). Nạp sau <style> trong admin.html. */
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 .tabs,.ib.bk,.po,.btn[hidden]{display:none}
+/* màn chờ lúc mở app: trái tim của biểu tượng app đập nhẹ, không chữ */
+.splash{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg)}
+.splash svg{width:68px;height:auto;filter:drop-shadow(0 10px 18px rgba(214,69,93,.28));animation:spbeat 1.3s ease-in-out infinite}
+@keyframes spbeat{0%,55%,100%{transform:scale(1)}15%{transform:scale(1.13)}28%{transform:scale(1.02)}40%{transform:scale(1.09)}}
+@media (prefers-reduced-motion:reduce){.splash svg{animation:spfade 1.6s ease-in-out infinite alternate}}
+@keyframes spfade{from{opacity:.45}to{opacity:1}}
 .nv svg.i{width:18px;height:18px;stroke-width:2}
 .ib{position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}
 .ib:active{background:var(--line)}
